@@ -1,0 +1,309 @@
+import { profilesService } from "@rocketo/data";
+import type { CreateStartupProfileInput } from "@rocketo/domain";
+import { Button, Card, CardContent, CardHeader, Input } from "@rocketo/ui";
+import {
+  ArrowLeft,
+  Building,
+  CheckCircle,
+  FileText,
+  Globe,
+  Image,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
+import { storageService } from "@rocketo/services";
+import React, { useState } from "react";
+
+
+export function CreateStartupProfilePage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState<"form" | "success">("form");
+  const [formData, setFormData] = useState<CreateStartupProfileInput>({
+    name: "",
+    logoUrl: "",
+    website: "",
+    description: "",
+  });
+  const [errors, setErrors] = useState<Partial<CreateStartupProfileInput>>({});
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+
+ // Add this useEffect back, but make it simpler
+React.useEffect(() => {
+  const checkExistingProfile = async () => {
+    if (!user) return;
+    
+    try {
+      const existingProfile = await profilesService.getStartupByOwner(user.id);
+      if (existingProfile) {
+        console.log("User already has a profile, redirecting to dashboard");
+        navigate("/startup");
+        return;
+      }
+    } catch (error) {
+      console.log("No existing profile found, allowing creation");
+      // This is expected for new users
+    }
+  };
+
+  checkExistingProfile();
+}, [user, navigate]);
+  
+  
+
+  const validateForm = (): boolean => {
+    const newErrors: Partial<CreateStartupProfileInput> = {};
+
+    if (!formData.name.trim()) {
+      newErrors.name = "Company name is required";
+    }
+
+    if (formData.website && !isValidUrl(formData.website)) {
+      newErrors.website = "Please enter a valid URL";
+    }
+
+    if (formData.logoUrl && !isValidUrl(formData.logoUrl)) {
+      newErrors.logoUrl = "Please enter a valid image URL";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const isValidUrl = (url: string): boolean => {
+    try {
+      new URL(url);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !validateForm()) return;
+  
+    setLoading(true);
+    try {
+      let logoUrl = formData.logoUrl;
+      if (logoFile) {
+        const ext = logoFile.name.split(".").pop()?.toLowerCase() || "png";
+        const path = `project-logos/${user.id}-${Date.now()}.${ext}`;
+        logoUrl = await storageService.uploadFile(logoFile, path);
+      }
+      
+      const createdProfile = await profilesService.requestStartupVerification({ ...formData, logoUrl }, user.id);
+      
+      // Store the created profile to pass to dashboard
+      setCreatedProfile(createdProfile);
+      setStep("success");
+    } catch (error: any) {
+      // ... error handling
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  const [createdProfile, setCreatedProfile] = useState<any>(null);
+
+  const updateFormData = (
+    field: keyof CreateStartupProfileInput,
+    value: string
+  ) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    // Clear error when user starts typing
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+  };
+
+  const handleBack = () => {
+    navigate("/startup");
+  };
+
+  const handleContinue = () => {
+    navigate("/startup", { 
+      state: { createdProfile } 
+    });
+  };
+
+  if (step === "success") {
+    return (
+      <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gray-900 min-h-screen">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6">
+            <CheckCircle className="h-8 w-8 text-white" />
+          </div>
+          <h1 className="text-3xl font-bold text-white mb-4">
+            Profile Created Successfully!
+          </h1>
+          <p className="text-gray-300 mb-8 max-w-lg mx-auto">
+            Your project profile has been created and verified! You can now start creating quests to engage with the community.
+          </p>
+          <div className="space-y-4">
+            <Button size="lg" onClick={handleContinue}>
+              Go to Dashboard
+            </Button>
+            <div className="text-sm text-gray-400">
+              Ready to create your first quest campaign?
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  
+  return (
+    <div className="max-w-full mx-auto px-96 py-8 bg-gray-900 min-h-screen">
+      {/* Header */}
+      <div className="mb-8">
+        <Button
+          variant="outline"
+          onClick={handleBack}
+          className="mb-6 text-white border-white hover:bg-gray-800"
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Back to Dashboard
+        </Button>
+        <h1 className="text-3xl font-bold text-white mb-2">
+          Create Startup Profile
+        </h1>
+        <p className="text-gray-300">
+          Tell us about your startup to get verified and start creating
+          campaigns
+        </p>
+      </div>
+
+      {/* Form */}
+      <Card>
+        <CardHeader>
+          <h2 className="text-xl font-semibold text-white">
+            Company Information
+          </h2>
+          <p className="text-gray-300 text-sm">
+            All fields marked with * are required. This information will be
+            reviewed by our team.
+          </p>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Company Name */}
+            <div>
+              <label
+                htmlFor="name"
+                className="block text-sm font-medium text-white mb-2"
+              >
+                <Building className="h-4 w-4 inline mr-2" />
+                Company Name *
+              </label>
+              <Input
+                id="name"
+                type="text"
+                value={formData.name}
+                onChange={(e) => updateFormData("name", e.target.value)}
+                placeholder="Enter your company name"
+                className={errors.name ? "border-red-500" : ""}
+                required
+              />
+              {errors.name && (
+                <p className="text-red-400 text-sm mt-1">{errors.name}</p>
+              )}
+            </div>
+
+            {/* Website */}
+            <div>
+              <label
+                htmlFor="website"
+                className="block text-sm font-medium text-white mb-2"
+              >
+                <Globe className="h-4 w-4 inline mr-2" />
+                Website
+              </label>
+              <Input
+                id="website"
+                type="url"
+                value={formData.website}
+                onChange={(e) => updateFormData("website", e.target.value)}
+                placeholder="https://yourcompany.com"
+                className={errors.website ? "border-red-500" : ""}
+              />
+              {errors.website && (
+                <p className="text-red-400 text-sm mt-1">{errors.website}</p>
+              )}
+              <p className="text-gray-400 text-sm mt-1">
+                Your company website helps us verify your business
+              </p>
+            </div>
+
+            {/* Logo URL */}
+            <div>
+              <label htmlFor="logoFile" className="block text-sm font-medium text-white mb-2">
+                <Image className="h-4 w-4 inline mr-2" />
+                Logo
+              </label>
+              <input
+                id="logoFile"
+                type="file"
+                accept="image/*"
+                onChange={(e) => setLogoFile(e.target.files?.[0] || null)}
+                className="w-full px-3 py-2 border border-gray-600 bg-gray-800 text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+              <p className="text-gray-400 text-sm mt-1">Upload your project logo (PNG/JPG/SVG)</p>
+            </div>
+
+            {/* Description */}
+            <div>
+              <label
+                htmlFor="description"
+                className="block text-sm font-medium text-white mb-2"
+              >
+                <FileText className="h-4 w-4 inline mr-2" />
+                Company Description
+              </label>
+              <textarea
+                id="description"
+                value={formData.description}
+                onChange={(e) => updateFormData("description", e.target.value)}
+                placeholder="Tell us about your company, what you do, and your mission..."
+                rows={4}
+                className="w-full px-3 py-2 border border-gray-600 bg-gray-800 text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 placeholder-gray-400 resize-none"
+              />
+              <p className="text-gray-400 text-sm mt-1">
+                Help the community understand what your company does
+              </p>
+            </div>
+
+            {/* Review Notice */}
+            <div className="bg-emerald-900/30 border border-emerald-700 rounded-lg p-4">
+              <h3 className="text-emerald-200 font-medium mb-2">Beta Fast-Track</h3>
+              <ul className="text-emerald-300 text-sm space-y-1">
+                <li>• Your project profile is auto-verified in beta</li>
+                <li>• You can create quests immediately</li>
+              </ul>
+            </div>
+
+            {/* Submit Button */}
+            <div className="flex gap-4 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleBack}
+                className="flex-1 text-white border-white"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                loading={loading}
+                className="flex-1 text-white border-white"
+              >
+                Submit for Review
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -1,0 +1,186 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardHeader, CardContent, AdminApprovalModal, SubmissionsTable } from '@rocketo/ui';
+import { profilesService, submissionsService } from '@rocketo/data';
+import type { StartupProfile, Submission } from '@rocketo/domain';
+import { Building, FileText, Users, Award } from 'lucide-react';
+
+export function AdminDashboard() {
+  const [pendingStartups, setPendingStartups] = useState<StartupProfile[]>([]);
+  const [pendingSubmissions, setPendingSubmissions] = useState<Submission[]>([]);
+  const [selectedStartup, setSelectedStartup] = useState<StartupProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadAdminData();
+  }, []);
+
+  const loadAdminData = async () => {
+    try {
+      const [startups, submissions] = await Promise.all([
+        profilesService.listPendingStartups(),
+        submissionsService.listSubmissions({ status: 'pending', limit: 50 }),
+      ]);
+
+      setPendingStartups(startups);
+      setPendingSubmissions(submissions);
+    } catch (error) {
+      console.error('Failed to load admin data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStartupDecision = async (startupId: string, decision: 'verify' | 'reject', note?: string) => {
+    try {
+      await profilesService.reviewStartup(startupId, decision, note);
+      await loadAdminData(); // Refresh data
+      setSelectedStartup(null);
+    } catch (error: any) {
+      console.error('Failed to review startup:', error);
+      alert(error.message);
+    }
+  };
+
+  const handleSubmissionReview = async (submissionId: string, decision: 'approve' | 'reject', reason?: string) => {
+    try {
+      await submissionsService.reviewSubmission(submissionId, decision, reason);
+      await loadAdminData(); // Refresh data
+    } catch (error: any) {
+      console.error('Failed to review submission:', error);
+      alert(error.message);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+        <p className="text-gray-600 mt-1">Manage startup verification and review submissions</p>
+      </div>
+
+      {/* Stats Overview */}
+      <div className="grid md:grid-cols-4 gap-6 mb-8">
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <Building className="h-8 w-8 text-blue-600" />
+              <div>
+                <div className="text-2xl font-bold text-gray-900">{pendingStartups.length}</div>
+                <div className="text-sm text-gray-600">Pending Startups</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <FileText className="h-8 w-8 text-amber-600" />
+              <div>
+                <div className="text-2xl font-bold text-gray-900">{pendingSubmissions.length}</div>
+                <div className="text-sm text-gray-600">Pending Reviews</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <Users className="h-8 w-8 text-emerald-600" />
+              <div>
+                <div className="text-2xl font-bold text-gray-900">0</div>
+                <div className="text-sm text-gray-600">Active Members</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <Award className="h-8 w-8 text-purple-600" />
+              <div>
+                <div className="text-2xl font-bold text-gray-900">0</div>
+                <div className="text-sm text-gray-600">Points Distributed</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-8">
+        {/* Pending Startups */}
+        <Card>
+          <CardHeader>
+            <h2 className="text-xl font-semibold">Startup Verification Queue</h2>
+          </CardHeader>
+          <CardContent>
+            {pendingStartups.length === 0 ? (
+              <div className="text-center py-8">
+                <Building className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-600">No pending startup applications</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {pendingStartups.map((startup) => (
+                  <div
+                    key={startup.id}
+                    className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 cursor-pointer transition-colors"
+                    onClick={() => setSelectedStartup(startup)}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="font-medium text-gray-900">{startup.name}</h4>
+                        <p className="text-sm text-gray-600">{startup.website}</p>
+                        <p className="text-xs text-gray-500">Applied {startup.createdAt.toLocaleDateString()}</p>
+                      </div>
+                      <Button variant="outline" size="sm">
+                        Review
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Pending Submissions */}
+        <Card>
+          <CardHeader>
+            <h2 className="text-xl font-semibold">Submission Reviews</h2>
+          </CardHeader>
+          <CardContent className="p-0">
+            <SubmissionsTable
+              submissions={pendingSubmissions}
+              onReview={handleSubmissionReview}
+              onViewProof={(submission) => {
+                console.log('View proof:', submission);
+              }}
+              loading={loading}
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      {selectedStartup && (
+        <AdminApprovalModal
+          isOpen={!!selectedStartup}
+          onClose={() => setSelectedStartup(null)}
+          startup={selectedStartup}
+          onApprove={handleStartupDecision}
+          onReject={handleStartupDecision}
+        />
+      )}
+    </div>
+  );
+}

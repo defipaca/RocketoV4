@@ -1,0 +1,15 @@
+{
+  "name": "@rocketo/services",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@rocketo/domain": "*",
+    "@rocketo/config": "*",
+    "@supabase/supabase-js": "^2.38.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.3"
+  }
+}

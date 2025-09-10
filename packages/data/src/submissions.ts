@@ -1,0 +1,285 @@
+import { features } from "@rocketo/config";
+import type {
+  Submission,
+  Submissions,
+  SubmissionStatus,
+  SubmitProofInput,
+} from "@rocketo/domain";
+import { authService, eventEmitter, integrityService } from "@rocketo/services";
+import { createAuthenticatedSupabaseClient, supabase } from "./client";
+import { walletsService } from "./wallets";
+
+export class SupabaseSubmissions implements Submissions {
+  async submitProof(
+    taskId: string,
+    proof: SubmitProofInput
+  ): Promise<Submission> {
+    const user = await authService.requireRole("community");
+
+    // Integrity checks
+    const rateCheck = await integrityService.checkRateLimit(user.id);
+    if (!rateCheck.isValid) {
+      throw new Error(rateCheck.reason);
+    }
+
+    const proofCheck = await integrityService.verifySubmission(proof);
+    if (!proofCheck.isValid) {
+      throw new Error(proofCheck.reason);
+    }
+
+    // Check for existing submission
+    const existing = await this.getUserSubmissionForTask(user.id, taskId);
+    if (existing) {
+      throw new Error("You have already submitted proof for this task");
+    }
+
+    const supa = createAuthenticatedSupabaseClient(user.id);
+    const { data, error } = await supa
+      .from("submissions")
+      .insert({
+        task_id: taskId,
+        user_id: user.id,
+        proof_url: proof.url,
+        proof_text: proof.text,
+        status: "pending",
+      })
+      .select()
+      .single();
+
+    if (error) throw new Error(error.message);
+
+        // Beta mode: Auto-approve ALL submissions for frictionless experience
+        if (features.betaFrictionless) {
+          return this.reviewSubmission(data.id, "approve", "Beta auto-approved");
+        }
+    
+        // Auto-approve low value submissions if flag is enabled
+        if (features.autoApproveLowValueSubmissions) {
+          const { data: task } = await supabase
+            .from("tasks")
+            .select("reward_points")
+            .eq("id", taskId)
+            .single();
+    
+          if (task && task.reward_points <= 500) { // Increased from 50 to 500 for beta
+            return this.reviewSubmission(data.id, "approve", "Auto-approved");
+          }
+        }
+
+    return {
+      id: data.id,
+      taskId: data.task_id,
+      userId: data.user_id,
+      proofUrl: data.proof_url,
+      proofText: data.proof_text,
+      status: data.status,
+      reviewedBy: data.reviewed_by,
+      reviewNote: data.review_note,
+      createdAt: new Date(data.created_at),
+      reviewedAt: data.reviewed_at ? new Date(data.reviewed_at) : undefined,
+    };
+  }
+
+  async reviewSubmission(
+    id: string,
+    decision: "approve" | "reject",
+    reason?: string
+  ): Promise<Submission> {
+    // Beta bypass for auto-approvals
+    const session = await authService.getSession();
+    const user = session?.user || { id: "temp-user", role: "community" };
+    console.log("🔧 Beta mode: Auto-reviewing submission for user:", user);
+  
+    const status = decision === "approve" ? "approved" : "rejected";
+  
+    const supa = createAuthenticatedSupabaseClient(user.id);
+    const { data, error } = await supa
+      .from("submissions")
+      .update({
+        status,
+        reviewed_by: user.id,
+        review_note: reason,
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .select("*, tasks!inner(reward_points)")
+      .single();
+  
+    if (error) throw new Error(error.message);
+  
+    // Emit events
+    if (decision === "approve") {
+      await eventEmitter.emit({
+        type: "SubmissionApproved",
+        timestamp: new Date(),
+        data: {
+          submissionId: id,
+          userId: data.user_id,
+          taskId: data.task_id,
+          rewardPoints: data.tasks.reward_points,
+        },
+      });
+  
+      // Debit startup owner's wallet for the approved reward
+      try {
+        const { data: campaign } = await supabase
+          .from("tasks")
+          .select("campaigns!inner(startup_profiles!inner(owner_user_id))")
+          .eq("id", data.task_id)
+          .single();
+  
+        if (campaign?.campaigns?.startup_profiles?.owner_user_id) {
+          await walletsService.debit(
+            campaign.campaigns.startup_profiles.owner_user_id,
+            data.tasks.reward_points,
+            `Task completion: ${data.task_id}`
+          );
+        }
+      } catch (walletError) {
+        console.warn("Failed to debit startup wallet:", walletError);
+        // Don't fail the submission, just log the warning
+      }
+  
+      // Credit community member's wallet
+      try {
+        await walletsService.credit(
+          data.user_id,
+          data.tasks.reward_points,
+          `Task completion: ${data.task_id}`
+        );
+      } catch (walletError) {
+        console.warn("Failed to credit user wallet:", walletError);
+      }
+    }
+  
+  
+      
+    else {
+      await eventEmitter.emit({
+        type: "SubmissionRejected",
+        timestamp: new Date(),
+        data: {
+          submissionId: id,
+          reason,
+        },
+      });
+    }
+
+    return {
+      id: data.id,
+      taskId: data.task_id,
+      userId: data.user_id,
+      proofUrl: data.proof_url,
+      proofText: data.proof_text,
+      status: data.status,
+      reviewedBy: data.reviewed_by,
+      reviewNote: data.review_note,
+      createdAt: new Date(data.created_at),
+      reviewedAt: data.reviewed_at ? new Date(data.reviewed_at) : undefined,
+    };
+  }
+
+  async getSubmission(id: string): Promise<Submission | null> {
+    const { data, error } = await supabase
+      .from("submissions")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (error) return null;
+
+    return {
+      id: data.id,
+      taskId: data.task_id,
+      userId: data.user_id,
+      proofUrl: data.proof_url,
+      proofText: data.proof_text,
+      status: data.status,
+      reviewedBy: data.reviewed_by,
+      reviewNote: data.review_note,
+      createdAt: new Date(data.created_at),
+      reviewedAt: data.reviewed_at ? new Date(data.reviewed_at) : undefined,
+    };
+  }
+
+  async listSubmissions(params?: {
+    taskId?: string;
+    userId?: string;
+    status?: SubmissionStatus;
+    limit?: number;
+    offset?: number;
+  }): Promise<Submission[]> {
+    let query = supabase.from("submissions").select("*");
+
+    if (params?.taskId) {
+      query = query.eq("task_id", params.taskId);
+    }
+
+    if (params?.userId) {
+      query = query.eq("user_id", params.userId);
+    }
+
+    if (params?.status) {
+      query = query.eq("status", params.status);
+    }
+
+    query = query.order("created_at", { ascending: false });
+
+    if (params?.limit) {
+      query = query.limit(params.limit);
+    }
+
+    if (params?.offset) {
+      query = query.range(
+        params.offset,
+        params.offset + (params.limit || 10) - 1
+      );
+    }
+
+    const { data, error } = await query;
+
+    if (error) throw new Error(error.message);
+
+    return data.map((item) => ({
+      id: item.id,
+      taskId: item.task_id,
+      userId: item.user_id,
+      proofUrl: item.proof_url,
+      proofText: item.proof_text,
+      status: item.status,
+      reviewedBy: item.reviewed_by,
+      reviewNote: item.review_note,
+      createdAt: new Date(item.created_at),
+      reviewedAt: item.reviewed_at ? new Date(item.reviewed_at) : undefined,
+    }));
+  }
+
+  async getUserSubmissionForTask(
+    userId: string,
+    taskId: string
+  ): Promise<Submission | null> {
+    const { data, error } = await supabase
+      .from("submissions")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("task_id", taskId)
+      .single();
+
+    if (error) return null;
+
+    return {
+      id: data.id,
+      taskId: data.task_id,
+      userId: data.user_id,
+      proofUrl: data.proof_url,
+      proofText: data.proof_text,
+      status: data.status,
+      reviewedBy: data.reviewed_by,
+      reviewNote: data.review_note,
+      createdAt: new Date(data.created_at),
+      reviewedAt: data.reviewed_at ? new Date(data.reviewed_at) : undefined,
+    };
+  }
+}
+
+export const submissionsService = new SupabaseSubmissions();

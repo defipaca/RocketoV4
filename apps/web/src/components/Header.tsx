@@ -1,0 +1,376 @@
+import { useAuth as useClerkAuth } from "@clerk/clerk-react";
+import { Button, WalletBadge } from "@rocketo/ui";
+import {
+  Bell,
+  Home,
+  LogOut,
+  Menu,
+  Rocket,
+  Search,
+  Sparkles,
+  Star,
+  Trophy,
+  User,
+  X,
+  Zap,
+} from "lucide-react";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+
+interface HeaderProps {
+  isClerkConfigured: boolean;
+}
+
+export function Header({ isClerkConfigured }: HeaderProps) {
+  const navigate = useNavigate();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [wallet] = useState<any>(null);
+
+  const { user: authUser, signOut, loading } = useAuth();
+
+  // Add role switching functionality
+const [currentViewRole, setCurrentViewRole] = useState<string>("");
+
+React.useEffect(() => {
+  if (authUser?.clerkRole) {
+    setCurrentViewRole(authUser.clerkRole);
+  }
+}, [authUser?.clerkRole]);
+
+const switchRole = (newRole: "community" | "startup_unverified") => {
+  localStorage.setItem("selectedRole", newRole);
+  setCurrentViewRole(newRole);
+  // Force a page refresh to apply the role change
+  window.location.reload();
+};
+
+const canSwitchRoles = authUser && (
+  authUser.clerkRole === "community" || 
+  authUser.clerkRole === "startup_unverified" || 
+  authUser.clerkRole === "startup_verified"
+);
+
+  const clerkAuth = isClerkConfigured ? useClerkAuth() : { isSignedIn: false };
+
+  const { isSignedIn } = clerkAuth;
+
+  React.useEffect(() => {
+    if (isClerkConfigured && isSignedIn && authUser) {
+      loadWallet();
+    }
+  }, [isClerkConfigured, isSignedIn, authUser]);
+
+  const loadWallet = async () => {
+    if (!isClerkConfigured || !isSignedIn || !authUser) return;
+    try {
+      // For now, skip wallet loading since we're using Clerk IDs instead of Supabase UUIDs
+      console.log("Header: Skipping wallet load - using Clerk authentication");
+      // const walletData = await walletsService.getWallet(authUser.id);
+      // setWallet(walletData);
+    } catch (error) {
+      console.error("Failed to load wallet:", error);
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
+
+  const getDashboardPath = () => {
+    const role = authUser?.clerkRole;
+
+    if (typeof role !== "string") {
+      console.warn("User role is not a string:", role);
+      return "/";
+    }
+
+    switch (role) {
+      case "startup_unverified":
+      case "startup_verified":
+        return "/startup";
+      case "admin":
+        return "/admin";
+      case "community":
+        return "/community";
+      default:
+        return "/";
+    }
+  };
+
+  return (
+    <header className="bg-gray-900/90 backdrop-blur-xl shadow-2xl border-b border-gray-700/50 sticky top-0 z-50 transition-all duration-500 ease-in-out">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-20">
+          <Link
+            to="/"
+            className="flex items-center gap-4 font-bold text-2xl text-white hover:scale-105 transition-all duration-300 group"
+          >
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-lg opacity-40 group-hover:opacity-60 transition-opacity duration-300"></div>
+              <Rocket className="relative h-8 w-8 text-blue-400 group-hover:animate-bounce transition-all duration-300" />
+              <Sparkles className="h-4 w-4 text-yellow-400 absolute -top-1 -right-1 animate-pulse" />
+              <Star className="h-3 w-3 text-purple-400 absolute -bottom-1 -left-1 animate-ping" />
+            </div>
+            <div className="flex flex-col">
+              <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent text-3xl font-extrabold">
+                Rocketo
+              </span>
+              <span className="text-xs text-gray-400 font-normal -mt-1">
+                Launch Your Dreams
+              </span>
+            </div>
+          </Link>
+
+          <div className="hidden md:flex items-center gap-1">
+            {isSignedIn && !loading && authUser ? (
+              <>
+                <Link
+                  to="/browse"
+                  className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group "
+                >
+                  <Search className="h-4 w-4 group-hover:scale-110 transition-transform" />
+                  <span className="font-medium">Browse Quests</span>
+                </Link>
+                <Link
+                  to="/rewards"
+                  className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-yellow-500 hover:to-orange-500 rounded-xl transition-all duration-300 group "
+                >
+                  <Trophy className="h-4 w-4 group-hover:scale-110 transition-transform" />
+                  <span className="font-medium">Rewards</span>
+                </Link>
+                <Link
+                  to={getDashboardPath()}
+                  className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-green-500 hover:to-teal-500 rounded-xl transition-all duration-300 group "
+                >
+                  <Home className="h-4 w-4 group-hover:scale-110 transition-transform" />
+                  <span className="font-medium">Dashboard</span>
+                </Link>
+                {canSwitchRoles && (
+  <div className="flex items-center gap-2 bg-gray-800 rounded-xl p-2">
+    <button
+      onClick={() => switchRole("community")}
+      className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+        currentViewRole === "community"
+          ? "bg-emerald-600 text-white"
+          : "text-gray-400 hover:text-white hover:bg-gray-700"
+      }`}
+    >
+      Community
+    </button>
+    <button
+      onClick={() => switchRole("startup_unverified")}
+      className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+        currentViewRole.startsWith("startup")
+          ? "bg-blue-600 text-white"
+          : "text-gray-400 hover:text-white hover:bg-gray-700"
+      }`}
+    >
+      Project
+    </button>
+  </div>
+)}
+                {authUser?.clerkRole === "community" && wallet && (
+                  <div className="ml-3">
+                    <WalletBadge
+                      wallet={wallet}
+                      onClick={() => navigate("/community/wallet")}
+                    />
+                  </div>
+                )}
+                <div className="flex items-center gap-3 ml-6 pl-6 border-l border-gradient-to-b from-transparent via-gray-600 to-transparent">
+                  <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl shadow-sm border border-gray-600">
+                    <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                      <User className="h-4 w-4 text-white" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-semibold text-gray-200">
+                        {authUser?.email?.split("@")[0] || "User"}
+                      </span>
+                      <span className="text-xs text-gray-400 capitalize">
+                        {authUser?.clerkRole?.replace("_", " ")}
+                      </span>
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleSignOut}
+                    className="flex items-center gap-2 hover:bg-red-500/20 hover:text-red-400 hover:border-red-400 transition-all duration-200 rounded-xl shadow-sm hover:shadow-md text-gray-300 border-gray-600"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sign Out
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/browse"
+                  className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group "
+                >
+                  <Search className="h-4 w-4 group-hover:scale-110 transition-transform" />
+                  <span className="font-medium">Browse Quests</span>
+                </Link>
+                <Link
+                  to="/rewards"
+                  className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-yellow-500 hover:to-orange-500 rounded-xl transition-all duration-300 group "
+                >
+                  <Trophy className="h-4 w-4 group-hover:scale-110 transition-transform" />
+                  <span className="font-medium">Rewards</span>
+                </Link>
+                <div className="flex items-center gap-4 ml-6 pl-6 border-l border-gradient-to-b from-transparent via-gray-600 to-transparent">
+                  <Link
+                    to="/auth/signin"
+                    className="px-5 py-2 text-gray-300 hover:text-blue-400 hover:bg-blue-500/20 rounded-xl transition-all duration-200 font-medium"
+                  >
+                    Sign In
+                  </Link>
+                  <Button
+                    size="sm"
+                    onClick={() => navigate("/auth/signup")}
+                    className="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 hover:from-blue-400 hover:via-purple-400 hover:to-pink-400 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 rounded-xl font-semibold px-6 py-2"
+                  >
+                    <Zap className="h-4 w-4 mr-2" />
+                    Join Now
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+
+          <button
+            className="md:hidden p-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 "
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? (
+              <X className="h-6 w-6" />
+            ) : (
+              <Menu className="h-6 w-6" />
+            )}
+          </button>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="md:hidden py-8 border-t border-gray-700/50 bg-gradient-to-br from-gray-800 via-gray-900 to-black transition-all duration-500 ease-in-out animate-in slide-in-from-top-2">
+            <div className="flex flex-col gap-6">
+              {isSignedIn && !loading && authUser ? (
+                <>
+                  <div className="flex items-center gap-4 px-6 py-4 bg-gray-800/80 rounded-2xl shadow-lg border border-gray-700 mx-4">
+                    <div className="relative">
+                      <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center shadow-lg">
+                        <User className="h-6 w-6 text-white" />
+                      </div>
+                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-gray-800"></div>
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-bold text-white text-lg">
+                        {authUser?.email?.split("@")[0] || "User"}
+                      </p>
+                      <p className="text-sm text-gray-400 capitalize font-medium">
+                        {authUser?.clerkRole?.replace("_", " ")}
+                      </p>
+                    </div>
+                    <Bell className="h-5 w-5 text-gray-400" />
+                  </div>
+
+                  <div className="space-y-3 px-4">
+                    <Link
+                      to="/browse"
+                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group "
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <Search className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                      <span className="font-semibold">Browse Quests</span>
+                    </Link>
+                    <Link
+                      to="/rewards"
+                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-yellow-500 hover:to-orange-500 rounded-xl transition-all duration-300 group "
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <Trophy className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                      <span className="font-semibold">Rewards</span>
+                    </Link>
+                    <Link
+                      to={getDashboardPath()}
+                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-green-500 hover:to-teal-500 rounded-xl transition-all duration-300 group "
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <Home className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                      <span className="font-semibold">Dashboard</span>
+                    </Link>
+                  </div>
+
+                  {authUser?.clerkRole === "community" && wallet && (
+                    <div className="px-4">
+                      <WalletBadge
+                        wallet={wallet}
+                        onClick={() => {
+                          navigate("/community/wallet");
+                          setMobileMenuOpen(false);
+                        }}
+                      />
+                    </div>
+                  )}
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleSignOut}
+                    className="mx-4 flex items-center gap-3 hover:bg-red-500/20 hover:text-red-400 hover:border-red-400 transition-all duration-200 rounded-xl shadow-sm hover:shadow-md py-3 text-gray-300 border-gray-600"
+                  >
+                    <LogOut className="h-5 w-5" />
+                    <span className="font-semibold">Sign Out</span>
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <div className="space-y-3 px-4">
+                    <Link
+                      to="/browse"
+                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group "
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <Search className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                      <span className="font-semibold">Browse Quests</span>
+                    </Link>
+                    <Link
+                      to="/rewards"
+                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-yellow-500 hover:to-orange-500 rounded-xl transition-all duration-300 group "
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <Trophy className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                      <span className="font-semibold">Rewards</span>
+                    </Link>
+                  </div>
+
+                  <div className="space-y-4 px-4 pt-6 border-t border-gradient-to-r from-transparent via-gray-600 to-transparent">
+                    <Link
+                      to="/auth/signin"
+                      className="block w-full px-6 py-4 text-center text-gray-300 hover:text-blue-400 hover:bg-blue-500/20 rounded-xl transition-all duration-200 font-semibold shadow-sm hover:shadow-md"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Sign In
+                    </Link>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        navigate("/auth/signup");
+                        setMobileMenuOpen(false);
+                      }}
+                      className="w-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 hover:from-blue-400 hover:via-purple-400 hover:to-pink-400 text-white shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl font-bold py-4"
+                    >
+                      <Zap className="h-5 w-5 mr-2" />
+                      Join Now
+                    </Button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}

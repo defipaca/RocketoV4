@@ -1,0 +1,57 @@
+import type { Role, StartupStatus } from "./types";
+
+import type { VerifiedSocials } from "./missions";
+
+export interface StartupProfile {
+  id: string;
+  ownerUserId: string;
+  name: string;
+  logoUrl?: string;
+  website?: string;
+  description?: string;
+  status: StartupStatus;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface UserProfile {
+  id: string;
+  userId: string;
+  role: Role;
+  username?: string;
+  avatarUrl?: string;
+  ogBadge: boolean;
+  verifiedSocials?: VerifiedSocials;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface CreateStartupProfileInput {
+  name: string;
+  logoUrl?: string;
+  website?: string;
+  description?: string;
+}
+
+export interface Profiles {
+  requestStartupVerification(
+    input: CreateStartupProfileInput,
+    userId: string
+  ): Promise<StartupProfile>;
+  reviewStartup(
+    id: string,
+    decision: "verify" | "reject",
+    note?: string,
+    adminUserId?: string
+  ): Promise<StartupProfile>;
+  getStartup(id: string): Promise<StartupProfile | null>;
+  getStartupByOwner(userId: string): Promise<StartupProfile | null>;
+  listPendingStartups(): Promise<StartupProfile[]>;
+
+  getUserProfile(userId: string): Promise<UserProfile | null>;
+  updateUserProfile(
+    userId: string,
+    updates: Partial<UserProfile>
+  ): Promise<UserProfile>;
+  grantOgBadge(userId: string): Promise<void>;
+}
