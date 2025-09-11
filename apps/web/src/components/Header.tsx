@@ -5,7 +5,6 @@ import {
   Home,
   LogOut,
   Menu,
-  Rocket,
   Search,
   Sparkles,
   Star,
@@ -41,8 +40,15 @@ React.useEffect(() => {
 const switchRole = (newRole: "community" | "startup_unverified") => {
   localStorage.setItem("selectedRole", newRole);
   setCurrentViewRole(newRole);
-  // Force a page refresh to apply the role change
-  window.location.reload();
+  
+  // Navigate to the appropriate dashboard based on new role
+  if (authUser) {
+    if (newRole === "community") {
+      navigate("/community");
+    } else if (newRole === "startup_unverified") {
+      navigate("/startup");
+    }
+  }
 };
 
 const canSwitchRoles = authUser && (

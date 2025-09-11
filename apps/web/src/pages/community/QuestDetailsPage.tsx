@@ -235,6 +235,24 @@ export function QuestDetailsPage() {
       }
       
       console.log("🎉 Quick verify successful for task:", taskId);
+      
+      // Show success notification
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 right-4 bg-emerald-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 max-w-md';
+      notification.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🎉</span>
+          <span>Task completed! +${tasks.find(t => t.id === taskId)?.rewardPoints || 0} points earned!</span>
+        </div>
+      `;
+      document.body.appendChild(notification);
+      
+      // Remove notification after 3 seconds
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 3000);
     } catch (error: any) {
       console.error("❌ Failed to quick verify:", error);
       
@@ -247,9 +265,29 @@ export function QuestDetailsPage() {
         errorMessage = "You have already completed this task!";
       } else if (error.message.includes("rate limit")) {
         errorMessage = "Please wait a moment before trying again.";
+      } else if (error.message.includes("network") || error.message.includes("fetch")) {
+        errorMessage = "Network error. Please check your connection and try again.";
+      } else if (error.message.includes("unauthorized")) {
+        errorMessage = "Please sign in again to continue.";
       }
       
-      alert(errorMessage);
+      // Use a more user-friendly notification instead of alert
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 right-4 bg-red-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 max-w-md';
+      notification.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚠️</span>
+          <span>${errorMessage}</span>
+        </div>
+      `;
+      document.body.appendChild(notification);
+      
+      // Remove notification after 5 seconds
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 5000);
     }
   };
 

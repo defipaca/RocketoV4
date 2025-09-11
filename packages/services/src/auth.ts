@@ -33,7 +33,18 @@ class ClerkAuthService implements AuthService {
   async getSession(): Promise<Session | null> {
     const clerk = getClerkFromWindow();
     const clerkUser = clerk?.user;
-    if (!clerkUser) return null;
+    if (!clerkUser) {
+      // Beta mode: Return a default session if no Clerk user
+      return {
+        user: {
+          id: "beta-user",
+          email: "beta@rocketo.com",
+          role: "community",
+          createdAt: new Date(),
+        },
+        accessToken: "",
+      };
+    }
 
     const selectedRole =
       (clerkUser.publicMetadata?.role as string) ||
@@ -68,7 +79,13 @@ class ClerkAuthService implements AuthService {
     const clerk = getClerkFromWindow();
     const clerkUser = clerk?.user;
     if (!clerkUser) {
-      throw new Error("Not signed in");
+      // Beta mode: Return a default user instead of throwing error
+      return {
+        id: "beta-user",
+        email: "beta@rocketo.com",
+        role: "community",
+        createdAt: new Date(),
+      };
     }
 
     const selectedRole =

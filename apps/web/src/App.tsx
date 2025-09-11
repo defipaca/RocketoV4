@@ -111,9 +111,18 @@ function AppWithoutClerk() {
                   }
                 />
 
-                <Route path="startup/*" element={<HomePage />} />
-                <Route path="community/*" element={<HomePage />} />
-                <Route path="admin/*" element={<HomePage />} />
+                <Route path="startup/*" element={<StartupDashboard />} />
+                <Route path="community/*" element={<CommunityDashboard />} />
+                <Route path="admin/*" element={<AdminDashboard />} />
+                
+                {/* Add missing routes for beta mode */}
+                <Route path="startup/campaigns/new" element={<CreateCampaignPage />} />
+                <Route path="startup/profile/create" element={<CreateStartupProfilePage />} />
+                <Route path="startup/profile/edit" element={<EditStartupProfilePage />} />
+                <Route path="startup/campaigns/:id/edit" element={<EditCampaignPage />} />
+                <Route path="startup/subscribe" element={<SubscribePage />} />
+                <Route path="community/quest/:id" element={<QuestDetailsPage />} />
+                <Route path="community/wallet" element={<WalletPage />} />
               </Route>
             </Routes>
           </div>
@@ -154,8 +163,11 @@ function App() {
                     path="browse/quest/:id"
                     element={<QuestDetailsPage />}
                   />
+                  <Route
+                    path="quest/:id"
+                    element={<QuestDetailsPage />}
+                  />
                   <Route path="rewards" element={<WalletPage />} />
-                  <Route path="startup/profile/edit" element={<EditStartupProfilePage />} />
                   <Route
                     path="pricing"
                     element={
@@ -183,7 +195,10 @@ function App() {
                             path="profile/create"
                             element={<CreateStartupProfilePage />}
                           />
-                          // Add this route in the Routes section (around line 180)
+                          <Route
+                            path="profile/edit"
+                            element={<EditStartupProfilePage />}
+                          />
                           <Route path="campaigns/:id/edit" element={<EditCampaignPage />} />
                           <Route
                             path="subscribe"

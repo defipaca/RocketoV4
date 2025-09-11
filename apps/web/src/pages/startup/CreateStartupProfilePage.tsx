@@ -102,7 +102,23 @@ export function CreateStartupProfilePage() {
       setStep("success");
     } catch (error: any) {
       console.error("Failed to create profile:", error);
-      alert("Failed to create profile: " + error.message);
+      
+      // Show error notification instead of alert
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 right-4 bg-red-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 max-w-md';
+      notification.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚠️</span>
+          <span>Failed to create profile: ${error.message || "Unknown error"}</span>
+        </div>
+      `;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 5000);
     } finally {
       setLoading(false);
     }

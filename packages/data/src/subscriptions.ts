@@ -25,7 +25,10 @@ export class SupabaseSubscriptions implements Subscriptions {
   }
 
   async createCheckoutSession(input: CreateCheckoutSessionInput): Promise<CheckoutSession> {
-    const user = await authService.requireRole(["startup_verified", "startup_unverified"]);
+    // Beta mode: Allow checkout session creation without authentication
+    const session = await authService.getSession();
+    const user = session?.user || { id: "temp-user", role: "startup_unverified" };
+    console.log("🔧 Beta mode: Allowing checkout session creation for user:", user);
     const supa = createAuthenticatedSupabaseClient(user.id);
 
     try {

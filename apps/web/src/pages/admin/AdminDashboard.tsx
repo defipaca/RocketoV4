@@ -35,9 +35,42 @@ export function AdminDashboard() {
       await profilesService.reviewStartup(startupId, decision, note);
       await loadAdminData(); // Refresh data
       setSelectedStartup(null);
+      
+      // Show success notification
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 right-4 bg-emerald-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 max-w-md';
+      notification.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-lg">✅</span>
+          <span>Startup ${decision === 'verify' ? 'verified' : 'rejected'} successfully!</span>
+        </div>
+      `;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 3000);
     } catch (error: any) {
       console.error('Failed to review startup:', error);
-      alert(error.message);
+      
+      // Show error notification
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 right-4 bg-red-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 max-w-md';
+      notification.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚠️</span>
+          <span>Failed to review startup: ${error.message}</span>
+        </div>
+      `;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 5000);
     }
   };
 

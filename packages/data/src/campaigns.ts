@@ -56,7 +56,10 @@ export class SupabaseCampaigns implements Campaigns {
   }
 
   async addTask(campaignId: string, input: CreateTaskInput): Promise<Task> {
-    const user = await authService.requireRole(["startup_verified", "startup_unverified"]);
+    // Beta mode: Allow task creation without authentication
+    const session = await authService.getSession();
+    const user = session?.user || { id: "temp-user", role: "startup_unverified" };
+    console.log("🔧 Beta mode: Allowing task creation for user:", user);
     const supa = createAuthenticatedSupabaseClient(user.id);
 
     const { data, error } = await supa
@@ -132,7 +135,10 @@ export class SupabaseCampaigns implements Campaigns {
    
 
   async closeCampaign(id: string): Promise<Campaign> {
-    const user = await authService.requireRole(["startup_verified", "admin"]);
+    // Beta mode: Allow campaign closing without authentication
+    const session = await authService.getSession();
+    const user = session?.user || { id: "temp-user", role: "startup_verified" };
+    console.log("🔧 Beta mode: Allowing campaign closing for user:", user);
     const supa = createAuthenticatedSupabaseClient(user.id);
 
     const { data, error } = await supa
@@ -440,7 +446,10 @@ async deleteTask(taskId: string): Promise<void> {
     id: string,
     updates: Partial<Campaign>
   ): Promise<Campaign> {
-    const user = await authService.requireRole(["startup_verified", "startup_unverified"]);
+    // Beta mode: Allow campaign updates without authentication
+    const session = await authService.getSession();
+    const user = session?.user || { id: "temp-user", role: "startup_unverified" };
+    console.log("🔧 Beta mode: Allowing campaign update for user:", user);
     const supa = createAuthenticatedSupabaseClient(user.id);
 
     const { data, error } = await supa

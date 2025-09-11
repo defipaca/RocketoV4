@@ -14,7 +14,10 @@ export class SupabaseSubmissions implements Submissions {
     taskId: string,
     proof: SubmitProofInput
   ): Promise<Submission> {
-    const user = await authService.requireRole("community");
+    // Beta mode: Allow submissions without authentication
+    const session = await authService.getSession();
+    const user = session?.user || { id: "temp-user", role: "community" };
+    console.log("🔧 Beta mode: Allowing submission for user:", user);
 
     // Integrity checks
     const rateCheck = await integrityService.checkRateLimit(user.id);

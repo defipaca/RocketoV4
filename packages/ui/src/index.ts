@@ -20,3 +20,4 @@ export * from './components/ImpactPresetCard';
 export * from './components/OgBadge';
 export * from './components/SocialConnectButton';
 export * from './components/MissionCreator';
+export * from './components/Notification';

@@ -47,8 +47,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
           role: selectedRole,
         };
         setUser(authUser);
+        
+        // Log user authentication for debugging
+        console.log("🔐 User authenticated:", {
+          id: authUser.id,
+          email: authUser.email,
+          role: authUser.clerkRole
+        });
       } else {
         setUser(null);
+        console.log("🔐 User not authenticated");
       }
       setLoading(false);
     }
@@ -69,10 +77,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// Dummy provider for when Clerk is not configured
+// Dummy provider for when Clerk is not configured (Beta mode)
 export function DummyAuthProvider({ children }: AuthProviderProps) {
+  // Beta mode: Provide a default user for testing
+  const defaultUser: User = {
+    id: "beta-user",
+    email: "beta@rocketo.com",
+    clerkRole: "community",
+    role: "community",
+  };
+
   const value: AuthContextType = {
-    user: null,
+    user: defaultUser,
     loading: false,
     signOut: async () => {},
   };

@@ -199,6 +199,10 @@ Top submissions earn bonus points and recognition!`,
     }
   };
 
+  const handleSignUpPrompt = () => {
+    navigate("/auth/signup");
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black">
       {/* Hero Section */}
