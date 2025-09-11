@@ -2,7 +2,7 @@ import type { Task, Submission } from '@rocketo/domain';
 import { Card, CardContent } from './Card';
 import { Badge } from './Badge';
 import { Button } from './Button';
-import { Award, CheckCircle, Clock, ExternalLink, Zap, Play } from 'lucide-react';
+import { Award, CheckCircle, Clock, ExternalLink, Zap, Play, Twitter, Github, MessageCircle, Instagram } from 'lucide-react';
 
 export interface TaskItemProps {
   task: Task;
@@ -25,6 +25,42 @@ export function TaskItem({
   quickVerifyEnabled = false,
   onQuickVerify
 }: TaskItemProps) {
+  
+  // Generate external links for social media tasks
+  const getExternalLink = (task: Task) => {
+    const title = task.title.toLowerCase();
+    const instructions = task.instructionsMd.toLowerCase();
+    
+    // Twitter/X tasks
+    if (title.includes('twitter') || title.includes('follow') || title.includes('retweet')) {
+      if (title.includes('@acmeapp') || instructions.includes('@acmeapp')) {
+        return { url: 'https://twitter.com/AcmeApp', platform: 'Twitter', icon: Twitter };
+      }
+      return { url: 'https://twitter.com', platform: 'Twitter', icon: Twitter };
+    }
+    
+    // GitHub tasks
+    if (title.includes('github') || title.includes('star') || title.includes('repository')) {
+      if (title.includes('acme/devlens') || instructions.includes('acme/devlens')) {
+        return { url: 'https://github.com/acme/devlens', platform: 'GitHub', icon: Github };
+      }
+      return { url: 'https://github.com', platform: 'GitHub', icon: Github };
+    }
+    
+    // Discord tasks
+    if (title.includes('discord') || title.includes('join') || title.includes('server')) {
+      return { url: 'https://discord.gg/acme', platform: 'Discord', icon: MessageCircle };
+    }
+    
+    // Instagram tasks
+    if (title.includes('instagram') || title.includes('@acme.app')) {
+      return { url: 'https://instagram.com/acme.app', platform: 'Instagram', icon: Instagram };
+    }
+    
+    return null;
+  };
+  
+  const externalLink = getExternalLink(task);
   const getStatusBadge = () => {
     if (showSignupPrompt) {
       return <Badge variant="default" className="bg-blue-600 text-white">Join to Start</Badge>;
@@ -120,6 +156,25 @@ export function TaskItem({
           {canInteract && (
             <div className="pt-4 border-t border-gray-700">
               <div className="flex flex-col gap-3">
+                {/* External link button for social media tasks */}
+                {externalLink && (
+                  <div className="mb-3">
+                    <a
+                      href={externalLink.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white rounded-lg font-medium transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-blue-500/25"
+                    >
+                      <externalLink.icon className="h-4 w-4" />
+                      Open {externalLink.platform}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Complete the action on {externalLink.platform}, then come back to claim your reward!
+                    </p>
+                  </div>
+                )}
+                
                 {/* Primary action buttons */}
                 <div className="flex gap-3">
                   {quickVerifyEnabled && (task.type === 'share' || task.type === 'visit' || task.type === 'signup') && (

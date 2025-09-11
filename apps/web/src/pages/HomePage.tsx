@@ -429,7 +429,7 @@ export function HomePage() {
                     <span className="text-lg">💎</span>
                     <div>
                       <div className="font-bold text-white">Earn points → Convert to cash</div>
-                      <div className="text-sm text-gray-300">100 points = $1. Cash out or P2P transfers available</div>
+                      <div className="text-sm text-gray-300">Points can potentially be redeemed for cash & rewards (post-beta)</div>
                     </div>
                   </div>
                 </div>
@@ -534,7 +534,7 @@ export function HomePage() {
                 <span className="text-xs font-bold text-orange-300">🚀 BETA: Some features still in development</span>
               </div>
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-600/20 rounded-full border border-emerald-500/50">
-                <span className="text-xs font-bold text-emerald-300">💎 100 points = $1 cash value</span>
+                <span className="text-xs font-bold text-emerald-300">💎 Points can potentially be redeemed for cash & rewards (post-beta)</span>
               </div>
             </div>
 
@@ -851,7 +851,7 @@ export function HomePage() {
                   </Button>
                 </div>
                 <div className="text-sm text-gray-400 mt-4">
-                  💎 Start earning points immediately • 100 points = $1 cash value
+                  💎 Start earning points immediately • Points can potentially be redeemed for cash & rewards (post-beta)
                 </div>
               </div>
             </div>

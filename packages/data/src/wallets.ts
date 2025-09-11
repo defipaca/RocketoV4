@@ -65,14 +65,87 @@ export class SupabaseWallets implements Wallets {
     description: string,
     meta?: Record<string, any>
   ): Promise<void> {
-    const { error } = await supabase.rpc("credit_points_safe", {
-      user_id: userId,
-      points_amount: points,
-      transaction_description: description,
-      transaction_metadata: meta || {},
-    });
+    console.log("🔄 creditPoints called with:", { userId, points, description, meta });
+    
+    // For now, use fallback method directly since database function is not available
+    console.log("📡 Using fallback method (database function not available)");
+    await this.creditPointsFallback(userId, points, description, meta);
+    
+    // TODO: Re-enable RPC call when database function is available
+    /*
+    try {
+      console.log("📡 Attempting to call credit_points_safe RPC...");
+      const { error } = await supabase.rpc("credit_points_safe", {
+        points_amount: points,
+        transaction_description: description,
+        transaction_metadata: meta || {},
+        user_id: userId,
+      });
 
-    if (error) throw new Error(error.message);
+      if (error) {
+        console.warn("⚠️ credit_points_safe function not available, using fallback method:", error.message);
+        await this.creditPointsFallback(userId, points, description, meta);
+      } else {
+        console.log("✅ credit_points_safe RPC successful!");
+      }
+    } catch (error: any) {
+      console.warn("⚠️ Failed to credit points via RPC, using fallback method:", error.message);
+      await this.creditPointsFallback(userId, points, description, meta);
+    }
+    */
+  }
+
+  private async creditPointsFallback(
+    userId: string,
+    points: number,
+    description: string,
+    meta?: Record<string, any>
+  ): Promise<void> {
+    console.log("🔄 Using creditPointsFallback method...");
+    const supa = createAuthenticatedSupabaseClient(userId);
+    
+    try {
+      // Insert transaction record
+      console.log("📝 Inserting transaction record...");
+      const { error: transactionError } = await supa
+        .from("transactions")
+        .insert({
+          user_id: userId,
+          type: "credit",
+          points: points,
+          description: description,
+          metadata: meta || {},
+        });
+
+      if (transactionError) {
+        console.error("❌ Failed to insert transaction:", transactionError);
+        throw new Error(transactionError.message);
+      }
+      console.log("✅ Transaction record inserted successfully");
+
+      // Update or create wallet
+      console.log("💰 Updating wallet...");
+      const { error: walletError } = await supa
+        .from("wallets")
+        .upsert({
+          user_id: userId,
+          points: points,
+          lifetime_points: points,
+          updated_at: new Date().toISOString(),
+        }, {
+          onConflict: "user_id",
+          ignoreDuplicates: false
+        });
+
+      if (walletError) {
+        console.error("❌ Failed to update wallet:", walletError);
+        throw new Error(walletError.message);
+      }
+      console.log("✅ Wallet updated successfully");
+    } catch (error) {
+      console.error("❌ creditPointsFallback failed:", error);
+      throw error;
+    }
   }
 
   async debitPoints(
@@ -80,13 +153,97 @@ export class SupabaseWallets implements Wallets {
     points: number,
     description: string
   ): Promise<void> {
-    const { error } = await supabase.rpc("debit_points_safe", {
-      user_id: userId,
-      points_amount: points,
-      transaction_description: description,
-    });
+    console.log("🔄 debitPoints called with:", { userId, points, description });
+    
+    // For now, use fallback method directly since database function is not available
+    console.log("📡 Using fallback method (database function not available)");
+    await this.debitPointsFallback(userId, points, description);
+    
+    // TODO: Re-enable RPC call when database function is available
+    /*
+    try {
+      const { error } = await supabase.rpc("debit_points_safe", {
+        user_id: userId,
+        points_amount: points,
+        transaction_description: description,
+      });
 
-    if (error) throw new Error(error.message);
+      if (error) {
+        console.warn("debit_points_safe function not available, using fallback method:", error.message);
+        await this.debitPointsFallback(userId, points, description);
+      }
+    } catch (error: any) {
+      console.warn("Failed to debit points via RPC, using fallback method:", error.message);
+      await this.debitPointsFallback(userId, points, description);
+    }
+    */
+  }
+
+  private async debitPointsFallback(
+    userId: string,
+    points: number,
+    description: string
+  ): Promise<void> {
+    console.log("🔄 Using debitPointsFallback method...");
+    const supa = createAuthenticatedSupabaseClient(userId);
+    
+    try {
+      // Check current balance first
+      console.log("💰 Checking current wallet balance...");
+      const { data: wallet, error: walletFetchError } = await supa
+        .from("wallets")
+        .select("points")
+        .eq("user_id", userId)
+        .single();
+
+      if (walletFetchError) {
+        console.error("❌ Wallet not found:", walletFetchError);
+        throw new Error("Wallet not found");
+      }
+
+      if (!wallet || wallet.points < points) {
+        console.error("❌ Insufficient points balance:", { current: wallet?.points, required: points });
+        throw new Error("Insufficient points balance");
+      }
+
+      console.log("✅ Wallet balance sufficient:", wallet.points);
+
+      // Insert transaction record
+      console.log("📝 Inserting debit transaction record...");
+      const { error: transactionError } = await supa
+        .from("transactions")
+        .insert({
+          user_id: userId,
+          type: "debit",
+          points: points,
+          description: description,
+        });
+
+      if (transactionError) {
+        console.error("❌ Failed to insert transaction:", transactionError);
+        throw new Error(transactionError.message);
+      }
+      console.log("✅ Debit transaction record inserted successfully");
+
+      // Update wallet
+      console.log("💰 Updating wallet balance...");
+      const { error: walletError } = await supa
+        .from("wallets")
+        .update({
+          points: wallet.points - points,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("user_id", userId);
+
+      if (walletError) {
+        console.error("❌ Failed to update wallet:", walletError);
+        throw new Error(walletError.message);
+      }
+      console.log("✅ Wallet balance updated successfully");
+    } catch (error) {
+      console.error("❌ debitPointsFallback failed:", error);
+      throw error;
+    }
   }
 
   async getTransactions(userId: string, limit = 50): Promise<Transaction[]> {

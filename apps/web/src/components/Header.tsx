@@ -109,7 +109,73 @@ const canSwitchRoles = authUser && (
           >
             <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-lg opacity-40 group-hover:opacity-60 transition-opacity duration-300"></div>
-              <Rocket className="relative h-8 w-8 text-blue-400 group-hover:animate-bounce transition-all duration-300" />
+              <svg className="relative h-8 w-8 group-hover:animate-bounce transition-all duration-300" viewBox="0 0 40 40" fill="none">
+  {/* Rocket Body - Made Bigger */}
+  <rect x="14" y="6" width="12" height="20" rx="2" fill="url(#rocketGradient)" />
+  
+  {/* Rocket Nose - Made Bigger */}
+  <path d="M14 6 L20 0 L26 6 Z" fill="url(#noseGradient)" />
+  
+  {/* Rocket Fins - Made Bigger */}
+  <path d="M14 26 L8 32 L14 32 Z" fill="url(#finGradient)" />
+  <path d="M26 26 L32 32 L26 32 Z" fill="url(#finGradient)" />
+  
+  {/* Rocket Window - Made Bigger */}
+  <circle cx="20" cy="12" r="3" fill="url(#windowGradient)" />
+  
+  {/* Rocket Detail Lines - Made Bigger */}
+  <rect x="17" y="18" width="6" height="1.5" fill="url(#detailGradient)" />
+  <rect x="17" y="21" width="6" height="1.5" fill="url(#detailGradient)" />
+  
+  {/* Human Figure - Made Smaller to emphasize rocket */}
+  <circle cx="20" cy="36" r="1.5" fill="url(#headGradient)" />
+  <rect x="18.5" y="37.5" width="3" height="2.5" rx="0.5" fill="url(#bodyGradient)" />
+  <path d="M17 38 L15.5 36.5 L17 36.5 Z" fill="url(#armGradient)" />
+  <path d="M23 38 L24.5 36.5 L23 36.5 Z" fill="url(#armGradient)" />
+  
+  {/* Hands touching rocket - Adjusted */}
+  <path d="M17 26 L18.5 28 L17 30 Z" fill="url(#handGradient)" />
+  <path d="M23 26 L21.5 28 L23 30 Z" fill="url(#handGradient)" />
+  
+  <defs>
+    <linearGradient id="rocketGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#10b981" />
+      <stop offset="100%" stopColor="#3b82f6" />
+    </linearGradient>
+    <linearGradient id="noseGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#8b5cf6" />
+      <stop offset="100%" stopColor="#3b82f6" />
+    </linearGradient>
+    <linearGradient id="finGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#06b6d4" />
+      <stop offset="100%" stopColor="#10b981" />
+    </linearGradient>
+    <linearGradient id="windowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#fbbf24" />
+      <stop offset="100%" stopColor="#f59e0b" />
+    </linearGradient>
+    <linearGradient id="detailGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#8b5cf6" />
+      <stop offset="100%" stopColor="#06b6d4" />
+    </linearGradient>
+    <linearGradient id="headGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#10b981" />
+      <stop offset="100%" stopColor="#06b6d4" />
+    </linearGradient>
+    <linearGradient id="bodyGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#3b82f6" />
+      <stop offset="100%" stopColor="#8b5cf6" />
+    </linearGradient>
+    <linearGradient id="armGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#06b6d4" />
+      <stop offset="100%" stopColor="#10b981" />
+    </linearGradient>
+    <linearGradient id="handGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stopColor="#f97316" />
+      <stop offset="100%" stopColor="#ef4444" />
+    </linearGradient>
+  </defs>
+</svg>        
               <Sparkles className="h-4 w-4 text-yellow-400 absolute -top-1 -right-1 animate-pulse" />
               <Star className="h-3 w-3 text-purple-400 absolute -bottom-1 -left-1 animate-ping" />
             </div>
@@ -136,7 +202,7 @@ const canSwitchRoles = authUser && (
                   className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group "
                 >
                   <Search className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                  <span className="font-medium">Browse Campaigns</span>
+                  <span className="font-medium">Explore Quests</span>
                 </Link>
                 <Link
                   to="/rewards"

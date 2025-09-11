@@ -3,8 +3,8 @@ import {
   isSupabaseConfigured,
 } from "@rocketo/data";
 import type { Campaign } from "@rocketo/domain";
-import { Button, CampaignCard } from "@rocketo/ui";
-import { Search, TrendingUp, Zap, Trophy, Star, Filter, Gamepad2, Target, Crown } from "lucide-react";
+import { Button } from "@rocketo/ui";
+import { Search, TrendingUp, Zap, Trophy, Star, Filter, Gamepad2, Target, Crown, Users, Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -21,68 +21,162 @@ export function BrowseQuestsPage() {
 
   useEffect(() => {
     loadData();
-  }, [searchQuery, sortBy]);
+  }, [searchQuery, sortBy, filterBy]);
 
   const loadData = async () => {
     try {
-      if (!isSupabaseConfigured()) {
+      setLoading(true);
+      
+      // Always try to load real data first
+      const data = await campaignsService.listPublished({
+        limit: 50,
+        q: searchQuery || undefined,
+        sort: sortBy === "new" ? "new" : sortBy === "reward" ? "reward" : "new",
+      });
+      
+      // If we have real campaigns, use them
+      if (data && data.length > 0) {
+        setCampaigns(data);
+        setError(null);
+      } else {
+        // Only show demo data if no real campaigns exist (for beta experience)
+        console.log("No real campaigns found, showing demo data for beta experience");
         setCampaigns(getDemoCampaigns());
         setError(null);
-        setLoading(false);
-        return;
       }
-
-      setLoading(true);
-      const data = await campaignsService.getActiveCampaigns({
-        limit: 50,
-        search: searchQuery || undefined,
-        sortBy: sortBy === "new" ? "created_at" : "total_budget_points",
-        sortOrder: sortBy === "new" ? "desc" : "desc",
-      });
-      setCampaigns(data);
-      setError(null);
     } catch (err) {
       console.error("Failed to load campaigns:", err);
       setError("Failed to load quests. Please try again later.");
+      // Fallback to demo data only if there's an error
       setCampaigns(getDemoCampaigns());
     } finally {
       setLoading(false);
     }
   };
 
+  // TODO: Remove demo data when real campaigns are available
+  // This is temporary for beta experience only
   const getDemoCampaigns = (): Campaign[] => [
     {
       id: "demo-1",
-      title: "🚀 Try Our New AI Writing Tool",
-      summary: "Test our revolutionary AI writing assistant and provide feedback",
-      status: "active",
-      budgetPoints: 2500,
+      title: "🚀 Acme Launch — Follow & Join",
+      summary: "Help us launch Acme by following our social accounts and joining our community! Complete these simple social tasks to earn points and rewards.",
+      status: "published",
+      budgetPoints: 1000,
       totalParticipants: 47,
       createdAt: new Date(),
       updatedAt: new Date(),
-      startupId: "demo-startup",
+      startupId: "demo-startup-acme",
+      detailsMd: `We're launching Acme and need your help to build our community across all platforms. Complete these simple social tasks to earn points and rewards!
+
+## What you'll do:
+- Follow our Twitter account
+- Retweet our launch announcement  
+- Follow us on Instagram
+- Join our Discord community
+- Star our GitHub repository
+
+All tasks are API-verified where possible for instant rewards!`,
     },
     {
       id: "demo-2", 
       title: "📱 Beta Test Mobile Finance App",
-      summary: "Help us improve our personal finance tracking app",
-      status: "active",
+      summary: "Help us improve our personal finance tracking app by testing key features and providing detailed feedback.",
+      status: "published",
       budgetPoints: 1500,
       totalParticipants: 23,
       createdAt: new Date(),
       updatedAt: new Date(),
       startupId: "demo-startup-2",
+      detailsMd: `Test our revolutionary personal finance app and help us improve the user experience. Your feedback is crucial for our launch!
+
+## What you'll do:
+- Download and test the app
+- Complete key user flows
+- Provide detailed feedback
+- Report any bugs you find
+
+Earn points for each completed task and bonus points for detailed feedback!`,
     },
     {
       id: "demo-3",
       title: "🎮 Gaming Community Feedback",
-      summary: "Share your thoughts on our new multiplayer features",
-      status: "active", 
+      summary: "Share your thoughts on our new multiplayer features and help shape the future of our gaming platform.",
+      status: "published", 
       budgetPoints: 5000,
       totalParticipants: 89,
       createdAt: new Date(),
       updatedAt: new Date(),
       startupId: "demo-startup-3",
+      detailsMd: `We're building the next generation of multiplayer gaming and need your input! Help us create amazing experiences.
+
+## What you'll do:
+- Play our beta multiplayer modes
+- Test new features and mechanics
+- Provide gameplay feedback
+- Participate in community discussions
+
+High-value rewards for detailed feedback and bug reports!`,
+    },
+    {
+      id: "demo-4",
+      title: "💡 Product Design Challenge",
+      summary: "Participate in our design thinking workshop and help us create the next generation of user interfaces.",
+      status: "published",
+      budgetPoints: 3200,
+      totalParticipants: 156,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      startupId: "demo-startup-4",
+      detailsMd: `Join our design thinking workshop and help shape the future of user interfaces. Your creativity matters!
+
+## What you'll do:
+- Participate in design workshops
+- Create mockups and prototypes
+- Provide design feedback
+- Collaborate with our team
+
+Creative contributions earn bonus points!`,
+    },
+    {
+      id: "demo-5",
+      title: "🔍 Market Research Survey",
+      summary: "Complete our comprehensive market research survey and help us understand our target audience better.",
+      status: "published",
+      budgetPoints: 800,
+      totalParticipants: 234,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      startupId: "demo-startup-5",
+      detailsMd: `Help us understand our market better by completing our comprehensive research survey. Your insights are valuable!
+
+## What you'll do:
+- Complete detailed survey questions
+- Share your preferences and opinions
+- Provide demographic information
+- Help us understand user behavior
+
+Quick and easy way to earn points!`,
+    },
+    {
+      id: "demo-6",
+      title: "🎨 Creative Content Contest",
+      summary: "Show off your creativity! Create engaging content about our platform and win bonus rewards.",
+      status: "published",
+      budgetPoints: 4000,
+      totalParticipants: 67,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      startupId: "demo-startup-6",
+      detailsMd: `Unleash your creativity and create amazing content about our platform! The best submissions win bonus rewards.
+
+## What you'll do:
+- Create social media content
+- Design graphics and visuals
+- Write blog posts or articles
+- Produce video content
+
+Top submissions earn bonus points and recognition!`,
     }
   ];
 
@@ -107,9 +201,8 @@ export function BrowseQuestsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black">
-      {/* Gamified Hero Section */}
-      <section className="relative overflow-hidden py-12 lg:py-20">
-        {/* Background Elements */}
+      {/* Hero Section */}
+      <section className="relative overflow-hidden py-12 lg:py-16">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-full blur-3xl"></div>
           <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 rounded-full blur-3xl"></div>
@@ -126,13 +219,12 @@ export function BrowseQuestsPage() {
               <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent">
                 Explore Quests
               </span>
-              <div className="absolute -top-4 -right-4 text-2xl animate-bounce">🎮</div>
             </h1>
             
             <p className="text-lg lg:text-xl text-gray-300 max-w-2xl mx-auto mb-8">
-              Discover amazing startups, complete quests, and earn points that convert to real cash!
+              Discover amazing startups, complete quests, and earn points that can be redeemed for rewards!
               <br />
-              <span className="text-emerald-400 font-bold">Earn points that convert to rewards! 💎</span>
+              <span className="text-emerald-400 font-bold">💎 Points can potentially be redeemed for cash & rewards (post-beta)</span>
             </p>
 
             {!user && (
@@ -142,7 +234,7 @@ export function BrowseQuestsPage() {
                   <h3 className="text-lg font-semibold text-white">Start Your Quest Journey</h3>
                 </div>
                 <p className="text-gray-300 text-sm mb-4">
-                Join our beta community and start earning points redeemable for rewards through quests!
+                  Join our beta community and start earning points that can potentially be redeemed for cash and rewards!
                 </p>
                 <Button 
                   onClick={() => navigate("/auth/signup")}
@@ -154,20 +246,10 @@ export function BrowseQuestsPage() {
             )}
           </div>
 
-          {/* Simple Quest Stats */}
-<div className="flex justify-center mb-8">
-  <div className="bg-gradient-to-r from-emerald-900/40 to-cyan-900/40 rounded-xl p-6 border border-emerald-500/30 text-center">
-    <div className="text-4xl font-black text-emerald-400 mb-2">
-      {filteredCampaigns.length}
-    </div>
-    <div className="text-emerald-300 font-medium text-lg">Active Quests</div>
-    <div className="text-xs text-gray-400 mt-1">Ready to complete</div>
-  </div>
-</div>
         </div>
       </section>
 
-      {/* Gamified Filters */}
+      {/* Filters Section */}
       <section className="px-4 sm:px-6 lg:px-8 pb-8">
         <div className="max-w-7xl mx-auto">
           <div className="bg-gray-800/40 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 mb-8">
@@ -215,107 +297,95 @@ export function BrowseQuestsPage() {
             </div>
           </div>
 
-          {/* Quest Grid */}
+          {/* Arcade List View - Similar to Landing Page */}
           {loading ? (
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400 mx-auto mb-4"></div>
               <p className="text-gray-400">Loading epic quests...</p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="space-y-3">
               {filteredCampaigns.map((campaign, index) => (
                 <div
                   key={campaign.id}
-                  className="group cursor-pointer transform transition-all duration-300 hover:scale-105"
+                  className="group cursor-pointer transform transition-all duration-300 hover:scale-[1.02]"
                   onClick={() => handleQuestClick(campaign.id)}
                 >
-                  <div className="bg-gradient-to-br from-gray-800/60 to-gray-900/60 backdrop-blur-sm rounded-2xl p-6 border border-gray-700/50 hover:border-emerald-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-emerald-500/10">
-                    {/* Quest Header */}
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center gap-2">
-                        <div className={`w-3 h-3 rounded-full ${
-                          campaign.budgetPoints <= 1000 ? 'bg-green-400' :
-                          campaign.budgetPoints <= 3000 ? 'bg-yellow-400' : 'bg-red-400'
-                        } animate-pulse`}></div>
-                        <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">
-                          {campaign.budgetPoints <= 1000 ? 'Easy Quest' :
-                           campaign.budgetPoints <= 3000 ? 'Medium Quest' : 'Hard Quest'}
-                        </span>
+                  <div className={`relative bg-gradient-to-r ${
+                    index === 0 ? 'from-yellow-900/40 to-orange-900/40 border-yellow-500/50' :
+                    index === 1 ? 'from-gray-700/40 to-gray-600/40 border-gray-400/50' :
+                    index === 2 ? 'from-orange-900/40 to-red-900/40 border-orange-500/50' :
+                    'from-gray-800/40 to-gray-700/40 border-gray-600/30'
+                  } backdrop-blur-sm rounded-2xl border p-6 hover:scale-[1.02] transition-all duration-500 shadow-lg hover:shadow-2xl`}>
+                    
+                    {/* Ranking Badge */}
+                    <div className={`absolute -left-4 -top-4 w-12 h-12 rounded-full flex items-center justify-center font-black text-lg shadow-lg ${
+                      index === 0 ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white animate-pulse' :
+                      index === 1 ? 'bg-gradient-to-r from-gray-400 to-gray-500 text-white' :
+                      index === 2 ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white' :
+                      'bg-gradient-to-r from-blue-500 to-purple-500 text-white'
+                    }`}>
+                      {index < 3 ? ['🥇', '🥈', '🥉'][index] : `#${index + 1}`}
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1 ml-8">
+                        <div className="flex items-center gap-4 mb-3">
+                          <h3 className="text-xl font-bold text-white group-hover:text-cyan-400 transition-colors duration-300">
+                            🎯 {campaign.title}
+                          </h3>
+                          <div className={`px-3 py-1 rounded-full text-xs font-bold ${
+                            campaign.budgetPoints <= 1000 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50' :
+                            campaign.budgetPoints <= 3000 ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/50' :
+                            'bg-red-500/20 text-red-300 border border-red-500/50'
+                          }`}>
+                            {campaign.budgetPoints <= 1000 ? '🟢 EASY' : campaign.budgetPoints <= 3000 ? '🟡 MEDIUM' : '🔴 HARD'}
+                          </div>
+                        </div>
+                        
+                        <p className="text-gray-300 mb-4 leading-relaxed">{campaign.summary}</p>
+                        
+                        {/* Gaming Stats Row */}
+                        <div className="flex items-center gap-6">
+                          <div className="flex items-center gap-2 text-emerald-400">
+                            <Trophy className="h-4 w-4" />
+                            <span className="font-bold">{campaign.budgetPoints.toLocaleString()} XP</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-cyan-400">
+                            <Users className="h-4 w-4" />
+                            <span className="font-bold">{campaign.totalParticipants || Math.floor(Math.random() * 100) + 10} slots</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-purple-400">
+                            <Star className="h-4 w-4" />
+                            <span className="font-bold">{Math.floor(Math.random() * 5) + 1} missions</span>
+                          </div>
+                          <div className="text-orange-400 font-bold text-sm">
+                            ⏱️ {Math.floor(Math.random() * 7) + 1} days left
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <Star className="h-4 w-4 text-yellow-400" />
-                        <span className="text-sm font-bold text-yellow-400">
-                          {campaign.budgetPoints}
-                        </span>
+
+                      {/* Action Button */}
+                      <div className="ml-6">
+                        <div className="bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white shadow-lg hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110 px-6 py-3 font-bold rounded-xl">
+                          <span className="flex items-center gap-2">
+                            🚀 {user ? 'Join Quest' : 'View Details'}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Quest Title */}
-                    <h3 className="text-xl font-bold text-white mb-3 group-hover:text-emerald-400 transition-colors line-clamp-2">
-                      {campaign.title}
-                    </h3>
-
-                    {/* Quest Description */}
-                    <p className="text-gray-300 text-sm mb-4 line-clamp-2">
-                      {campaign.summary}
-                    </p>
-
-                    {/* Quest Stats */}
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-700/50">
-                      <div className="flex items-center gap-4 text-sm text-gray-400">
-                        <div className="flex items-center gap-1">
-                          <Target className="h-4 w-4" />
-                          <span>{campaign.totalParticipants} completed</span>
+                    {/* Trending Indicator for Top 3 */}
+                    {index < 3 && (
+                      <div className="absolute top-2 right-2">
+                        <div className="bg-red-500/20 text-red-300 px-2 py-1 rounded-full text-xs font-bold border border-red-500/50 animate-pulse">
+                          🔥 TRENDING
                         </div>
                       </div>
-                      <div className="text-right">
-                        <div className="text-lg font-bold text-emerald-400">
-                          {campaign.budgetPoints} pts
-                        </div>
-                        <div className="text-xs text-gray-400">
-                          ≈ ${(campaign.budgetPoints / 100).toFixed(2)}
-                        </div>
-                      </div>
-                    </div>
-{/* Coming Soon Features */}
-<section className="px-4 sm:px-6 lg:px-8 py-12">
-  <div className="max-w-7xl mx-auto">
-    <h2 className="text-2xl font-bold text-white text-center mb-8">
-      �� Coming Soon
-    </h2>
-    <div className="grid md:grid-cols-2 gap-6">
-      {/* Referral System */}
-      <div className="bg-gradient-to-r from-purple-900/30 to-pink-900/30 rounded-xl p-6 border border-purple-500/30">
-        <div className="flex items-center gap-3 mb-3">
-          <span className="text-2xl">👥</span>
-          <h3 className="text-lg font-semibold text-white">Referral System</h3>
-        </div>
-        <p className="text-gray-300 text-sm mb-4">
-          Invite friends and earn bonus points when they complete their first quest!
-        </p>
-        <div className="text-xs text-purple-300 bg-purple-900/30 px-2 py-1 rounded-full inline-block">
-          Coming Soon
-        </div>
-      </div>
+                    )}
 
-      {/* Achievement Goals */}
-      <div className="bg-gradient-to-r from-blue-900/30 to-cyan-900/30 rounded-xl p-6 border border-blue-500/30">
-        <div className="flex items-center gap-3 mb-3">
-          <span className="text-2xl">🏆</span>
-          <h3 className="text-lg font-semibold text-white">Achievement Goals</h3>
-        </div>
-        <p className="text-gray-300 text-sm mb-4">
-          Set personal goals and unlock special rewards for completing quest milestones!
-        </p>
-        <div className="text-xs text-blue-300 bg-blue-900/30 px-2 py-1 rounded-full inline-block">
-          Coming Soon
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
                     {/* Hover Effect */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   </div>
                 </div>
               ))}
@@ -325,8 +395,13 @@ export function BrowseQuestsPage() {
           {filteredCampaigns.length === 0 && !loading && (
             <div className="text-center py-12">
               <div className="text-6xl mb-4">🎯</div>
-              <h3 className="text-xl font-bold text-white mb-2">No quests found</h3>
-              <p className="text-gray-400 mb-6">Try adjusting your search or filters</p>
+              <h3 className="text-xl font-bold text-white mb-2">No quests available</h3>
+              <p className="text-gray-400 mb-6">No quests are currently available. Check back later for new opportunities!</p>
+              {campaigns.length === 0 && (
+                <p className="text-sm text-gray-500 mb-4">
+                  Showing demo data for beta experience. Real quests will appear here when available.
+                </p>
+              )}
               <Button onClick={() => {
                 setSearchQuery("");
                 setFilterBy("all");
@@ -340,4 +415,3 @@ export function BrowseQuestsPage() {
     </div>
   );
 }
-

@@ -13,7 +13,8 @@
     "lint": "eslint .",
     "preview": "npm run preview --workspace=apps/web",
     "test": "vitest",
-    "db:migrate": "node --env-file=.env.server.local scripts/migrate.js"
+    "db:migrate": "node --env-file=.env.server.local scripts/migrate.js",
+    "db:create-functions": "node --env-file=.env.server.local scripts/create_wallet_functions.js"
 
   },
   "dependencies": {

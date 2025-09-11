@@ -13,6 +13,110 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
+// TODO: Remove demo data when real campaigns are available
+// This is temporary for beta experience only
+const getDemoCampaign = (id: string): Campaign | null => {
+  const campaigns = {
+    "demo-1": {
+      id: "demo-1",
+      title: "🚀 Acme Launch — Follow & Join",
+      summary: "Help us launch Acme by following our social accounts and joining our community! Complete these simple social tasks to earn points and rewards.",
+      status: "published" as const,
+      budgetPoints: 1000,
+      totalParticipants: 47,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      startupId: "demo-startup-acme",
+      detailsMd: `We're launching Acme and need your help to build our community across all platforms. Complete these simple social tasks to earn points and rewards!
+
+## What you'll do:
+- Follow our Twitter account
+- Retweet our launch announcement  
+- Follow us on Instagram
+- Join our Discord community
+- Star our GitHub repository
+
+All tasks are API-verified where possible for instant rewards!`,
+    }
+  };
+  
+  return campaigns[id as keyof typeof campaigns] || null;
+};
+
+const getDemoTasks = (campaignId: string): Task[] => {
+  if (campaignId === "demo-1") {
+    return [
+      {
+        id: "demo-task-1",
+        campaignId: "demo-1",
+        title: "Follow @AcmeApp on Twitter",
+        type: "share",
+        instructionsMd: "Follow our Twitter account @AcmeApp to stay updated with our latest news and product updates. Click the link below to open Twitter!",
+        rewardPoints: 30,
+        maxCompletions: 300,
+        requiresProof: true,
+        proofType: "screenshot",
+        orderIndex: 1,
+        createdAt: new Date(),
+      },
+      {
+        id: "demo-task-2",
+        campaignId: "demo-1",
+        title: "Retweet Our Launch Post",
+        type: "share",
+        instructionsMd: "Retweet our pinned launch announcement to help spread the word about Acme! Find our latest tweet and retweet it.",
+        rewardPoints: 40,
+        maxCompletions: 250,
+        requiresProof: true,
+        proofType: "screenshot",
+        orderIndex: 2,
+        createdAt: new Date(),
+      },
+      {
+        id: "demo-task-3",
+        campaignId: "demo-1",
+        title: "Follow @acme.app on Instagram",
+        type: "share",
+        instructionsMd: "Follow our Instagram account @acme.app for visual updates and behind-the-scenes content from our team.",
+        rewardPoints: 30,
+        maxCompletions: 300,
+        requiresProof: true,
+        proofType: "screenshot",
+        orderIndex: 3,
+        createdAt: new Date(),
+      },
+      {
+        id: "demo-task-4",
+        campaignId: "demo-1",
+        title: "Join Our Discord Server",
+        type: "signup",
+        instructionsMd: "Join our Discord community and introduce yourself in the welcome channel. We'd love to get to know you!",
+        rewardPoints: 50,
+        maxCompletions: 200,
+        requiresProof: true,
+        proofType: "screenshot",
+        orderIndex: 4,
+        createdAt: new Date(),
+      },
+      {
+        id: "demo-task-5",
+        campaignId: "demo-1",
+        title: "Star acme/devlens Repository",
+        type: "share",
+        instructionsMd: "Star our open source DevLens repository on GitHub to show your support for our developer tools and open source projects.",
+        rewardPoints: 60,
+        maxCompletions: 150,
+        requiresProof: true,
+        proofType: "screenshot",
+        orderIndex: 5,
+        createdAt: new Date(),
+      },
+    ];
+  }
+  
+  return [];
+};
+
 export function QuestDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
@@ -38,31 +142,50 @@ export function QuestDetailsPage() {
     try {
       const [campaignData, tasksData] = await Promise.all([
         campaignsService.getCampaign(id),
-        campaignsService.getCampaignTasks(id), // This should work now
+        campaignsService.getCampaignTasks(id),
       ]);
 
-      setCampaign(campaignData);
-      setTasks(tasksData || []);
+      // If we have real campaign data, use it
+      if (campaignData) {
+        setCampaign(campaignData);
+        setTasks(tasksData || []);
+        
+        // Check if user is the owner of this campaign
+        if (user) {
+          setIsOwner(user.role === "startup_verified" || user.role === "startup_unverified");
+        }
 
-      // Check if user is the owner of this campaign
-      if (user && campaignData) {
-        setIsOwner(user.role === "startup_verified" || user.role === "startup_unverified");
-      }
+        // Load user submissions for each task
+        if (user && !isOwner) {
+          const userSubmissions = await submissionsService.listSubmissions({
+            userId: user.id,
+          });
 
-      // Load user submissions for each task
-      if (user && !isOwner) {
-        const userSubmissions = await submissionsService.listSubmissions({
-          userId: user.id,
-        });
-
-        const submissionMap: Record<string, Submission> = {};
-        userSubmissions.forEach((sub) => {
-          submissionMap[sub.taskId] = sub;
-        });
-        setSubmissions(submissionMap);
+          const submissionMap: Record<string, Submission> = {};
+          userSubmissions.forEach((sub) => {
+            submissionMap[sub.taskId] = sub;
+          });
+          setSubmissions(submissionMap);
+        }
+      } else {
+        // Only fallback to demo data for demo campaigns when no real data exists
+        if (id?.startsWith('demo-')) {
+          console.log("No real campaign found, showing demo data for beta experience");
+          const demoCampaign = getDemoCampaign(id);
+          const demoTasks = getDemoTasks(id);
+          setCampaign(demoCampaign);
+          setTasks(demoTasks);
+        }
       }
     } catch (error) {
       console.error("Failed to load quest details:", error);
+      // Only fallback to demo data for demo campaigns
+      if (id?.startsWith('demo-')) {
+        const demoCampaign = getDemoCampaign(id);
+        const demoTasks = getDemoTasks(id);
+        setCampaign(demoCampaign);
+        setTasks(demoTasks);
+      }
     } finally {
       setLoading(false);
     }
@@ -87,27 +210,46 @@ export function QuestDetailsPage() {
     if (!user) return;
   
     try {
+      console.log("🚀 Starting quick verify for task:", taskId);
+      
       // Submit with quick verification (auto-approved in beta)
       const submission = await submissionsService.submitProof(taskId, {
         text: "Quick verification - task completed via beta mode"
       });
       
+      console.log("📝 Submission created:", submission.id, "Status:", submission.status);
+      
       // Force auto-approve for quick verify in beta
       if (submission.status !== "approved") {
+        console.log("🔄 Auto-approving submission...");
         const approvedSubmission = await submissionsService.reviewSubmission(
           submission.id, 
           "approve", 
           "Auto-approved via quick verify"
         );
         setSubmissions((prev) => ({ ...prev, [taskId]: approvedSubmission }));
+        console.log("✅ Submission approved:", approvedSubmission.id);
       } else {
         setSubmissions((prev) => ({ ...prev, [taskId]: submission }));
+        console.log("✅ Submission already approved:", submission.id);
       }
       
-      console.log("✅ Quick verify successful for task:", taskId);
+      console.log("🎉 Quick verify successful for task:", taskId);
     } catch (error: any) {
-      console.error("Failed to quick verify:", error);
-      alert("Failed to quick verify: " + error.message);
+      console.error("❌ Failed to quick verify:", error);
+      
+      // Provide more helpful error messages
+      let errorMessage = "Failed to quick verify: " + error.message;
+      
+      if (error.message.includes("credit_points_safe")) {
+        errorMessage = "Quick verify failed due to database function issue. The app is using fallback methods - please try again.";
+      } else if (error.message.includes("already submitted")) {
+        errorMessage = "You have already completed this task!";
+      } else if (error.message.includes("rate limit")) {
+        errorMessage = "Please wait a moment before trying again.";
+      }
+      
+      alert(errorMessage);
     }
   };
 
