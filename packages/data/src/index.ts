@@ -7,3 +7,4 @@ export * from "./rewards";
 export * from "./submissions";
 export * from "./wallets";
 export * from "./subscriptions";
+export * from "./analytics";

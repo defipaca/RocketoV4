@@ -9,6 +9,7 @@ import "./App.css";
 import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { RoleBasedRedirect } from "./components/RoleBasedRedirect";
+import { BetaFeedbackButton } from "./components/BetaFeedbackButton";
 import { AuthProvider, DummyAuthProvider } from "./contexts/AuthContext";
 import { VITE_CLERK_PUBLISHABLE_KEY } from "./env";
 import { HomePage } from "./pages/HomePage";
@@ -16,6 +17,7 @@ import { AdminDashboard } from "./pages/admin/AdminDashboard";
 import { SignInPage } from "./pages/auth/SignInPage";
 import { SignUpPage } from "./pages/auth/SignUpPage";
 import { CommunityDashboard } from "./pages/community/CommunityDashboard";
+import { BrowseQuestsPage } from "./pages/community/BrowseQuestsPage";
 import { QuestDetailsPage } from "./pages/community/QuestDetailsPage";
 import { WalletPage } from "./pages/community/WalletPage";
 import { CreateCampaignPage } from "./pages/startup/CreateCampaignPage";
@@ -39,6 +41,7 @@ function AppWithoutClerk() {
       <Router>
         <Layout isClerkConfigured={false}>
           <div className="min-h-screen bg-gray-50">
+            <BetaFeedbackButton />
             <Routes>
               <Route
                 path="/"
@@ -50,7 +53,7 @@ function AppWithoutClerk() {
               >
                 <Route index element={<HomePage />} />
 
-                <Route path="browse" element={<CommunityDashboard />} />
+                <Route path="browse" element={<BrowseQuestsPage />} />
                 <Route path="browse/quest/:id" element={<QuestDetailsPage />} />
                 <Route path="rewards" element={<WalletPage />} />
                 <Route
@@ -131,6 +134,7 @@ function App() {
         <Router>
           <Layout isClerkConfigured={true}>
             <div className="min-h-screen bg-gray-50">
+              <BetaFeedbackButton />
               <Routes>
                 <Route
                   path="/"
@@ -145,7 +149,7 @@ function App() {
 <Route path="auth/signin/*" element={<SignInPage />} />
                   <Route path="app-dashboard" element={<RoleBasedRedirect />} />
 
-                  <Route path="browse" element={<CommunityDashboard />} />
+                  <Route path="browse" element={<BrowseQuestsPage />} />
                   <Route
                     path="browse/quest/:id"
                     element={<QuestDetailsPage />}

@@ -28,29 +28,28 @@ export function CreateStartupProfilePage() {
   });
   const [errors, setErrors] = useState<Partial<CreateStartupProfileInput>>({});
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [createdProfile, setCreatedProfile] = useState<any>(null);
 
- // Add this useEffect back, but make it simpler
-React.useEffect(() => {
-  const checkExistingProfile = async () => {
-    if (!user) return;
-    
-    try {
-      const existingProfile = await profilesService.getStartupByOwner(user.id);
-      if (existingProfile) {
-        console.log("User already has a profile, redirecting to dashboard");
-        navigate("/startup");
-        return;
+  // Check for existing profile on mount
+  React.useEffect(() => {
+    const checkExistingProfile = async () => {
+      if (!user) return;
+      
+      try {
+        const existingProfile = await profilesService.getStartupByOwner(user.id);
+        if (existingProfile) {
+          console.log("User already has a profile, redirecting to dashboard");
+          navigate("/startup");
+          return;
+        }
+      } catch (error) {
+        console.log("No existing profile found, allowing creation");
+        // This is expected for new users
       }
-    } catch (error) {
-      console.log("No existing profile found, allowing creation");
-      // This is expected for new users
-    }
-  };
+    };
 
-  checkExistingProfile();
-}, [user, navigate]);
-  
-  
+    checkExistingProfile();
+  }, [user, navigate]);
 
   const validateForm = (): boolean => {
     const newErrors: Partial<CreateStartupProfileInput> = {};
@@ -88,9 +87,12 @@ React.useEffect(() => {
     try {
       let logoUrl = formData.logoUrl;
       if (logoFile) {
+        console.log("Starting logo upload...", { fileName: logoFile.name, size: logoFile.size });
         const ext = logoFile.name.split(".").pop()?.toLowerCase() || "png";
-        const path = `project-logos/${user.id}-${Date.now()}.${ext}`;
+        const path = `${user.id}-${Date.now()}.${ext}`;
+        console.log("Upload path:", path);
         logoUrl = await storageService.uploadFile(logoFile, path);
+        console.log("Upload successful, logo URL:", logoUrl);
       }
       
       const createdProfile = await profilesService.requestStartupVerification({ ...formData, logoUrl }, user.id);
@@ -99,13 +101,12 @@ React.useEffect(() => {
       setCreatedProfile(createdProfile);
       setStep("success");
     } catch (error: any) {
-      // ... error handling
+      console.error("Failed to create profile:", error);
+      alert("Failed to create profile: " + error.message);
     } finally {
       setLoading(false);
     }
   };
-  
-  const [createdProfile, setCreatedProfile] = useState<any>(null);
 
   const updateFormData = (
     field: keyof CreateStartupProfileInput,
@@ -146,7 +147,7 @@ React.useEffect(() => {
               Go to Dashboard
             </Button>
             <div className="text-sm text-gray-400">
-              Ready to create your first quest campaign?
+              Ready to create your first quest?
             </div>
           </div>
         </div>
@@ -249,7 +250,7 @@ React.useEffect(() => {
                 onChange={(e) => setLogoFile(e.target.files?.[0] || null)}
                 className="w-full px-3 py-2 border border-gray-600 bg-gray-800 text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
-              <p className="text-gray-400 text-sm mt-1">Upload your project logo (PNG/JPG/SVG)</p>
+              <p className="text-gray-400 text-sm mt-1">Upload your project logo (PNG/JPG/SVG, max 5MB)</p>
             </div>
 
             {/* Description */}

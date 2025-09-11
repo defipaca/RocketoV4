@@ -114,11 +114,16 @@ const canSwitchRoles = authUser && (
               <Star className="h-3 w-3 text-purple-400 absolute -bottom-1 -left-1 animate-ping" />
             </div>
             <div className="flex flex-col">
-              <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent text-3xl font-extrabold">
-                Rocketo
-              </span>
-              <span className="text-xs text-gray-400 font-normal -mt-1">
-                Launch Your Dreams
+              <div className="flex items-center gap-2">
+                <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent text-3xl font-extrabold">
+                  Rocketo
+                </span>
+                <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-2 py-1 rounded-full text-xs font-bold animate-pulse">
+                  BETA
+                </div>
+              </div>
+              <span className="text-xs text-emerald-400 font-bold -mt-1">
+                🤝 Grow Together
               </span>
             </div>
           </Link>
@@ -131,7 +136,7 @@ const canSwitchRoles = authUser && (
                   className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group "
                 >
                   <Search className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                  <span className="font-medium">Browse Quests</span>
+                  <span className="font-medium">Browse Campaigns</span>
                 </Link>
                 <Link
                   to="/rewards"
@@ -145,7 +150,7 @@ const canSwitchRoles = authUser && (
                   className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-green-500 hover:to-teal-500 rounded-xl transition-all duration-300 group "
                 >
                   <Home className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                  <span className="font-medium">Dashboard</span>
+                  <span className="font-medium">{authUser?.clerkRole === "startup_unverified" || authUser?.clerkRole === "startup_verified" ? "Dashboard" : "Dashboard"}</span>
                 </Link>
                 {canSwitchRoles && (
   <div className="flex items-center gap-2 bg-gray-800 rounded-xl p-2">
@@ -211,14 +216,14 @@ const canSwitchRoles = authUser && (
                   className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group "
                 >
                   <Search className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                  <span className="font-medium">Browse Quests</span>
+                  <span className="font-medium">🎮 Explore Quests</span>
                 </Link>
                 <Link
                   to="/rewards"
                   className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-yellow-500 hover:to-orange-500 rounded-xl transition-all duration-300 group "
                 >
                   <Trophy className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                  <span className="font-medium">Rewards</span>
+                  <span className="font-medium">💰 XP Store</span>
                 </Link>
                 <div className="flex items-center gap-4 ml-6 pl-6 border-l border-gradient-to-b from-transparent via-gray-600 to-transparent">
                   <Link
@@ -282,7 +287,7 @@ const canSwitchRoles = authUser && (
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Search className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">Browse Quests</span>
+                      <span className="font-semibold">🎮 Explore Quests</span>
                     </Link>
                     <Link
                       to="/rewards"
@@ -290,7 +295,7 @@ const canSwitchRoles = authUser && (
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Trophy className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">Rewards</span>
+                      <span className="font-semibold">💰 XP Store</span>
                     </Link>
                     <Link
                       to={getDashboardPath()}
@@ -298,7 +303,7 @@ const canSwitchRoles = authUser && (
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Home className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">Dashboard</span>
+                      <span className="font-semibold">{authUser?.clerkRole === "startup_unverified" || authUser?.clerkRole === "startup_verified" ? "Project Hub" : "Dashboard"}</span>
                     </Link>
                   </div>
 
@@ -333,7 +338,7 @@ const canSwitchRoles = authUser && (
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Search className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">Browse Quests</span>
+                      <span className="font-semibold">🎮 Explore Quests</span>
                     </Link>
                     <Link
                       to="/rewards"
@@ -341,7 +346,7 @@ const canSwitchRoles = authUser && (
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Trophy className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">Rewards</span>
+                      <span className="font-semibold">💰 XP Store</span>
                     </Link>
                   </div>
 

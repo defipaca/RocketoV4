@@ -12,6 +12,7 @@ export interface Subscription {
 export interface CreateCheckoutSessionInput {
   startupId: string;
   planId: string;
+  priceId: string;
   successUrl: string;
   cancelUrl: string;
 }

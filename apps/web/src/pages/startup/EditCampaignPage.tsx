@@ -145,80 +145,107 @@ export function EditCampaignPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 bg-gray-900 min-h-screen">
-      <div className="flex items-center justify-between mb-6">
-        <Button
-          variant="ghost"
-          onClick={() => navigate("/startup")}
-          className="text-gray-300 hover:text-white"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Dashboard
-        </Button>
-
-        <Button
-          onClick={handleSaveCampaign}
-          disabled={saving}
-          className="bg-blue-600 hover:bg-blue-700"
-        >
-          {saving ? "Saving..." : "Save Changes"}
-        </Button>
+    <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gradient-to-br from-gray-900 via-gray-800 to-black min-h-screen">
+      {/* Animated Background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-emerald-500/10 to-cyan-500/10 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>
       </div>
 
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white mb-2">Edit Quest</h1>
-        <p className="text-gray-300">
-          Update your quest details and manage tasks
-        </p>
-      </div>
+      <div className="relative z-10 max-w-6xl mx-auto">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
+          <Button
+            variant="ghost"
+            onClick={() => navigate("/startup")}
+            className="text-gray-300 hover:text-white group transition-all duration-300"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2 group-hover:-translate-x-1 transition-transform duration-300" />
+            Back to Project Hub
+          </Button>
 
-      {/* Campaign Details */}
-      <Card className="mb-8 bg-gray-800 border-gray-700">
+          <Button
+            onClick={handleSaveCampaign}
+            disabled={saving}
+            className="group bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-white shadow-lg hover:shadow-emerald-500/50 transition-all duration-300 transform hover:scale-105 px-6 py-3 font-bold"
+          >
+            {saving ? (
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                Saving Changes...
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                💾 Save Changes
+              </div>
+            )}
+          </Button>
+        </div>
+
+        <div className="mb-8 text-center">
+            <h1 className="text-3xl lg:text-4xl font-black text-white mb-4 flex items-center justify-center gap-3">
+              <Edit className="h-8 w-8 text-emerald-400" />
+              Edit Campaign
+            </h1>
+            <p className="text-lg text-gray-300 max-w-xl mx-auto">
+              Update your campaign details and manage tasks
+            </p>
+        </div>
+
+      {/* Gamified Quest Details */}
+      <Card className="mb-8 bg-gradient-to-br from-gray-800/80 to-purple-900/20 border-purple-500/30 shadow-lg hover:shadow-purple-500/25 transition-all duration-300">
         <CardContent className="p-8">
-          <h2 className="text-xl font-semibold text-white mb-6">Quest Details</h2>
-          
-          <div className="space-y-6">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+              <span className="text-2xl">🎯</span>
+            </div>
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Quest Title *
+              <h2 className="text-xl font-bold text-white">Campaign Details</h2>
+              <p className="text-purple-300 text-sm">Configure your campaign information</p>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="md:col-span-2">
+              <label className="block text-sm font-bold text-purple-300 mb-2 flex items-center gap-2">
+                <span>📝</span> Campaign Title *
               </label>
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Enter quest title"
-                className="bg-gray-700 border-gray-600 text-white"
+                placeholder="Follow us on X for exclusive updates"
+                className="bg-gray-700/80 border-purple-500/50 text-white placeholder-gray-400 focus:border-purple-400 transition-all duration-300"
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Summary *
+            <div className="md:col-span-2">
+              <label className="block text-sm font-bold text-cyan-300 mb-2 flex items-center gap-2">
+                <span>📝</span> Campaign Summary *
               </label>
               <Textarea
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
-                placeholder="Brief description of your quest"
+                placeholder="Brief, engaging description that attracts community members..."
                 rows={2}
-                className="bg-gray-700 border-gray-600 text-white"
+                className="bg-gray-700/80 border-cyan-500/50 text-white placeholder-gray-400 focus:border-cyan-400 transition-all duration-300"
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Detailed Description *
+            <div className="md:col-span-2">
+              <label className="block text-sm font-bold text-emerald-300 mb-2 flex items-center gap-2">
+                <span>📋</span> Campaign Details *
               </label>
               <Textarea
                 value={detailsMd}
                 onChange={(e) => setDetailsMd(e.target.value)}
-                placeholder="Provide comprehensive details about your quest"
+                placeholder="Provide comprehensive campaign details, requirements, and what community members need to do..."
                 rows={4}
-                className="bg-gray-700 border-gray-600 text-white"
+                className="bg-gray-700/80 border-emerald-500/50 text-white placeholder-gray-400 focus:border-emerald-400 transition-all duration-300"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Points Budget *
+              <label className="block text-sm font-bold text-yellow-300 mb-2 flex items-center gap-2">
+                <span>💰</span> Points Budget *
               </label>
               <Input
                 type="number"
@@ -226,11 +253,21 @@ export function EditCampaignPage() {
                 onChange={(e) => setBudgetPoints(parseInt(e.target.value) || 0)}
                 min={100}
                 max={5000}
-                className="bg-gray-700 border-gray-600 text-white"
+                className="bg-gray-700/80 border-yellow-500/50 text-white focus:border-yellow-400 transition-all duration-300"
               />
-              <p className="text-sm text-gray-400 mt-1">
-                Total points available for all tasks (100-5000)
-              </p>
+              <div className="mt-2 p-3 bg-yellow-900/30 border border-yellow-500/30 rounded-lg">
+                <p className="text-sm text-yellow-200 font-medium">
+                  💰 Total points pool: {budgetPoints.toLocaleString()} points (100-5000 range)
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-center">
+              <div className="text-center p-4 bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-xl border border-blue-500/30">
+                <div className="text-3xl mb-2">🚀</div>
+                <div className="text-sm text-blue-300 font-bold">Campaign Status</div>
+                <div className="text-lg text-white font-bold">Active</div>
+              </div>
             </div>
           </div>
         </CardContent>
@@ -395,6 +432,7 @@ export function EditCampaignPage() {
         >
           {saving ? "Saving Quest..." : "Save Quest"}
         </Button>
+      </div>
       </div>
     </div>
   );

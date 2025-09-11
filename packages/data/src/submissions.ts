@@ -48,10 +48,11 @@ export class SupabaseSubmissions implements Submissions {
 
     if (error) throw new Error(error.message);
 
-        // Beta mode: Auto-approve ALL submissions for frictionless experience
-        if (features.betaFrictionless) {
-          return this.reviewSubmission(data.id, "approve", "Beta auto-approved");
-        }
+    // Beta mode: Auto-approve ALL submissions for frictionless experience
+    if (features.betaFrictionless) {
+      console.log("🚀 Beta mode: Auto-approving submission", data.id);
+      return this.reviewSubmission(data.id, "approve", "Beta auto-approved - instant rewards!");
+    }
     
         // Auto-approve low value submissions if flag is enabled
         if (features.autoApproveLowValueSubmissions) {
@@ -128,9 +129,9 @@ export class SupabaseSubmissions implements Submissions {
           .eq("id", data.task_id)
           .single();
   
-        if (campaign?.campaigns?.startup_profiles?.owner_user_id) {
-          await walletsService.debit(
-            campaign.campaigns.startup_profiles.owner_user_id,
+        if (campaign?.campaigns?.startup_profiles?.[0]?.owner_user_id) {
+          await walletsService.debitPoints(
+            campaign.campaigns.startup_profiles[0].owner_user_id,
             data.tasks.reward_points,
             `Task completion: ${data.task_id}`
           );
@@ -140,15 +141,23 @@ export class SupabaseSubmissions implements Submissions {
         // Don't fail the submission, just log the warning
       }
   
-      // Credit community member's wallet
+      // Credit community member's wallet directly (more reliable than event-based)
       try {
-        await walletsService.credit(
+        console.log("💰 Crediting points to user:", data.user_id, "Amount:", data.tasks.reward_points);
+        await walletsService.creditPoints(
           data.user_id,
           data.tasks.reward_points,
-          `Task completion: ${data.task_id}`
+          `🎯 Quest completed: +${data.tasks.reward_points} XP`,
+          {
+            submissionId: id,
+            taskId: data.task_id,
+            type: "quest_reward"
+          }
         );
+        console.log("✅ Points credited successfully!");
       } catch (walletError) {
-        console.warn("Failed to credit user wallet:", walletError);
+        console.error("❌ Failed to credit user wallet:", walletError);
+        throw walletError; // Don't silently fail - this is critical
       }
     }
   

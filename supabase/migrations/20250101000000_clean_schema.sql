@@ -543,7 +543,7 @@ BEGIN
   INSERT INTO startup_profiles (
     owner_user_id, name, logo_url, website, description, status
   ) VALUES (
-    p_owner_user_id, p_name, p_logo_url, p_website, p_description, 'pending'
+    p_owner_user_id, p_name, p_logo_url, p_website, p_description, 'verified'
   )
   RETURNING
     startup_profiles.id,

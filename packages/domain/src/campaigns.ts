@@ -7,7 +7,6 @@ export interface Campaign {
   summary: string;
   detailsMd: string;
   budgetPoints: number;
-  budgetCashCents?: number;
   status: CampaignStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -35,7 +34,6 @@ export interface CreateCampaignInput {
   summary: string;
   detailsMd: string;
   budgetPoints: number;
-  budgetCashCents?: number;
 }
 
 export interface CreateTaskInput {

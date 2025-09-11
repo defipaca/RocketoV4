@@ -4,7 +4,7 @@ import {
 } from "@rocketo/data";
 import type { Campaign } from "@rocketo/domain";
 import { Button, CampaignCard } from "@rocketo/ui";
-import { Lock, Search, TrendingUp } from "lucide-react";
+import { Lock, Search, TrendingUp, Award, Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -65,7 +65,6 @@ export function CommunityDashboard() {
       detailsMd:
         "We're launching a new AI writing assistant and need your help to test it! Complete simple tasks like creating content, testing features, and providing feedback.",
       budgetPoints: 750,
-      budgetCashCents: 0,
       status: "published" as const,
       createdAt: new Date("2024-01-15"),
       updatedAt: new Date("2024-01-15"),
@@ -80,7 +79,6 @@ export function CommunityDashboard() {
       detailsMd:
         "Join our social media campaign! Share posts, engage with content, and help us build our community across platforms.",
       budgetPoints: 500,
-      budgetCashCents: 0,
       status: "published" as const,
       createdAt: new Date("2024-01-14"),
       updatedAt: new Date("2024-01-14"),
@@ -95,7 +93,6 @@ export function CommunityDashboard() {
       detailsMd:
         "We're preparing to launch our mobile app and need beta testers! Download the app, test key features, and report any issues you find.",
       budgetPoints: 1200,
-      budgetCashCents: 0,
       status: "published" as const,
       createdAt: new Date("2024-01-13"),
       updatedAt: new Date("2024-01-13"),
@@ -110,7 +107,6 @@ export function CommunityDashboard() {
       detailsMd:
         "Show off your creativity! Create blog posts, videos, or social content about our platform. The best submissions win bonus rewards.",
       budgetPoints: 2000,
-      budgetCashCents: 0,
       status: "published" as const,
       createdAt: new Date("2024-01-12"),
       updatedAt: new Date("2024-01-12"),
@@ -125,7 +121,6 @@ export function CommunityDashboard() {
       detailsMd:
         "Your opinion matters! Complete our comprehensive user survey and help us understand what features you want to see next.",
       budgetPoints: 300,
-      budgetCashCents: 0,
       status: "published" as const,
       createdAt: new Date("2024-01-11"),
       updatedAt: new Date("2024-01-11"),
@@ -157,29 +152,31 @@ export function CommunityDashboard() {
   }
 
   return (
-    <div className="max-w-full mx-auto px-24 py-8 bg-gray-900 min-h-screen">
+    <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gray-900 min-h-screen">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold text-white">
-            {user ? "Quest Feed" : "Browse Quests"}
+            {user ? "🎯 Available Quests" : "🎯 Browse Quests"}
           </h1>
           <p className="text-gray-300 mt-1">
             {user
-              ? "Discover quests from verified startups and earn rewards"
-              : "See what quests are available - join to start earning!"}
+              ? "Complete quests from verified projects and earn valuable rewards!"
+              : "See what quests are available - join to start your adventure!"}
           </p>
         </div>
-        {!user && <Button onClick={() => navigate("/auth/signup")}>Join to Participate</Button>}
+        {!user && <Button onClick={() => navigate("/auth/signup")}>Join Community</Button>}
       </div>
+
+     
 
       {!user && (
         <div className="bg-gradient-to-r from-blue-900/30 to-emerald-900/30 border border-blue-700 rounded-lg p-6 mb-8">
           <div className="flex items-center gap-3 mb-3">
             <Lock className="h-6 w-6 text-blue-400" />
-            <h3 className="text-lg font-semibold text-white">Ready to Start Earning?</h3>
+            <h3 className="text-lg font-semibold text-white">Start Earning in 5 Minutes</h3>
           </div>
           <p className="text-gray-300 mb-4">
-            Join thousands of community members completing quests and earning real rewards.
+            Join our beta community. Complete tasks, earn points, convert to cash or rewards!
           </p>
           <div className="flex gap-3">
             <Button onClick={() => navigate("/auth/signup")}>Join the Community</Button>
@@ -232,24 +229,84 @@ export function CommunityDashboard() {
             </div>
           ))}
         </div>
-      ) : campaigns.length === 0 && !error ? (
-        <div className="text-center py-12">
-          <TrendingUp className="h-16 w-16 text-gray-400 mx-auto mb-6" />
-          <h3 className="text-xl font-semibold text-white mb-2">No quests found</h3>
-          <p className="text-gray-300">
-            {searchQuery ? "Try adjusting your search terms" : "Check back soon for new quests!"}
-          </p>
-        </div>
       ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {campaigns.map((campaign) => (
-            <CampaignCard
+        <div className="space-y-4">
+          {campaigns.map((campaign, index) => (
+            <div
               key={campaign.id}
-              campaign={campaign}
-              onViewDetails={handleViewDetails}
-              showStartupName={true}
-              startupName={getStartupNameForDemo(campaign.startupId)}
-            />
+              className="group cursor-pointer transform transition-all duration-300 hover:scale-[1.02]"
+              onClick={() => handleViewDetails(campaign.id)}
+            >
+              <div className="bg-gradient-to-r from-gray-800/60 to-gray-900/60 backdrop-blur-sm rounded-2xl p-6 border border-gray-700/50 hover:border-emerald-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-emerald-500/10">
+                <div className="flex items-center gap-4">
+                  {/* Quest Rank/Number */}
+                  <div className="flex-shrink-0">
+                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-cyan-500 rounded-xl flex items-center justify-center text-white font-black text-lg group-hover:scale-110 transition-transform duration-300">
+                      #{index + 1}
+                    </div>
+                  </div>
+
+                  {/* Quest Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex-1">
+                        <h3 className="text-xl font-bold text-white mb-1 group-hover:text-emerald-400 transition-colors line-clamp-1">
+                          🎯 {campaign.title}
+                        </h3>
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-sm text-emerald-300 font-medium">
+                            by {getStartupNameForDemo(campaign.startupId)}
+                          </span>
+                          <span className="text-xs text-gray-400">•</span>
+                          <a 
+                            href={`/startup/${campaign.startupId}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                          >
+                            View Project →
+                          </a>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className={`w-3 h-3 rounded-full ${
+                          campaign.budgetPoints <= 1000 ? 'bg-green-400' :
+                          campaign.budgetPoints <= 3000 ? 'bg-yellow-400' : 'bg-red-400'
+                        } animate-pulse`}></div>
+                        <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">
+                          {campaign.budgetPoints <= 1000 ? 'Easy' :
+                           campaign.budgetPoints <= 3000 ? 'Medium' : 'Hard'}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <p className="text-gray-300 text-sm mb-3 line-clamp-2">
+                      {campaign.summary}
+                    </p>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4 text-sm text-gray-400">
+                        <div className="flex items-center gap-1">
+                          <Award className="h-4 w-4 text-yellow-400" />
+                          <span className="font-bold text-yellow-400">{campaign.budgetPoints.toLocaleString()} pts</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Calendar className="h-4 w-4 text-blue-400" />
+                          <span>{campaign.createdAt.toLocaleDateString()}</span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-bold text-emerald-400 group-hover:animate-pulse">
+                          START QUEST →
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Hover Effect */}
+                <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              </div>
+            </div>
           ))}
         </div>
       )}

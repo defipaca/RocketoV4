@@ -13,7 +13,7 @@ import {
   OgBadge,
   RewardRedeemModal,
 } from "@rocketo/ui";
-import { Clock, Gift, Wallet as WalletIcon } from "lucide-react";
+import { Clock, Gift } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -33,48 +33,56 @@ export function WalletPage() {
     loadWalletData();
   }, [user]);
 
+  // Auto-refresh wallet data every 30 seconds to catch new points
+  useEffect(() => {
+    if (!user) return;
+    
+    const interval = setInterval(() => {
+      console.log("🔄 Auto-refreshing wallet data...");
+      loadWalletData();
+    }, 30000); // 30 seconds
+
+    return () => clearInterval(interval);
+  }, [user]);
+
   const loadWalletData = async () => {
-    console.log("Loading wallet data...", { user: user?.id });
-    console.log("Supabase configured:", isSupabaseConfigured());
+    if (!user) {
+      setLoading(false);
+      return;
+    }
 
     try {
-      if (!isSupabaseConfigured()) {
-        // Use demo data when Supabase is not configured
-        setRewards(getDemoRewards());
-        setError(null);
-        setLoading(false);
-        return;
-      }
-
-      const rewardData = await rewardsService.listRewards(true);
-      console.log("Fetched rewards:", rewardData);
-      setRewards(rewardData);
-
-      if (user) {
-        // For now, skip Supabase calls since we're using Clerk IDs instead of UUIDs
-        console.log(
-          "WalletPage: Skipping Supabase calls - using Clerk authentication"
-        );
-        // const [walletData, transactionData] = await Promise.all([
-        //   walletsService.getWallet(user.id),
-        //   walletsService.getTransactions(user.id, 20),
-        //   profilesService.getUserProfile(user.id),
-        // ]);
-        // console.log('Fetched wallet data:', walletData);
-        // console.log('Fetched transactions:', transactionData);
-        // setWallet(walletData);
-        // setTransactions(transactionData);
-        // setUserProfile(transactionData[2] as any); // Fix type issue
-      }
+      setLoading(true);
       setError(null);
+
+      // Load wallet data
+      const [walletData, transactionData] = await Promise.all([
+        walletsService.getWallet(user.id),
+        walletsService.getTransactions(user.id)
+      ]);
+
+      setWallet(walletData);
+      setTransactions(transactionData);
+
+      console.log("✅ Wallet data loaded:", { 
+        points: walletData?.points, 
+        transactions: transactionData?.length 
+      });
     } catch (error) {
-      console.error("Failed to load wallet data:", error);
-      setError(
-        error instanceof Error ? error.message : "Failed to load wallet data"
-      );
-      setRewards(getDemoRewards()); // Fallback to demo data
+      console.error("❌ Failed to load wallet data:", error);
+      setError("Failed to load wallet data");
     } finally {
       setLoading(false);
+    }
+
+    // Load rewards
+    try {
+      if (isSupabaseConfigured()) {
+        const rewardsData = await rewardsService.listRewards();
+        setRewards(rewardsData);
+      }
+    } catch (error) {
+      console.warn("Failed to load rewards:", error);
     }
   };
 
@@ -283,11 +291,11 @@ export function WalletPage() {
     <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gray-900 min-h-screen">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white">
-          {user ? "My Wallet" : "Available Rewards"}
+          {user ? "💎 My Points" : "🏆 Available Rewards"}
         </h1>
         <p className="text-gray-300 mt-1">
           {user
-            ? "Manage your points and redeem rewards"
+            ? "Your points can be converted to cash or redeemed for rewards!"
             : "See what you can earn by joining our community"}
         </p>
       </div>
@@ -329,60 +337,90 @@ export function WalletPage() {
         {user && (
           <div className="lg:col-span-1 space-y-6">
             {/* User Profile Card */}
-            <Card>
+            {/* Gamified Player Profile */}
+            <Card className="bg-gradient-to-br from-gray-800/40 to-purple-900/20 border-purple-500/30">
               <CardContent className="p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center text-white font-bold text-lg">
-                    {user.email.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-semibold text-white">{user.email}</div>
-                    <div className="text-sm text-gray-300">
-                      Community Member
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="relative">
+                    <div className="w-16 h-16 bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                      {user.email.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 rounded-full border-2 border-gray-900 flex items-center justify-center text-xs font-bold">
+                      {Math.floor(((wallet?.points ?? 0) / 1000) + 1)}
                     </div>
                   </div>
-                  {userProfile?.ogBadge && <OgBadge size="sm" />}
+                  <div className="flex-1">
+                    <div className="font-bold text-white text-lg">🎮 {user.email.split('@')[0]}</div>
+                    <div className="text-sm text-cyan-300 font-medium">Level {Math.floor(((wallet?.points ?? 0) / 1000) + 1)} Player</div>
+                    <div className="text-xs text-gray-400 flex items-center gap-2">
+                      <span>Quest Master</span>
+                      {userProfile?.ogBadge && <OgBadge size="sm" />}
+                    </div>
+                  </div>
                 </div>
 
                 {userProfile?.ogBadge && (
-                  <div className="bg-gradient-to-r from-amber-900/30 to-orange-900/30 border border-amber-700 rounded-lg p-3">
+                  <div className="bg-gradient-to-r from-amber-900/40 to-orange-900/40 border border-amber-500/50 rounded-xl p-4 mb-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="text-2xl">🏆</div>
+                      <div className="font-bold text-amber-300">LEGENDARY STATUS</div>
+                    </div>
                     <p className="text-xs text-amber-200">
-                      🎖 You've earned the Rocketo OG Badge! Early members get
-                      future perks like priority access to top-paying missions
-                      and higher multipliers.
+                      🎖 Rocketo OG Badge unlocked! Early members get priority access to top-paying missions and higher XP multipliers.
                     </p>
                   </div>
                 )}
               </CardContent>
             </Card>
 
-            <Card>
+            {/* Gamified XP Wallet */}
+            <Card className="bg-gradient-to-br from-emerald-900/40 to-cyan-900/40 border-emerald-500/50 shadow-lg hover:shadow-emerald-500/25 transition-all duration-300">
               <CardContent className="p-6">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-lg flex items-center justify-center">
-                    <WalletIcon className="h-6 w-6 text-white" />
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-16 h-16 bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg">
+                    <div className="text-2xl animate-pulse">💎</div>
                   </div>
-                  <div>
-                    <div className="text-2xl font-bold text-white">
+                  <div className="flex-1">
+                    <div className="text-3xl font-black text-emerald-400 mb-1">
                       {wallet?.points.toLocaleString() || 0}
                     </div>
-                    <div className="text-sm text-gray-300">
-                      Available Points
+                    <div className="text-sm text-emerald-300 font-bold">
+                      💰 Available XP
+                    </div>
+                    {/* XP Progress Bar */}
+                    <div className="mt-2 bg-emerald-900/30 rounded-full h-2">
+                      <div 
+                        className="bg-gradient-to-r from-emerald-400 to-cyan-400 h-2 rounded-full transition-all duration-500"
+                        style={{width: `${Math.min(((wallet?.points ?? 0) % 1000) / 10, 100)}%`}}
+                      ></div>
                     </div>
                   </div>
                 </div>
 
+                {/* Gaming Stats */}
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-300">Lifetime Earned:</span>
-                    <span className="font-semibold text-white">
-                      {wallet?.lifetimePoints.toLocaleString() || 0} pts
+                  <div className="flex items-center justify-between bg-emerald-900/30 rounded-lg px-3 py-2">
+                    <span className="text-emerald-300 font-medium flex items-center gap-2">
+                      <span>🏆</span> Total XP Earned:
+                    </span>
+                    <span className="font-bold text-emerald-400">
+                      {wallet?.lifetimePoints.toLocaleString() || 0}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between bg-emerald-900/30 rounded-lg px-3 py-2">
+                    <span className="text-emerald-300 font-medium flex items-center gap-2">
+                      <span>⭐</span> Player Level:
+                    </span>
+                    <span className="font-bold text-emerald-400">
+                      {Math.floor(((wallet?.lifetimePoints ?? 0) / 1000) + 1)}
                     </span>
                   </div>
                   {wallet && wallet.cashCents > 0 && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-300">Cash Balance:</span>
-                      <span className="font-semibold text-white">
+                    <div className="flex items-center justify-between bg-yellow-900/30 rounded-lg px-3 py-2">
+                      <span className="text-yellow-300 font-medium flex items-center gap-2">
+                        <span>💵</span> Cash Earned:
+                      </span>
+                      <span className="font-bold text-yellow-400">
                         ${(wallet.cashCents / 100).toFixed(2)}
                       </span>
                     </div>
@@ -438,24 +476,110 @@ export function WalletPage() {
           </div>
         )}
 
-        {/* Rewards Catalog */}
+        {/* Cash Conversion & Premium */}
+        {user && (
+          <div className="lg:col-span-2 space-y-6">
+            {/* P2P & Direct Cashout */}
+            <Card className="bg-gradient-to-r from-green-900/40 to-emerald-900/40 border-green-500/50 shadow-lg">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center">
+                    <span className="text-2xl">💰</span>
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-white">Points to Cash</h3>
+                    <p className="text-green-300 text-sm">Direct conversion at competitive rates</p>
+                  </div>
+                </div>
+                
+                <div className="grid md:grid-cols-2 gap-4 mb-4">
+                  {/* P2P Marketplace - Coming Soon */}
+                  <div className="p-4 bg-gray-800/40 rounded-lg border border-gray-600/30 opacity-60">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-lg opacity-50">🤝</span>
+                      <h4 className="font-bold text-gray-400">P2P Marketplace</h4>
+                      <Badge variant="default" className="bg-orange-600 text-white text-xs">Coming Soon</Badge>
+                    </div>
+                    <p className="text-sm text-gray-400 mb-3">Sell to other users at market rates</p>
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <div className="font-bold text-gray-500">1,000 pts → $12-15</div>
+                        <div className="text-xs text-gray-500">Higher rates, community-driven</div>
+                      </div>
+                      <Button size="sm" disabled className="bg-gray-700 text-gray-400 cursor-not-allowed">
+                        Coming Soon
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Direct Cashout - Coming Soon */}
+                  <div className="p-4 bg-gray-800/40 rounded-lg border border-gray-600/30 opacity-60">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-lg opacity-50">⚡</span>
+                      <h4 className="font-bold text-gray-400">Direct Cashout</h4>
+                      <Badge variant="default" className="bg-orange-600 text-white text-xs">Coming Soon</Badge>
+                    </div>
+                    <p className="text-sm text-gray-400 mb-3">Instant bank transfer</p>
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <div className="font-bold text-gray-500">1,000 pts → $10</div>
+                        <div className="text-xs text-gray-500">Instant, guaranteed rate</div>
+                      </div>
+                      <Button size="sm" disabled className="bg-gray-700 text-gray-400 cursor-not-allowed">
+                        Coming Soon
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Premium Subscription - Coming Soon */}
+                <div className="p-4 bg-gray-800/40 rounded-lg border border-gray-600/30 opacity-60">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-lg opacity-50">⭐</span>
+                        <h4 className="font-bold text-gray-400">Premium Membership</h4>
+                        <Badge variant="default" className="bg-gray-600 text-gray-300">$9/month</Badge>
+                        <Badge variant="default" className="bg-orange-600 text-white text-xs">Coming Soon</Badge>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1 text-sm text-gray-500">
+                        <div>• 20% better conversion rates</div>
+                        <div>• Priority support & cashouts</div>
+                        <div>• Exclusive high-paying campaigns</div>
+                        <div>• Reduced platform fees (2% vs 5%)</div>
+                      </div>
+                    </div>
+                    <Button disabled className="bg-gray-700 text-gray-400 cursor-not-allowed">
+                      Coming Soon
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Rewards Store */}
         <div className={user ? "lg:col-span-2" : "lg:col-span-3"}>
           <Card>
             <CardHeader>
-              <h3 className="text-lg font-semibold text-white">
-                Available Rewards
-              </h3>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                  <span className="text-2xl">🏆</span>
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold text-white">🎁 Growth Arcade Store</h3>
+                  <p className="text-purple-300 text-sm">Spend your XP on amazing rewards!</p>
+                </div>
+              </div>
             </CardHeader>
             <CardContent>
               {rewards.length === 0 && !error ? (
                 <div className="text-center py-12">
                   <Gift className="h-16 w-16 text-gray-400 mx-auto mb-6" />
-                  <h3 className="text-xl font-semibold text-white mb-2">
-                    No rewards available
-                  </h3>
-                  <p className="text-gray-300">
-                    Check back soon for exciting rewards!
-                  </p>
+                  <div className="text-6xl mb-4">🎮</div>
+                  <h4 className="text-xl font-bold text-white mb-2">Epic Rewards Coming Soon!</h4>
+                  <p className="text-gray-300">We're preparing legendary rewards for our Growth Arcade champions.</p>
                 </div>
               ) : (
                 <div className="grid md:grid-cols-2 gap-6">

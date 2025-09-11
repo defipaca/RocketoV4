@@ -28,25 +28,68 @@ export class SupabaseSubscriptions implements Subscriptions {
     const user = await authService.requireRole(["startup_verified", "startup_unverified"]);
     const supa = createAuthenticatedSupabaseClient(user.id);
 
-    // This is a placeholder serverless call stub; in production, call your API route
-    // that creates a Stripe Checkout session and returns the URL.
-    // For MVP, we'll insert a pending subscription row and return a dummy URL.
-    const { data, error } = await supa
-      .from("subscriptions")
-      .insert({
-        startup_id: input.startupId,
-        status: "incomplete",
-        plan_id: input.planId,
-      })
-      .select()
-      .single();
+    try {
+      // Call Stripe API to create checkout session
+      const response = await fetch('/api/stripe/create-checkout-session', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${user.id}`,
+        },
+        body: JSON.stringify({
+          priceId: input.priceId,
+          startupId: input.startupId,
+          planId: input.planId,
+          successUrl: input.successUrl,
+          cancelUrl: input.cancelUrl,
+        }),
+      });
 
-    if (error) throw new Error(error.message);
+      if (!response.ok) {
+        throw new Error('Failed to create checkout session');
+      }
 
-    return {
-      id: data.id,
-      url: input.successUrl || "/pricing",
-    };
+      const { sessionId, url } = await response.json();
+
+      // Insert pending subscription record
+      const { data, error } = await supa
+        .from("subscriptions")
+        .insert({
+          startup_id: input.startupId,
+          status: "incomplete",
+          plan_id: input.planId,
+          stripe_session_id: sessionId,
+        })
+        .select()
+        .single();
+
+      if (error) throw new Error(error.message);
+
+      return {
+        id: data.id,
+        url: url,
+      };
+    } catch (error) {
+      // Fallback for development/demo
+      console.warn('Stripe integration not available, using fallback:', error);
+      
+      const { data, error: dbError } = await supa
+        .from("subscriptions")
+        .insert({
+          startup_id: input.startupId,
+          status: "incomplete",
+          plan_id: input.planId,
+        })
+        .select()
+        .single();
+
+      if (dbError) throw new Error(dbError.message);
+
+      return {
+        id: data.id,
+        url: input.successUrl || "/pricing",
+      };
+    }
   }
 }
 

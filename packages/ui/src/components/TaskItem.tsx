@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Task, Submission } from '@rocketo/domain';
 import { Card, CardContent } from './Card';
 import { Badge } from './Badge';
@@ -172,7 +171,7 @@ export function TaskItem({
                     <span className="text-xs">✓</span>
                   </div>
                   <p className="text-sm text-emerald-200">
-                    🎉 <strong>Awesome!</strong> You've earned <strong>{task.rewardPoints} points</strong> and they've been added to your wallet!
+                    🎉 <strong>QUEST COMPLETE!</strong> You've earned <strong>+{task.rewardPoints} XP</strong> - Level up your adventure!
                   </p>
                 </div>
               </div>

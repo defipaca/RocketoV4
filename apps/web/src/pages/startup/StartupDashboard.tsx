@@ -79,17 +79,51 @@ export function StartupDashboard() {
       <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-gray-900 min-h-screen">
         <div className="text-center">
           <Building className="h-16 w-16 text-gray-400 mx-auto mb-6" />
-          <h1 className="text-3xl font-bold text-white mb-4">
-            Welcome to Rocketo
-          </h1>
-          <p className="text-gray-300 mb-8 max-w-2xl mx-auto">
-            To get started, you'll need to create and verify your project
-            profile. This helps us maintain quality in our marketplace and build
-            trust with the community.
-          </p>
-          <Button size="lg" onClick={() => navigate("/startup/profile/create")}>
-            Create Project Profile
-          </Button>
+          <div className="max-w-3xl mx-auto">
+            <h1 className="text-4xl font-bold text-white mb-4">
+              🎯 Get Your First 10 Users This Week
+            </h1>
+            <p className="text-xl text-gray-300 mb-6">
+              Set up takes 2 minutes. Your campaign goes live instantly.
+            </p>
+            <div className="bg-gradient-to-r from-purple-900/40 to-blue-900/40 rounded-lg p-4 mb-8 border border-purple-500/30">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="text-purple-400 font-bold mb-1">🚀 Beta Access</div>
+                  <div className="text-gray-300 text-sm">Free quest creation + 500 points to get started</div>
+                </div>
+                <div className="text-right">
+                  <Button 
+                    onClick={() => navigate("/startup/subscribe?plan=og_lifetime")}
+                    variant="outline" 
+                    size="sm"
+                    className="border-purple-500 text-purple-300 hover:bg-purple-500/20"
+                  >
+                    Upgrade to OG Lifetime
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="space-y-4">
+            <Button size="lg" onClick={() => navigate("/startup/profile/create")} className="px-8 py-4 text-lg">
+              🚀 Start Getting Users Now
+            </Button>
+            <div className="flex items-center justify-center gap-8 text-sm text-gray-400">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
+                <span>2 min setup</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                <span>Instant approval</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
+                <span>Users in 24h</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -104,12 +138,10 @@ export function StartupDashboard() {
             Manage your campaigns and track growth
           </p>
         </div>
-        {startup.status === "verified" && (
-          <Button onClick={() => navigate("/startup/campaigns/new")}>
-            <Plus className="h-4 w-4 mr-2" />
-            New Campaign
-          </Button>
-        )}
+        <Button onClick={() => navigate("/startup/campaigns/new")}>
+          <Plus className="h-4 w-4 mr-2" />
+          New Campaign
+        </Button>
       </div>
 
       {/* Startup Profile Status */}

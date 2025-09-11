@@ -13,17 +13,36 @@ export class SupabaseProfiles implements Profiles {
     input: CreateStartupProfileInput,
     userId: string
   ): Promise<StartupProfile> {
+    console.log("Creating startup profile with input:", { input, userId });
+    console.log("Full parameters being sent to RPC:", {
+      p_owner_user_id: userId,
+      p_name: input.name,
+      p_logo_url: input.logoUrl || '',
+      p_website: input.website || '',
+      p_description: input.description || '',
+    });
+    
     const { data, error } = await supabase.rpc("create_startup_profile", {
       p_owner_user_id: userId,
       p_name: input.name,
-      p_logo_url: input.logoUrl,
-      p_website: input.website,
-      p_description: input.description,
+      p_logo_url: input.logoUrl || '',
+      p_website: input.website || '',
+      p_description: input.description || '',
     });
 
-    if (error) throw new Error(error.message);
+    console.log("Database response:", { data, error });
+    if (error) {
+      console.error("Full error details:", JSON.stringify(error, null, 2));
+    }
+
+    if (error) {
+      console.error("Database error:", error);
+      throw new Error(error.message);
+    }
+    if (!data || data.length === 0) throw new Error("Failed to create startup profile");
 
     const result = data[0];
+    console.log("Parsed result:", result);
 
     return {
       id: result.id,

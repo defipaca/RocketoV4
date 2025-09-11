@@ -60,10 +60,10 @@ export function AdminDashboard() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gray-900 min-h-screen">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-        <p className="text-gray-600 mt-1">Manage startup verification and review submissions</p>
+        <h1 className="text-3xl font-bold text-white">🔧 Admin Dashboard</h1>
+        <p className="text-gray-300 mt-1">Beta Mode: Most approvals are automated - monitor for issues</p>
       </div>
 
       {/* Stats Overview */}

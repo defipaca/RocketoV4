@@ -28,7 +28,6 @@ export class SupabaseCampaigns implements Campaigns {
         summary: input.summary,
         details_md: input.detailsMd,
         budget_points: input.budgetPoints,
-        budget_cash_cents: input.budgetCashCents,
         status: "draft",
       })
       .select()
@@ -43,7 +42,6 @@ export class SupabaseCampaigns implements Campaigns {
       summary: data.summary,
       detailsMd: data.details_md,
       budgetPoints: data.budget_points,
-      budgetCashCents: data.budget_cash_cents,
       status: data.status,
       createdAt: new Date(data.created_at),
       updatedAt: new Date(data.updated_at),
@@ -123,7 +121,6 @@ export class SupabaseCampaigns implements Campaigns {
       summary: data.summary,
       detailsMd: data.details_md,
       budgetPoints: data.budget_points,
-      budgetCashCents: data.budget_cash_cents,
       status: data.status,
       createdAt: new Date(data.created_at),
       updatedAt: new Date(data.updated_at),
@@ -157,7 +154,6 @@ export class SupabaseCampaigns implements Campaigns {
       summary: data.summary,
       detailsMd: data.details_md,
       budgetPoints: data.budget_points,
-      budgetCashCents: data.budget_cash_cents,
       status: data.status,
       createdAt: new Date(data.created_at),
       updatedAt: new Date(data.updated_at),
@@ -393,7 +389,6 @@ async deleteTask(taskId: string): Promise<void> {
         summary: data.summary,
         detailsMd: data.details_md,
         budgetPoints: data.budget_points,
-        budgetCashCents: data.budget_cash_cents,
         status: data.status,
         createdAt: new Date(data.created_at),
         updatedAt: new Date(data.updated_at),
@@ -455,7 +450,6 @@ async deleteTask(taskId: string): Promise<void> {
         summary: updates.summary,
         details_md: updates.detailsMd,
         budget_points: updates.budgetPoints,
-        budget_cash_cents: updates.budgetCashCents,
       })
       .eq("id", id)
       .select()
@@ -470,7 +464,6 @@ async deleteTask(taskId: string): Promise<void> {
       summary: data.summary,
       detailsMd: data.details_md,
       budgetPoints: data.budget_points,
-      budgetCashCents: data.budget_cash_cents,
       status: data.status,
       createdAt: new Date(data.created_at),
       updatedAt: new Date(data.updated_at),
