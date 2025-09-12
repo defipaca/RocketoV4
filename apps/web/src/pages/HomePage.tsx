@@ -9,7 +9,6 @@ import { Button } from "@rocketo/ui";
 import {
   ArrowRight,
   Award,
-  BarChart3,
   CheckCircle,
   Gift,
   Monitor,
@@ -798,66 +797,6 @@ export function HomePage() {
       </section>
 
 
-      {/* Testimonials Section */}
-      <section className="relative overflow-hidden py-24 lg:py-36 transition-all duration-700 ease-in-out">
-        {/* Background Elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-emerald-500/30 to-blue-500/30 rounded-full blur-3xl"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-purple-500/30 to-pink-500/30 rounded-full blur-3xl"></div>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-blue-500/20 to-emerald-500/20 rounded-full blur-3xl"></div>
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gray-800/80 backdrop-blur-sm rounded-full border border-gray-700 mb-8 transition-all duration-500 hover:bg-gray-800/90 hover:border-gray-600">
-              <Star className="h-4 w-4 text-yellow-400 animate-pulse" />
-              <span className="text-sm font-medium text-gray-300">
-                Beta Community
-              </span>
-            </div>
-            <h2 className="text-4xl lg:text-5xl font-bold text-white mb-8 leading-tight">
-              Early{" "}
-              <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent relative">
-                Beta Access
-                <Sparkles className="absolute -top-2 -right-2 h-5 w-5 text-yellow-400 animate-pulse" />
-              </span>
-            </h2>
-            <p className="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto mb-12 leading-relaxed">
-              Join our beta community and help shape the future of{" "}
-              <span className="font-semibold text-white">authentic growth.</span>
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div className="max-w-2xl mx-auto text-center">
-              <div className="bg-gradient-to-r from-emerald-900/40 to-cyan-900/40 rounded-2xl p-8 border border-emerald-500/30">
-                <div className="text-6xl mb-4">🚀</div>
-                <h3 className="text-2xl font-bold text-white mb-4">Ready to Join the Beta?</h3>
-                <p className="text-gray-300 mb-6">
-                  Be among the first to experience community-led growth. Help us build the future of authentic startup marketing.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button 
-                    onClick={handleCommunityCTA}
-                    className="bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 px-8 py-3"
-                  >
-                    🎮 Join as Explorer
-                  </Button>
-                  <Button 
-                    onClick={handleProjectCTA}
-                    className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-400 hover:to-purple-400 px-8 py-3"
-                  >
-                    🚀 Join as Builder
-                  </Button>
-                </div>
-                <div className="text-sm text-gray-400 mt-4">
-                  💎 Start earning points immediately • Points can potentially be redeemed for cash & rewards (post-beta)
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Features Section */}
       <section className="relative overflow-hidden py-24 lg:py-36 transition-all duration-700 ease-in-out">
@@ -916,21 +855,21 @@ export function HomePage() {
                 icon: Gift,
                 title: "Flexible Rewards",
                 description:
-                  "Points, cash, gift cards, or custom rewards - choose what motivates your community",
+                  "Customize rewards from points to gift cards, early access, or exclusive perks",
                 color: "pink",
               },
               {
-                icon: Rocket,
-                title: "Campaign Builder",
+                icon: Target,
+                title: "Targeted Campaigns",
                 description:
-                  "Create engaging quests with our intuitive campaign builder and templates",
+                  "Reach the right audience with demographic and interest-based targeting",
                 color: "orange",
               },
               {
-                icon: BarChart3,
-                title: "Performance Tracking",
+                icon: Monitor,
+                title: "Multi-Platform Support",
                 description:
-                  "Monitor quest completion rates, user engagement, and community growth metrics",
+                  "Launch campaigns across web, mobile, social media, and more platforms",
                 color: "cyan",
               }
             ].map((feature, index) => (
@@ -957,101 +896,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section className="relative overflow-hidden py-24 lg:py-36 transition-all duration-700 ease-in-out">
-        {/* Background Elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-purple-500/30 to-pink-500/30 rounded-full blur-3xl"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-blue-500/30 to-emerald-500/30 rounded-full blur-3xl"></div>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-pink-500/20 to-purple-500/20 rounded-full blur-3xl"></div>
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gray-800/80 backdrop-blur-sm rounded-full border border-gray-700 mb-8 transition-all duration-500 hover:bg-gray-800/90 hover:border-gray-600">
-              <Zap className="h-4 w-4 text-purple-400 animate-pulse" />
-              <span className="text-sm font-medium text-gray-300">
-                Powerful Features
-              </span>
-            </div>
-            <h2 className="text-4xl lg:text-5xl font-bold text-white mb-8 leading-tight">
-              Everything You Need to{" "}
-              <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent relative">
-                Grow
-                <Sparkles className="absolute -top-2 -right-2 h-5 w-5 text-yellow-400 animate-pulse" />
-              </span>
-            </h2>
-            <p className="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto mb-12 leading-relaxed">
-              Built for startups and communities who want to make a real impact{" "}
-              <span className="font-semibold text-white">together.</span>
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              {
-                icon: Shield,
-                title: "Smart Verification",
-                description:
-                  "AI-powered proof verification ensures quality submissions and prevents fraud",
-                color: "emerald",
-              },
-              {
-                icon: TrendingUp,
-                title: "Real-time Analytics",
-                description:
-                  "Track campaign performance, user engagement, and ROI with detailed insights",
-                color: "blue",
-              },
-              {
-                icon: Users,
-                title: "Community Management",
-                description:
-                  "Built-in tools to manage, communicate, and reward your community members",
-                color: "purple",
-              },
-              {
-                icon: Gift,
-                title: "Flexible Rewards",
-                description:
-                  "Customize rewards from points to gift cards, early access, or exclusive perks",
-                color: "amber",
-              },
-              {
-                icon: Target,
-                title: "Targeted Campaigns",
-                description:
-                  "Reach the right audience with demographic and interest-based targeting",
-                color: "pink",
-              },
-              {
-                icon: Monitor,
-                title: "Multi-Platform Support",
-                description:
-                  "Launch campaigns across web, mobile, social media, and more platforms",
-                color: "indigo",
-              },
-            ].map((feature, index) => (
-              <div
-                key={index}
-                className="p-6 bg-gray-800/40 backdrop-blur-sm rounded-2xl border border-gray-700/50 hover:bg-gray-800/60 transition-all duration-300 group"
-              >
-                <div
-                  className={`w-12 h-12 bg-gradient-to-r from-${feature.color}-500 to-${feature.color}-600 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}
-                >
-                  <feature.icon className="h-6 w-6 text-white" />
-                </div>
-                <h3 className="text-lg font-semibold text-white mb-3">
-                  {feature.title}
-                </h3>
-                <p className="text-gray-300 text-sm leading-relaxed">
-                  {feature.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* FAQ Section */}
       <section className="relative overflow-hidden py-24 lg:py-36 transition-all duration-700 ease-in-out">

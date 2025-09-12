@@ -10,10 +10,13 @@ import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { RoleBasedRedirect } from "./components/RoleBasedRedirect";
 import { BetaFeedbackButton } from "./components/BetaFeedbackButton";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { OnboardingFlow } from "./components/OnboardingFlow";
 import { AuthProvider, DummyAuthProvider } from "./contexts/AuthContext";
 import { VITE_CLERK_PUBLISHABLE_KEY } from "./env";
 import { HomePage } from "./pages/HomePage";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
+import { AdminDataDashboard } from "./pages/admin/AdminDataDashboard";
 import { SignInPage } from "./pages/auth/SignInPage";
 import { SignUpPage } from "./pages/auth/SignUpPage";
 import { CommunityDashboard } from "./pages/community/CommunityDashboard";
@@ -75,7 +78,7 @@ function AppWithoutClerk() {
                         <div className="bg-amber-50 border border-amber-200 rounded-lg p-6">
                           <h2 className="text-xl font-semibold text-amber-800 mb-2">
                             Authentication Not Configured
-                          </h2>
+   keto landing d quest                       </h2>
                           <p className="text-amber-700 mb-4">
                             Clerk authentication is not properly configured. To
                             enable sign-up and sign-in:
@@ -138,13 +141,14 @@ function App() {
   }
 
   return (
-    <ClerkProvider publishableKey={clerkPubKey}>
-      <AuthProvider>
-        <Router>
-          <Layout isClerkConfigured={true}>
-            <div className="min-h-screen bg-gray-50">
-              <BetaFeedbackButton />
-              <Routes>
+    <ErrorBoundary>
+      <ClerkProvider publishableKey={clerkPubKey}>
+        <AuthProvider>
+          <Router>
+            <Layout isClerkConfigured={true}>
+              <div className="min-h-screen bg-gray-50">
+                <BetaFeedbackButton />
+                <Routes>
                 <Route
                   path="/"
                   element={
@@ -157,6 +161,7 @@ function App() {
                   <Route path="auth/signup/*" element={<SignUpPage />} />
 <Route path="auth/signin/*" element={<SignInPage />} />
                   <Route path="app-dashboard" element={<RoleBasedRedirect />} />
+                  <Route path="onboarding" element={<OnboardingFlow />} />
 
                   <Route path="browse" element={<BrowseQuestsPage />} />
                   <Route
@@ -182,9 +187,7 @@ function App() {
                   <Route
                     path="startup/*"
                     element={
-                      <ProtectedRoute
-                        roles={["startup_unverified", "startup_verified"]}
-                      >
+                      <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
                         <Routes>
                           <Route index element={<StartupDashboard />} />
                           <Route
@@ -231,6 +234,7 @@ function App() {
                       <ProtectedRoute roles={["admin"]}>
                         <Routes>
                           <Route index element={<AdminDashboard />} />
+                          <Route path="data" element={<AdminDataDashboard />} />
                         </Routes>
                       </ProtectedRoute>
                     }
@@ -242,6 +246,7 @@ function App() {
         </Router>
       </AuthProvider>
     </ClerkProvider>
+    </ErrorBoundary>
   );
 }
 

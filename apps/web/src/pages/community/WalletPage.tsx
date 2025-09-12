@@ -22,7 +22,7 @@ export function WalletPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [wallet, setWallet] = useState<Wallet | null>(null);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [userProfile] = useState<UserProfile | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
@@ -47,30 +47,40 @@ export function WalletPage() {
 
   const loadWalletData = async () => {
     if (!user) {
+      console.log("❌ No user found, skipping wallet load");
       setLoading(false);
       return;
     }
+
+    console.log("🔍 Loading wallet data for user:", user.id);
 
     try {
       setLoading(true);
       setError(null);
 
-      // Load wallet data
-      const [walletData, transactionData] = await Promise.all([
-        walletsService.getWallet(user.id),
-        walletsService.getTransactions(user.id)
-      ]);
+      console.log("📡 Calling walletsService.getWallet...");
+      const walletData = await walletsService.getWallet(user.id);
+      console.log("✅ Wallet data received:", walletData);
+
+      console.log("📡 Calling walletsService.getTransactions...");
+      const transactionData = await walletsService.getTransactions(user.id);
+      console.log("✅ Transaction data received:", transactionData);
 
       setWallet(walletData);
       setTransactions(transactionData);
 
-      console.log("✅ Wallet data loaded:", { 
+      console.log("✅ Wallet data loaded successfully:", { 
         points: walletData?.points, 
         transactions: transactionData?.length 
       });
     } catch (error) {
       console.error("❌ Failed to load wallet data:", error);
-      setError("Failed to load wallet data");
+      console.error("❌ Error details:", {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined,
+        user: user.id
+      });
+      setError(`Failed to load wallet data: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setLoading(false);
     }
@@ -78,11 +88,15 @@ export function WalletPage() {
     // Load rewards
     try {
       if (isSupabaseConfigured()) {
+        console.log("📡 Loading rewards...");
         const rewardsData = await rewardsService.listRewards();
+        console.log("✅ Rewards loaded:", rewardsData);
         setRewards(rewardsData);
+      } else {
+        console.log("⚠️ Supabase not configured, skipping rewards load");
       }
     } catch (error) {
-      console.warn("Failed to load rewards:", error);
+      console.warn("⚠️ Failed to load rewards:", error);
     }
   };
 

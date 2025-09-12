@@ -539,6 +539,7 @@ RETURNS TABLE (
   updated_at timestamptz
 ) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
+  -- Create startup profile
   RETURN QUERY
   INSERT INTO startup_profiles (
     owner_user_id, name, logo_url, website, description, status
@@ -555,6 +556,14 @@ BEGIN
     startup_profiles.status::text,
     startup_profiles.created_at,
     startup_profiles.updated_at;
+    
+  -- Give startup initial trial points (500 points)
+  PERFORM credit_points_safe(
+    p_owner_user_id,
+    500,
+    'Startup trial points - Welcome to Rocketo!',
+    '{"type": "startup_trial_points", "startup_name": "' || p_name || '"}'
+  );
 END;
 $$;
 

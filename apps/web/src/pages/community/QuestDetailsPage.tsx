@@ -1,5 +1,5 @@
-import { campaignsService, submissionsService } from "@rocketo/data";
-import type { Campaign, Submission, Task } from "@rocketo/domain";
+import { campaignsService, submissionsService, profilesService } from "@rocketo/data";
+import type { Campaign, Submission, Task, StartupProfile } from "@rocketo/domain";
 import { features } from "@rocketo/config";
 import {
   Button,
@@ -8,7 +8,7 @@ import {
   ProofUploader,
   TaskItem,
 } from "@rocketo/ui";
-import { ArrowLeft, Award, Edit } from "lucide-react";
+import { ArrowLeft, Award, Edit, Building } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -122,6 +122,7 @@ export function QuestDetailsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [campaign, setCampaign] = useState<Campaign | null>(null);
+  const [startup, setStartup] = useState<StartupProfile | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [submissions, setSubmissions] = useState<Record<string, Submission>>(
     {}
@@ -150,6 +151,15 @@ export function QuestDetailsPage() {
         setCampaign(campaignData);
         setTasks(tasksData || []);
         
+        // Load startup profile information
+        try {
+          const startupProfile = await profilesService.getStartup(campaignData.startupId);
+          setStartup(startupProfile);
+        } catch (error) {
+          console.warn("Failed to load startup profile:", error);
+          setStartup(null);
+        }
+        
         // Check if user is the owner of this campaign
         if (user) {
           setIsOwner(user.role === "startup_verified" || user.role === "startup_unverified");
@@ -175,6 +185,19 @@ export function QuestDetailsPage() {
           const demoTasks = getDemoTasks(id);
           setCampaign(demoCampaign);
           setTasks(demoTasks);
+          
+          // Set demo startup data
+          setStartup({
+            id: "demo-startup-acme",
+            ownerUserId: "demo-user",
+            name: "Acme",
+            logoUrl: undefined,
+            website: "https://acme.com",
+            description: "Demo startup for beta experience",
+            status: "verified",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
         }
       }
     } catch (error) {
@@ -185,6 +208,19 @@ export function QuestDetailsPage() {
         const demoTasks = getDemoTasks(id);
         setCampaign(demoCampaign);
         setTasks(demoTasks);
+        
+        // Set demo startup data
+        setStartup({
+          id: "demo-startup-acme",
+          ownerUserId: "demo-user",
+          name: "Acme",
+          logoUrl: undefined,
+          website: "https://acme.com",
+          description: "Demo startup for beta experience",
+          status: "verified",
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
       }
     } finally {
       setLoading(false);
@@ -404,6 +440,42 @@ export function QuestDetailsPage() {
                   {campaign.title}
                 </h1>
               </div>
+              
+              {/* Startup Information */}
+              {startup && (
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="flex items-center gap-2 px-3 py-1 bg-emerald-900/30 border border-emerald-500/30 rounded-full">
+                    <Building className="h-4 w-4 text-emerald-400" />
+                    <span className="text-emerald-300 font-medium text-sm">
+                      by {startup.name}
+                    </span>
+                    {startup.status === "verified" && (
+                      <span className="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-full">
+                        ✓ Verified
+                      </span>
+                    )}
+                  </div>
+                  <a
+                    href={`/startup/${startup.id}`}
+                    className="text-blue-400 hover:text-blue-300 text-sm transition-colors"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    View Profile →
+                  </a>
+                  {startup.website && (
+                    <a
+                      href={startup.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-400 hover:text-blue-300 text-sm transition-colors"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      Visit Website →
+                    </a>
+                  )}
+                </div>
+              )}
+              
               <p className="text-xl text-gray-300 mb-6 leading-relaxed">{campaign.summary}</p>
               
               {/* Gaming Stats Bar */}

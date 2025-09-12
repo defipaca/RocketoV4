@@ -49,10 +49,20 @@ export function RoleBasedRedirect() {
       console.log("RoleBasedRedirect - determined role for navigation:", role);
       console.log("Redirecting user with role:", role);
 
+      // Check if user has completed onboarding
+      const onboardingCompleted = localStorage.getItem("onboarding_completed");
+      
+      if (!onboardingCompleted) {
+        console.log("User hasn't completed onboarding, redirecting to onboarding flow");
+        navigate("/onboarding", { replace: true });
+        return;
+      }
+
       // Navigate based on user role
       switch (role) {
         case "startup_unverified":
         case "startup_verified":
+          // Project users go to their startup dashboard
           navigate("/startup", { replace: true });
           break;
         case "admin":

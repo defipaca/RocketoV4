@@ -31,7 +31,26 @@ export function TaskItem({
     const title = task.title.toLowerCase();
     const instructions = task.instructionsMd.toLowerCase();
     
-    // Twitter/X tasks
+    // Extract URLs from markdown instructions using regex
+    const urlRegex = /(https?:\/\/[^\s\)]+)/g;
+    const urls = instructions.match(urlRegex);
+    
+    if (urls && urls.length > 0) {
+      const url = urls[0];
+      if (url.includes('twitter.com') || url.includes('x.com')) {
+        return { url, platform: 'Twitter', icon: Twitter };
+      } else if (url.includes('github.com')) {
+        return { url, platform: 'GitHub', icon: Github };
+      } else if (url.includes('discord.gg') || url.includes('discord.com')) {
+        return { url, platform: 'Discord', icon: MessageCircle };
+      } else if (url.includes('instagram.com')) {
+        return { url, platform: 'Instagram', icon: Instagram };
+      } else {
+        return { url, platform: 'External', icon: ExternalLink };
+      }
+    }
+    
+    // Fallback to hardcoded patterns for demo data
     if (title.includes('twitter') || title.includes('follow') || title.includes('retweet')) {
       if (title.includes('@acmeapp') || instructions.includes('@acmeapp')) {
         return { url: 'https://twitter.com/AcmeApp', platform: 'Twitter', icon: Twitter };
@@ -39,7 +58,6 @@ export function TaskItem({
       return { url: 'https://twitter.com', platform: 'Twitter', icon: Twitter };
     }
     
-    // GitHub tasks
     if (title.includes('github') || title.includes('star') || title.includes('repository')) {
       if (title.includes('acme/devlens') || instructions.includes('acme/devlens')) {
         return { url: 'https://github.com/acme/devlens', platform: 'GitHub', icon: Github };
@@ -47,12 +65,10 @@ export function TaskItem({
       return { url: 'https://github.com', platform: 'GitHub', icon: Github };
     }
     
-    // Discord tasks
     if (title.includes('discord') || title.includes('join') || title.includes('server')) {
       return { url: 'https://discord.gg/acme', platform: 'Discord', icon: MessageCircle };
     }
     
-    // Instagram tasks
     if (title.includes('instagram') || title.includes('@acme.app')) {
       return { url: 'https://instagram.com/acme.app', platform: 'Instagram', icon: Instagram };
     }

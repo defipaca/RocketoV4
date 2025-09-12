@@ -6,8 +6,7 @@ import type {
   CreateTaskInput,
   Task,
 } from "@rocketo/domain";
-import { authService } from "@rocketo/services";
-import { createAuthenticatedSupabaseClient, supabase } from "./client";
+import { supabase } from "./client";
 
 export class SupabaseCampaigns implements Campaigns {
     async createCampaign(input: CreateCampaignInput): Promise<Campaign> {
@@ -15,12 +14,25 @@ export class SupabaseCampaigns implements Campaigns {
       console.log("📝 Campaign input:", input);
       
       try {
-        // Beta bypass - auto-approve all users
-        const session = await authService.getSession();
-        const user = session?.user || { id: "temp-user", role: "startup_unverified" };
-        console.log("🔧 Beta mode: Using session user:", user);
-        const supa = createAuthenticatedSupabaseClient(user.id);  
-    const { data, error } = await supa
+        // Beta bypass - use regular supabase client since RLS is disabled
+        console.log("🔧 Beta mode: Using regular supabase client (RLS disabled)");
+        console.log("🔍 Startup ID being used:", input.startupId);
+        
+        // First, verify the startup exists
+        const { data: startupCheck, error: startupError } = await supabase
+          .from("startup_profiles")
+          .select("id")
+          .eq("id", input.startupId)
+          .single();
+          
+        if (startupError || !startupCheck) {
+          console.error("❌ Startup not found:", startupError);
+          throw new Error(`Startup with ID ${input.startupId} not found`);
+        }
+        
+        console.log("✅ Startup verified:", startupCheck);
+        
+        const { data, error } = await supabase
       .from("campaigns")
       .insert({
         startup_id: input.startupId,
@@ -33,7 +45,11 @@ export class SupabaseCampaigns implements Campaigns {
       .select()
       .single();
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("❌ Campaign creation error:", error);
+      console.error("❌ Error details:", JSON.stringify(error, null, 2));
+      throw new Error(`Campaign creation failed: ${error.message}`);
+    }
 
     return {
       id: data.id,
@@ -56,13 +72,10 @@ export class SupabaseCampaigns implements Campaigns {
   }
 
   async addTask(campaignId: string, input: CreateTaskInput): Promise<Task> {
-    // Beta mode: Allow task creation without authentication
-    const session = await authService.getSession();
-    const user = session?.user || { id: "temp-user", role: "startup_unverified" };
-    console.log("🔧 Beta mode: Allowing task creation for user:", user);
-    const supa = createAuthenticatedSupabaseClient(user.id);
+    // Beta mode: Use regular supabase client since RLS is disabled
+    console.log("🔧 Beta mode: Using regular supabase client for task creation (RLS disabled)");
 
-    const { data, error } = await supa
+    const { data, error } = await supabase
       .from("tasks")
       .insert({
         campaign_id: campaignId,
@@ -97,15 +110,13 @@ export class SupabaseCampaigns implements Campaigns {
 
   async publishCampaign(id: string): Promise<Campaign> {
     // Beta bypass - auto-approve all users
-    const session = await authService.getSession();
-    const user = session?.user || { id: "temp-user", role: "startup_unverified" };
-    console.log("🔧 Beta mode: Publishing campaign for user:", user);
-    const supa = createAuthenticatedSupabaseClient(user.id);
+    // Beta mode: Use regular supabase client since RLS is disabled
+    console.log("🔧 Beta mode: Using regular supabase client for campaign publishing (RLS disabled)");
   
     // Beta mode: Skip verification and subscription checks
     console.log("🚀 Beta mode: Bypassing verification and subscription checks");
   
-    const { data, error } = await supa
+    const { data, error } = await supabase
       .from("campaigns")
       .update({
         status: "published",
@@ -136,12 +147,10 @@ export class SupabaseCampaigns implements Campaigns {
 
   async closeCampaign(id: string): Promise<Campaign> {
     // Beta mode: Allow campaign closing without authentication
-    const session = await authService.getSession();
-    const user = session?.user || { id: "temp-user", role: "startup_verified" };
-    console.log("🔧 Beta mode: Allowing campaign closing for user:", user);
-    const supa = createAuthenticatedSupabaseClient(user.id);
+    // Beta mode: Use regular supabase client since RLS is disabled
+    console.log("🔧 Beta mode: Using regular supabase client for campaign closing (RLS disabled)");
 
-    const { data, error } = await supa
+    const { data, error } = await supabase
       .from("campaigns")
       .update({
         status: "closed",
@@ -171,9 +180,9 @@ export class SupabaseCampaigns implements Campaigns {
 
 async createTask(campaignId: string, taskData: Omit<Task, 'id' | 'campaignId' | 'createdAt'>): Promise<Task> {
   // Beta bypass - auto-approve all users
-  const session = await authService.getSession();
-  const user = session?.user || { id: "temp-user", role: "startup_unverified" };
-  console.log("🔧 Beta mode: Creating task for user:", user);
+  console.log("🔧 Beta mode: Creating task (RLS disabled)");
+  console.log("🔍 Campaign ID for task:", campaignId);
+  console.log("📝 Task data:", taskData);
 
   try {
     const { data, error } = await supabase
@@ -192,7 +201,11 @@ async createTask(campaignId: string, taskData: Omit<Task, 'id' | 'campaignId' | 
       .select()
       .single();
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("❌ Task creation error:", error);
+      console.error("❌ Task error details:", JSON.stringify(error, null, 2));
+      throw new Error(`Task creation failed: ${error.message}`);
+    }
 
     return {
       id: data.id,
@@ -215,9 +228,7 @@ async createTask(campaignId: string, taskData: Omit<Task, 'id' | 'campaignId' | 
 
 async updateTask(taskId: string, updates: Partial<Task>): Promise<Task> {
   // Beta bypass - auto-approve all users
-  const session = await authService.getSession();
-  const user = session?.user || { id: "temp-user", role: "startup_unverified" };
-  console.log("🔧 Beta mode: Updating task for user:", user);
+  console.log("🔧 Beta mode: Updating task (RLS disabled)");
 
   try {
     const { data, error } = await supabase
@@ -259,9 +270,7 @@ async updateTask(taskId: string, updates: Partial<Task>): Promise<Task> {
 
 async deleteTask(taskId: string): Promise<void> {
   // Beta bypass - auto-approve all users
-  const session = await authService.getSession();
-  const user = session?.user || { id: "temp-user", role: "startup_unverified" };
-  console.log("🔧 Beta mode: Deleting task for user:", user);
+  console.log("🔧 Beta mode: Deleting task (RLS disabled)");
 
   try {
     const { error } = await supabase
@@ -338,8 +347,6 @@ async deleteTask(taskId: string): Promise<void> {
     }
   }async listByStartup(startupId: string): Promise<Campaign[]> {
     // Beta bypass - auto-approve all users  
-    const session = await authService.getSession();
-    const user = session?.user || { id: "temp-user", role: "startup_unverified" };
     console.log("🔧 Beta mode: Listing campaigns for startup:", startupId);
     
     try {
@@ -447,12 +454,10 @@ async deleteTask(taskId: string): Promise<void> {
     updates: Partial<Campaign>
   ): Promise<Campaign> {
     // Beta mode: Allow campaign updates without authentication
-    const session = await authService.getSession();
-    const user = session?.user || { id: "temp-user", role: "startup_unverified" };
-    console.log("🔧 Beta mode: Allowing campaign update for user:", user);
-    const supa = createAuthenticatedSupabaseClient(user.id);
+    // Beta mode: Use regular supabase client since RLS is disabled
+    console.log("🔧 Beta mode: Using regular supabase client for campaign update (RLS disabled)");
 
-    const { data, error } = await supa
+    const { data, error } = await supabase
       .from("campaigns")
       .update({
         title: updates.title,
@@ -482,10 +487,10 @@ async deleteTask(taskId: string): Promise<void> {
   }
 
   async deleteCampaign(id: string): Promise<void> {
-    const user = await authService.requireRole(["startup_verified", "startup_unverified"]);
-    const supa = createAuthenticatedSupabaseClient(user.id);
+    // Beta mode: Use regular supabase client since RLS is disabled
+    console.log("🔧 Beta mode: Using regular supabase client for campaign deletion (RLS disabled)");
 
-    const { error } = await supa.from("campaigns").delete().eq("id", id);
+    const { error } = await supabase.from("campaigns").delete().eq("id", id);
 
     if (error) throw new Error(error.message);
   }

@@ -1,6 +1,6 @@
 import type { Redemption, Transaction, Wallet, Wallets } from "@rocketo/domain";
 import { authService, eventEmitter } from "@rocketo/services";
-import { createAuthenticatedSupabaseClient, supabase } from "./client";
+import { supabase } from "./client";
 
 export class SupabaseWallets implements Wallets {
   constructor() {
@@ -15,48 +15,83 @@ export class SupabaseWallets implements Wallets {
   }
 
   async getWallet(userId: string): Promise<Wallet> {
-    const supa = createAuthenticatedSupabaseClient(userId);
-    const { data, error } = await supa
-      .from("wallets")
-      .select("*")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    if (!data) {
-      // Create wallet if it doesn't exist
-      const { data: newWallet, error: createError } = await supa
+    // Beta mode: Use regular supabase client since RLS is disabled
+    console.log("🔧 Beta mode: Using regular supabase client for wallet (RLS disabled)");
+    console.log("🔍 Getting wallet for user ID:", userId);
+    console.log("🔍 User ID type:", typeof userId);
+    console.log("🔍 User ID length:", userId?.length);
+    console.log("🔍 Supabase URL:", process.env.VITE_SUPABASE_URL || "not set");
+    console.log("🔍 Supabase Key exists:", !!process.env.VITE_SUPABASE_ANON_KEY);
+    
+    try {
+      const { data, error } = await supabase
         .from("wallets")
-        .insert({
-          user_id: userId,
-          points: 0,
-          lifetime_points: 0,
-          cash_cents: 0,
-        })
-        .select()
-        .single();
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle();
 
-      if (createError) throw new Error(createError.message);
+      console.log("🔍 Wallet query result:", { data, error });
 
+      if (error) {
+        console.error("❌ Error fetching wallet:", error);
+        console.error("❌ Error details:", {
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        });
+        throw new Error(`Failed to fetch wallet: ${error.message}`);
+      }
+
+      if (!data) {
+        console.log("💰 No wallet found, creating new wallet for user:", userId);
+        // Create wallet if it doesn't exist
+        const { data: newWallet, error: createError } = await supabase
+          .from("wallets")
+          .insert({
+            user_id: userId,
+            points: 0,
+            lifetime_points: 0,
+            cash_cents: 0,
+          })
+          .select()
+          .single();
+
+        console.log("🔍 Wallet creation result:", { newWallet, createError });
+
+        if (createError) {
+          console.error("❌ Error creating wallet:", createError);
+          console.error("❌ Create error details:", {
+            message: createError.message,
+            details: createError.details,
+            hint: createError.hint,
+            code: createError.code
+          });
+          throw new Error(`Failed to create wallet: ${createError.message}`);
+        }
+
+        console.log("✅ Created new wallet:", newWallet);
+        return {
+          userId: newWallet.user_id,
+          points: newWallet.points,
+          lifetimePoints: newWallet.lifetime_points,
+          cashCents: newWallet.cash_cents,
+          updatedAt: new Date(newWallet.updated_at),
+        };
+      }
+
+      console.log("✅ Found existing wallet:", data);
       return {
-        userId: newWallet.user_id,
-        points: newWallet.points,
-        lifetimePoints: newWallet.lifetime_points,
-        cashCents: newWallet.cash_cents,
-        updatedAt: new Date(newWallet.updated_at),
+        userId: data.user_id,
+        points: data.points,
+        lifetimePoints: data.lifetime_points,
+        cashCents: data.cash_cents,
+        updatedAt: new Date(data.updated_at),
       };
+    } catch (error) {
+      console.error("❌ getWallet failed completely:", error);
+      throw error;
     }
-
-    return {
-      userId: data.user_id,
-      points: data.points,
-      lifetimePoints: data.lifetime_points,
-      cashCents: data.cash_cents,
-      updatedAt: new Date(data.updated_at),
-    };
   }
 
   async creditPoints(
@@ -102,12 +137,12 @@ export class SupabaseWallets implements Wallets {
     meta?: Record<string, any>
   ): Promise<void> {
     console.log("🔄 Using creditPointsFallback method...");
-    const supa = createAuthenticatedSupabaseClient(userId);
+    // Beta mode: Use regular supabase client since RLS is disabled
     
     try {
       // Insert transaction record
       console.log("📝 Inserting transaction record...");
-      const { error: transactionError } = await supa
+      const { error: transactionError } = await supabase
         .from("transactions")
         .insert({
           user_id: userId,
@@ -125,7 +160,7 @@ export class SupabaseWallets implements Wallets {
 
       // Update or create wallet
       console.log("💰 Updating wallet...");
-      const { error: walletError } = await supa
+      const { error: walletError } = await supabase
         .from("wallets")
         .upsert({
           user_id: userId,
@@ -185,12 +220,12 @@ export class SupabaseWallets implements Wallets {
     description: string
   ): Promise<void> {
     console.log("🔄 Using debitPointsFallback method...");
-    const supa = createAuthenticatedSupabaseClient(userId);
+    // Beta mode: Use regular supabase client since RLS is disabled
     
     try {
       // Check current balance first
       console.log("💰 Checking current wallet balance...");
-      const { data: wallet, error: walletFetchError } = await supa
+      const { data: wallet, error: walletFetchError } = await supabase
         .from("wallets")
         .select("points")
         .eq("user_id", userId)
@@ -210,7 +245,7 @@ export class SupabaseWallets implements Wallets {
 
       // Insert transaction record
       console.log("📝 Inserting debit transaction record...");
-      const { error: transactionError } = await supa
+      const { error: transactionError } = await supabase
         .from("transactions")
         .insert({
           user_id: userId,
@@ -227,7 +262,7 @@ export class SupabaseWallets implements Wallets {
 
       // Update wallet
       console.log("💰 Updating wallet balance...");
-      const { error: walletError } = await supa
+      const { error: walletError } = await supabase
         .from("wallets")
         .update({
           points: wallet.points - points,
@@ -247,8 +282,8 @@ export class SupabaseWallets implements Wallets {
   }
 
   async getTransactions(userId: string, limit = 50): Promise<Transaction[]> {
-    const supa = createAuthenticatedSupabaseClient(userId);
-    const { data, error } = await supa
+    // Beta mode: Use regular supabase client since RLS is disabled
+    const { data, error } = await supabase
       .from("transactions")
       .select("*")
       .eq("user_id", userId)
@@ -271,10 +306,9 @@ export class SupabaseWallets implements Wallets {
   async redeemReward(userId: string, rewardId: string): Promise<Redemption> {
     // Beta mode: Allow reward redemption without authentication
     const session = await authService.getSession();
-    const user = session?.user || { id: userId, role: "community" };
-    console.log("🔧 Beta mode: Allowing reward redemption for user:", user);
-    const supa = createAuthenticatedSupabaseClient(user.id);
-    const { data, error } = await supa.rpc("redeem_reward_safe", {
+    // Beta mode: Use regular supabase client since RLS is disabled
+    console.log("🔧 Beta mode: Allowing reward redemption for user:", userId);
+    const { data, error } = await supabase.rpc("redeem_reward_safe", {
       user_id: userId,
       reward_id: rewardId,
     });
@@ -293,8 +327,8 @@ export class SupabaseWallets implements Wallets {
   }
 
   async getRedemptions(userId: string): Promise<Redemption[]> {
-    const supa = createAuthenticatedSupabaseClient(userId);
-    const { data, error } = await supa
+    // Beta mode: Use regular supabase client since RLS is disabled
+    const { data, error } = await supabase
       .from("redemptions")
       .select("*")
       .eq("user_id", userId)

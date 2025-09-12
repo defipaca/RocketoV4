@@ -1,12 +1,29 @@
-import { SignUp } from "@clerk/clerk-react";
-import { Building, Rocket, User } from "lucide-react";
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { SignUp, useAuth as useClerkAuth } from "@clerk/clerk-react";
+import { Building, Rocket, User, AlertCircle } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
 
 export function SignUpPage() {
   const [selectedRole, setSelectedRole] = useState<
     "community" | "startup_unverified"
   >("community");
+  const [showAlreadySignedUpAlert, setShowAlreadySignedUpAlert] = useState(false);
+  
+  const { user } = useAuth();
+  const { isSignedIn } = useClerkAuth();
+  const navigate = useNavigate();
+
+  // Check if user is already signed up and redirect them
+  useEffect(() => {
+    if (isSignedIn && user) {
+      setShowAlreadySignedUpAlert(true);
+      // Redirect after showing alert
+      setTimeout(() => {
+        navigate("/app-dashboard");
+      }, 3000);
+    }
+  }, [isSignedIn, user, navigate]);
 
   // Store the selected role in localStorage so it can be used during auth sync
   const handleRoleChange = (role: "community" | "startup_unverified") => {
@@ -23,6 +40,23 @@ export function SignUpPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      {/* Already Signed Up Alert */}
+      {showAlreadySignedUpAlert && (
+        <div className="fixed top-4 right-4 z-50 max-w-md">
+          <div className="bg-amber-900/90 border border-amber-700 rounded-lg p-4 shadow-lg backdrop-blur-sm">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="h-5 w-5 text-amber-400 flex-shrink-0" />
+              <div>
+                <h4 className="text-amber-200 font-medium">Already Signed Up!</h4>
+                <p className="text-amber-300 text-sm mt-1">
+                  You're already signed in. Redirecting you to your dashboard...
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
           <Link

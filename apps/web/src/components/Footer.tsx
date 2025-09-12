@@ -9,9 +9,67 @@ import {
   Shield,
   Twitter,
   Users,
+  CheckCircle,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { metricsService } from "@rocketo/data";
 
 export function Footer() {
+  const [stats, setStats] = useState({
+    totalMembers: 47,
+    activeCampaigns: 3,
+    verifiedStartups: 1,
+    totalRewardsPaid: 0,
+  });
+  const [email, setEmail] = useState("");
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [isSubscribing, setIsSubscribing] = useState(false);
+
+  useEffect(() => {
+    const loadStats = async () => {
+      try {
+        const siteStats = await metricsService.getSiteStats();
+        setStats(siteStats);
+      } catch (error) {
+        console.warn("Failed to load site stats, using fallback:", error);
+        // Keep the fallback values
+      }
+    };
+
+    // Load stats immediately
+    loadStats();
+
+    // Auto-refresh every 30 seconds to keep stats live
+    const interval = setInterval(loadStats, 30000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || isSubscribing) return;
+
+    setIsSubscribing(true);
+    try {
+      // For now, just simulate a successful subscription
+      // In a real app, you'd send this to your backend/email service
+      console.log("📧 Subscribing email:", email);
+      
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setIsSubscribed(true);
+      setEmail("");
+      
+      // Reset success state after 3 seconds
+      setTimeout(() => setIsSubscribed(false), 3000);
+    } catch (error) {
+      console.error("Failed to subscribe:", error);
+      alert("Failed to subscribe. Please try again.");
+    } finally {
+      setIsSubscribing(false);
+    }
+  };
   return (
     <footer className="bg-gray-900 border-t border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -98,17 +156,36 @@ export function Footer() {
               Get the latest quests, startup updates, and community news
               delivered to your inbox.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
               <input
                 type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="flex-1 px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                required
+                disabled={isSubscribing}
+                className="flex-1 px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
               />
-              <button className="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-400 hover:to-purple-400 text-white font-semibold rounded-lg transition-all duration-200 transform hover:scale-105 flex items-center justify-center gap-2">
-                Subscribe
-                <Mail className="h-4 w-4" />
+              <button 
+                type="submit"
+                disabled={isSubscribing || !email}
+                className="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-400 hover:to-purple-400 text-white font-semibold rounded-lg transition-all duration-200 transform hover:scale-105 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+              >
+                {isSubscribed ? (
+                  <>
+                    <CheckCircle className="h-4 w-4" />
+                    Subscribed!
+                  </>
+                ) : isSubscribing ? (
+                  "Subscribing..."
+                ) : (
+                  <>
+                    Subscribe
+                    <Mail className="h-4 w-4" />
+                  </>
+                )}
               </button>
-            </div>
+            </form>
           </div>
         </div>
 
@@ -116,31 +193,39 @@ export function Footer() {
         <div className="py-12 border-t border-gray-800">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>
-              <div className="text-3xl font-bold text-white mb-2">1,250+</div>
+              <div className="text-3xl font-bold text-white mb-2">
+                {stats.totalMembers.toLocaleString()}+
+              </div>
               <div className="text-gray-400 flex items-center justify-center gap-2">
                 <Users className="h-4 w-4" />
                 Community Members
               </div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-white mb-2">23</div>
+              <div className="text-3xl font-bold text-white mb-2">
+                {stats.activeCampaigns}
+              </div>
               <div className="text-gray-400 flex items-center justify-center gap-2">
                 <Rocket className="h-4 w-4" />
                 Active Quests
               </div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-white mb-2">45</div>
+              <div className="text-3xl font-bold text-white mb-2">
+                {stats.verifiedStartups}
+              </div>
               <div className="text-gray-400 flex items-center justify-center gap-2">
                 <Shield className="h-4 w-4" />
                 Verified Startups
               </div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-white mb-2">$1,250</div>
+              <div className="text-3xl font-bold text-white mb-2">
+                {stats.totalRewardsPaid.toLocaleString()}+
+              </div>
               <div className="text-gray-400 flex items-center justify-center gap-2">
                 <Award className="h-4 w-4" />
-                Rewards Paid
+                Points Rewarded
               </div>
             </div>
           </div>

@@ -138,10 +138,20 @@ export function StartupDashboard() {
             Manage your campaigns and track growth
           </p>
         </div>
-        <Button onClick={() => navigate("/startup/campaigns/new")}>
-          <Plus className="h-4 w-4 mr-2" />
-          New Campaign
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button 
+            variant="outline" 
+            onClick={() => navigate("/startup/wallet")}
+            className="border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10"
+          >
+            <DollarSign className="h-4 w-4 mr-2" />
+            Wallet
+          </Button>
+          <Button onClick={() => navigate("/startup/campaigns/new")}>
+            <Plus className="h-4 w-4 mr-2" />
+            New Campaign
+          </Button>
+        </div>
       </div>
 
       {/* Startup Profile Status */}

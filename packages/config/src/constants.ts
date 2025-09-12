@@ -3,6 +3,8 @@ export const CONSTANTS = {
     MIN_TASK_REWARD: 10,
     MAX_TASK_REWARD: 1000,
     SIGNUP_BONUS: 50,
+    STARTUP_INITIAL_POINTS: 500, // Trial points for startups
+    STARTUP_VERIFIED_BONUS: 1000, // Bonus points when verified
   },
   CAMPAIGNS: {
     MIN_BUDGET: 100,

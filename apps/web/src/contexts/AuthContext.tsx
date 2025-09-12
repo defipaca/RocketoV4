@@ -40,19 +40,32 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // Get role from localStorage or default to community
         const selectedRole = localStorage.getItem("selectedRole") || "community";
         
+        // For beta: Auto-assign admin role to first user or specific email
+        const isAdmin = clerkUser.primaryEmailAddress?.emailAddress === "admin@rocketo.com" || 
+                       clerkUser.primaryEmailAddress?.emailAddress === "rocketoco@gmail.com" || // Your admin email
+                       clerkUser.id === "user_2abc123" || // Replace with your admin user ID
+                       clerkUser.primaryEmailAddress?.emailAddress?.includes("admin") || // Any email with "admin"
+                       selectedRole === "admin";
+        
+        const finalRole = isAdmin ? "admin" : selectedRole;
+        
         const authUser: User = {
           id: clerkUser.id,
           email: clerkUser.primaryEmailAddress?.emailAddress || "",
-          clerkRole: selectedRole,
-          role: selectedRole,
+          clerkRole: finalRole,
+          role: finalRole,
         };
         setUser(authUser);
+        
+        // Store the final role back to localStorage
+        localStorage.setItem("selectedRole", finalRole);
         
         // Log user authentication for debugging
         console.log("🔐 User authenticated:", {
           id: authUser.id,
           email: authUser.email,
-          role: authUser.clerkRole
+          role: authUser.clerkRole,
+          isAdmin
         });
       } else {
         setUser(null);

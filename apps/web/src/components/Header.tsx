@@ -14,7 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
 interface HeaderProps {
@@ -23,6 +23,7 @@ interface HeaderProps {
 
 export function Header({ isClerkConfigured }: HeaderProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [wallet] = useState<any>(null);
 
@@ -37,18 +38,48 @@ React.useEffect(() => {
   }
 }, [authUser?.clerkRole]);
 
+// Update currentViewRole when route changes
+React.useEffect(() => {
+  const currentPath = location.pathname;
+  if (currentPath.startsWith("/community")) {
+    setCurrentViewRole("community");
+  } else if (currentPath.startsWith("/startup")) {
+    setCurrentViewRole("startup_unverified");
+  }
+}, [location.pathname]);
+
 const switchRole = (newRole: "community" | "startup_unverified") => {
+  console.log("🔄 Switching role to:", newRole);
+  console.log("👤 Current user:", authUser);
+  console.log("📍 Current path:", location.pathname);
+  
   localStorage.setItem("selectedRole", newRole);
   setCurrentViewRole(newRole);
   
   // Navigate to the appropriate dashboard based on new role
   if (authUser) {
     if (newRole === "community") {
+      console.log("🚀 Navigating to /community");
       navigate("/community");
     } else if (newRole === "startup_unverified") {
+      console.log("🚀 Navigating to /startup");
       navigate("/startup");
     }
+  } else {
+    console.log("❌ No auth user found");
   }
+};
+
+// Get the current view role for display purposes
+const getCurrentViewRole = () => {
+  // Check if we're on a specific route and set the view role accordingly
+  const currentPath = location.pathname;
+  if (currentPath.startsWith("/community")) {
+    return "community";
+  } else if (currentPath.startsWith("/startup")) {
+    return "startup_unverified";
+  }
+  return currentViewRole;
 };
 
 const canSwitchRoles = authUser && (
@@ -56,6 +87,13 @@ const canSwitchRoles = authUser && (
   authUser.clerkRole === "startup_unverified" || 
   authUser.clerkRole === "startup_verified"
 );
+
+console.log("🔍 Role switching debug:", {
+  authUser: !!authUser,
+  clerkRole: authUser?.clerkRole,
+  canSwitchRoles,
+  currentPath: location.pathname
+});
 
   const clerkAuth = isClerkConfigured ? useClerkAuth() : { isSignedIn: false };
 
@@ -227,9 +265,12 @@ const canSwitchRoles = authUser && (
                 {canSwitchRoles && (
   <div className="flex items-center gap-2 bg-gray-800 rounded-xl p-2">
     <button
-      onClick={() => switchRole("community")}
+      onClick={() => {
+        console.log("🖱️ Community button clicked!");
+        switchRole("community");
+      }}
       className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-        currentViewRole === "community"
+        getCurrentViewRole() === "community"
           ? "bg-emerald-600 text-white"
           : "text-gray-400 hover:text-white hover:bg-gray-700"
       }`}
@@ -237,9 +278,12 @@ const canSwitchRoles = authUser && (
       Community
     </button>
     <button
-      onClick={() => switchRole("startup_unverified")}
+      onClick={() => {
+        console.log("🖱️ Project button clicked!");
+        switchRole("startup_unverified");
+      }}
       className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-        currentViewRole.startsWith("startup")
+        getCurrentViewRole() === "startup_unverified"
           ? "bg-blue-600 text-white"
           : "text-gray-400 hover:text-white hover:bg-gray-700"
       }`}

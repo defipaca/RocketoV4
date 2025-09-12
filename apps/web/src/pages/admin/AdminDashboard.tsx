@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardHeader, CardContent, AdminApprovalModal, SubmissionsTable } from '@rocketo/ui';
+import { Card, CardHeader, CardContent, AdminApprovalModal, SubmissionsTable, Button } from '@rocketo/ui';
 import { profilesService, submissionsService } from '@rocketo/data';
 import type { StartupProfile, Submission } from '@rocketo/domain';
-import { Building, FileText, Users, Award } from 'lucide-react';
+import { Building, FileText, Users, Award, BarChart3 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export function AdminDashboard() {
+  const navigate = useNavigate();
   const [pendingStartups, setPendingStartups] = useState<StartupProfile[]>([]);
   const [pendingSubmissions, setPendingSubmissions] = useState<Submission[]>([]);
   const [selectedStartup, setSelectedStartup] = useState<StartupProfile | null>(null);
@@ -95,8 +97,19 @@ export function AdminDashboard() {
   return (
     <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gray-900 min-h-screen">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white">🔧 Admin Dashboard</h1>
-        <p className="text-gray-300 mt-1">Beta Mode: Most approvals are automated - monitor for issues</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-white">🔧 Admin Dashboard</h1>
+            <p className="text-gray-300 mt-1">Beta Mode: Most approvals are automated - monitor for issues</p>
+          </div>
+          <Button
+            onClick={() => navigate('/admin/data')}
+            className="flex items-center gap-2"
+          >
+            <BarChart3 className="h-4 w-4" />
+            View Data Dashboard
+          </Button>
+        </div>
       </div>
 
       {/* Stats Overview */}

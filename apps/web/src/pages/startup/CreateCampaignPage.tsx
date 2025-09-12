@@ -116,7 +116,13 @@ export function CreateCampaignPage() {
     maxParticipants: 100,
     verification: "simple" as "simple" | "link" | "screenshot" | "text",
     selectedTemplate: null as number | null,
-    autoVerify: false
+    autoVerify: false,
+    // Template-specific details
+    productUrl: "",
+    twitterHandle: "",
+    discordInvite: "",
+    newsletterUrl: "",
+    customInstructions: ""
   });
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,22 +144,38 @@ export function CreateCampaignPage() {
     setLoading(true);
     try {
       // Get user's startup profile first
+      console.log("🔍 Looking for startup profile for user ID:", user.id);
       const startupProfile = await profilesService.getStartupByOwner(user.id);
+      console.log("📋 Startup profile result:", startupProfile);
+      
       if (!startupProfile) {
+        console.log("❌ No startup profile found for user:", user.id);
         alert("Please create your startup profile first");
         navigate("/startup/profile/create");
         return;
       }
+      
+      console.log("✅ Startup profile found:", startupProfile);
 
       // Calculate budget based on reward amount (for internal tracking)
       const totalBudget = questData.rewardAmount * questData.maxParticipants;
+      
+      // For trial users, limit total budget to 500 points
+      const maxTrialBudget = 500;
+      if (totalBudget > maxTrialBudget) {
+        alert(`Trial limit: Your total budget (${totalBudget} points) exceeds the trial limit of ${maxTrialBudget} points. Please reduce either the reward amount or max participants.`);
+        return;
+      }
+      
+      // Generate enhanced quest description with template-specific details
+      const enhancedDescription = generateQuestDescription();
       
       // Create a campaign container for this quest
       const campaign = await campaignsService.createCampaign({
         startupId: startupProfile.id,
         title: questData.title,
-        summary: questData.description || "Complete this quest to earn points!",
-        detailsMd: `${questData.description || "Complete this quest to earn points!"}\n\n**Reward:** ${questData.rewardAmount} points per person\n**Distribution:** First Come First Serve\n**Max Participants:** ${questData.maxParticipants}`,
+        summary: enhancedDescription,
+        detailsMd: `${enhancedDescription}\n\n**Reward:** ${questData.rewardAmount} points per person\n**Distribution:** First Come First Serve\n**Max Participants:** ${questData.maxParticipants}`,
         budgetPoints: questData.rewardAmount, // Use individual reward amount, not total budget
       });
 
@@ -161,7 +183,7 @@ export function CreateCampaignPage() {
       await campaignsService.createTask(campaign.id, {
         title: questData.title,
         type: 'custom',
-        instructionsMd: questData.description || "Complete this quest to earn rewards",
+        instructionsMd: enhancedDescription,
         rewardPoints: questData.rewardAmount,
         maxCompletions: questData.maxParticipants,
         requiresProof: questData.verification !== "simple",
@@ -194,13 +216,71 @@ export function CreateCampaignPage() {
         rewardAmount: template.rewardAmount,
         verification: template.verification,
         autoVerify: template.autoVerify,
-        selectedTemplate: templateId
+        selectedTemplate: templateId,
+        // Clear template-specific fields when selecting new template
+        productUrl: "",
+        twitterHandle: "",
+        discordInvite: "",
+        newsletterUrl: "",
+        customInstructions: ""
       }));
     }
   };
 
   const updateQuestData = (field: keyof typeof questData, value: any) => {
     setQuestData(prev => ({ ...prev, [field]: value }));
+  };
+
+  // Generate enhanced quest description with template-specific details
+  const generateQuestDescription = () => {
+    let description = questData.description || "Complete this quest to earn points!";
+    
+    if (questData.selectedTemplate) {
+      const template = questTemplates.find(t => t.id === questData.selectedTemplate);
+      if (template) {
+        switch (questData.selectedTemplate) {
+          case 1: // Sign up
+            if (questData.productUrl) {
+              description += `\n\n**🔗 Sign up here:** ${questData.productUrl}`;
+            }
+            break;
+          case 2: // Follow Twitter
+            if (questData.twitterHandle) {
+              const handle = questData.twitterHandle.startsWith('@') ? questData.twitterHandle : `@${questData.twitterHandle}`;
+              description += `\n\n**🐦 Follow us:** https://twitter.com/${handle.replace('@', '')}`;
+            }
+            break;
+          case 3: // Join Discord
+            if (questData.discordInvite) {
+              description += `\n\n**💬 Join our Discord:** ${questData.discordInvite}`;
+            }
+            break;
+          case 4: // Write review
+            if (questData.productUrl) {
+              description += `\n\n**⭐ Try our product:** ${questData.productUrl}`;
+            }
+            break;
+          case 5: // Share on social
+            if (questData.twitterHandle) {
+              const handle = questData.twitterHandle.startsWith('@') ? questData.twitterHandle : `@${questData.twitterHandle}`;
+              description += `\n\n**📱 Tag us:** ${handle}`;
+            }
+            break;
+          case 6: // Newsletter
+            if (questData.newsletterUrl) {
+              description += `\n\n**📧 Subscribe here:** ${questData.newsletterUrl}`;
+            }
+            break;
+          case 7: // Custom
+            if (questData.customInstructions) {
+              description += `\n\n**📝 Additional Instructions:**\n${questData.customInstructions}`;
+            }
+            break;
+        }
+      }
+    }
+    
+    return description;
   };
 
   return (
@@ -290,6 +370,101 @@ export function CreateCampaignPage() {
                   />
                 </div>
 
+                {/* Template-Specific Details */}
+                {questData.selectedTemplate && (
+                  <div className="bg-gray-700/50 p-6 rounded-lg border border-gray-600">
+                    <h3 className="text-lg font-semibold text-white mb-4">🔗 Quest Details</h3>
+                    
+                    {/* Product URL for signup/review quests */}
+                    {(questData.selectedTemplate === 1 || questData.selectedTemplate === 4) && (
+                      <div className="mb-4">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Product/Website URL *
+                        </label>
+                        <Input
+                          type="url"
+                          value={questData.productUrl}
+                          onChange={(e) => updateQuestData('productUrl', e.target.value)}
+                          placeholder="https://yourproduct.com"
+                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    {/* Twitter Handle for social quests */}
+                    {(questData.selectedTemplate === 2 || questData.selectedTemplate === 5) && (
+                      <div className="mb-4">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Twitter/X Handle *
+                        </label>
+                        <Input
+                          value={questData.twitterHandle}
+                          onChange={(e) => updateQuestData('twitterHandle', e.target.value)}
+                          placeholder="@yourhandle or yourhandle"
+                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    {/* Discord Invite for community quests */}
+                    {questData.selectedTemplate === 3 && (
+                      <div className="mb-4">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Discord Invite Link *
+                        </label>
+                        <Input
+                          type="url"
+                          value={questData.discordInvite}
+                          onChange={(e) => updateQuestData('discordInvite', e.target.value)}
+                          placeholder="https://discord.gg/yourinvite"
+                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    {/* Newsletter URL for subscription quests */}
+                    {questData.selectedTemplate === 6 && (
+                      <div className="mb-4">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Newsletter Signup URL *
+                        </label>
+                        <Input
+                          type="url"
+                          value={questData.newsletterUrl}
+                          onChange={(e) => updateQuestData('newsletterUrl', e.target.value)}
+                          placeholder="https://yournewsletter.com/subscribe"
+                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    {/* Custom Instructions for custom quests */}
+                    {questData.selectedTemplate === 7 && (
+                      <div className="mb-4">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Custom Instructions *
+                        </label>
+                        <Textarea
+                          value={questData.customInstructions}
+                          onChange={(e) => updateQuestData('customInstructions', e.target.value)}
+                          placeholder="Provide detailed instructions for your custom quest..."
+                          rows={3}
+                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    <div className="text-xs text-gray-400">
+                      💡 These details will be included in the quest instructions for participants
+                    </div>
+                  </div>
+                )}
+
                 {/* Reward Configuration */}
                 <div className="bg-gray-700/50 p-6 rounded-lg border border-gray-600">
                   <h3 className="text-lg font-semibold text-white mb-4">💰 Reward Configuration</h3>
@@ -355,9 +530,22 @@ export function CreateCampaignPage() {
                   </div>
 
                   {/* Total Budget Display */}
-                  <div className="bg-blue-900/20 border border-blue-500/30 rounded-lg p-3 mb-4">
-                    <div className="text-sm text-blue-200">
+                  <div className={`border rounded-lg p-3 mb-4 ${
+                    (questData.rewardAmount * questData.maxParticipants) > 500 
+                      ? 'bg-red-900/20 border-red-500/30' 
+                      : 'bg-blue-900/20 border-blue-500/30'
+                  }`}>
+                    <div className={`text-sm ${
+                      (questData.rewardAmount * questData.maxParticipants) > 500 
+                        ? 'text-red-200' 
+                        : 'text-blue-200'
+                    }`}>
                       <strong>Total Budget:</strong> {(questData.rewardAmount * questData.maxParticipants).toLocaleString()} points
+                      {(questData.rewardAmount * questData.maxParticipants) > 500 && (
+                        <div className="text-red-300 text-xs mt-1">
+                          ⚠️ Exceeds trial limit of 500 points
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -480,9 +668,9 @@ export function CreateCampaignPage() {
                           </span>
                         </div>
                       </div>
-                      <p className="text-gray-300 text-sm mb-3">
-                        {questData.description || "Complete this quest to earn rewards!"}
-                      </p>
+                      <div className="text-gray-300 text-sm mb-3 whitespace-pre-line">
+                        {generateQuestDescription()}
+                      </div>
                       <div className="flex items-center justify-between text-xs text-gray-400">
                         <span>{questData.maxParticipants} spots available</span>
                         <span>

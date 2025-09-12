@@ -1,5 +1,5 @@
 import { campaignsService } from "@rocketo/data";
-import type { Campaign, Task } from "@rocketo/domain";
+import type { Campaign } from "@rocketo/domain";
 import { Button, Card, CardContent, Input, Textarea } from "@rocketo/ui";
 import { ArrowLeft, Plus, Trash2, Edit } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -22,7 +22,6 @@ export function EditCampaignPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [campaign, setCampaign] = useState<Campaign | null>(null);
-  const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -34,7 +33,6 @@ export function EditCampaignPage() {
 
   // Task form state
   const [taskForms, setTaskForms] = useState<TaskForm[]>([]);
-  const [showAddTask, setShowAddTask] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -57,7 +55,6 @@ export function EditCampaignPage() {
       }
 
       setCampaign(campaignData);
-      setTasks(tasksData || []);
 
       // Set form values
       setTitle(campaignData.title);
@@ -122,7 +119,6 @@ export function EditCampaignPage() {
       proofType: "screenshot",
     };
     setTaskForms([...taskForms, newTask]);
-    setShowAddTask(true);
   };
 
   const updateTask = (index: number, updates: Partial<TaskForm>) => {
@@ -134,6 +130,28 @@ export function EditCampaignPage() {
   const removeTask = (index: number) => {
     const updatedTasks = taskForms.filter((_, i) => i !== index);
     setTaskForms(updatedTasks);
+  };
+
+  const handleDeleteCampaign = async () => {
+    if (!id || !campaign) return;
+    
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${campaign.title}"? This action cannot be undone and will remove all associated tasks and submissions.`
+    );
+    
+    if (!confirmed) return;
+    
+    try {
+      setSaving(true);
+      await campaignsService.deleteCampaign(id);
+      alert("Campaign deleted successfully!");
+      navigate("/startup");
+    } catch (error: any) {
+      console.error("Failed to delete campaign:", error);
+      alert("Failed to delete campaign: " + error.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading) {
@@ -163,22 +181,34 @@ export function EditCampaignPage() {
             Back to Project Hub
           </Button>
 
-          <Button
-            onClick={handleSaveCampaign}
-            disabled={saving}
-            className="group bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-white shadow-lg hover:shadow-emerald-500/50 transition-all duration-300 transform hover:scale-105 px-6 py-3 font-bold"
-          >
-            {saving ? (
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                Saving Changes...
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                💾 Save Changes
-              </div>
-            )}
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button
+              onClick={handleDeleteCampaign}
+              disabled={saving}
+              variant="outline"
+              className="group border-red-500/50 text-red-400 hover:bg-red-500/10 hover:border-red-400 hover:text-red-300 transition-all duration-300 px-4 py-2"
+            >
+              <Trash2 className="h-4 w-4 mr-2 group-hover:scale-110 transition-transform" />
+              Delete Campaign
+            </Button>
+            
+            <Button
+              onClick={handleSaveCampaign}
+              disabled={saving}
+              className="group bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-white shadow-lg hover:shadow-emerald-500/50 transition-all duration-300 transform hover:scale-105 px-6 py-3 font-bold"
+            >
+              {saving ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  Saving Changes...
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  💾 Save Changes
+                </div>
+              )}
+            </Button>
+          </div>
         </div>
 
         <div className="mb-8 text-center">

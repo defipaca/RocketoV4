@@ -123,13 +123,21 @@ export class SupabaseProfiles implements Profiles {
   }
 
   async getStartupByOwner(userId: string): Promise<StartupProfile | null> {
+    console.log("🔍 getStartupByOwner called with userId:", userId);
+    
     const { data, error } = await supabase
       .from("startup_profiles")
       .select("*")
       .eq("owner_user_id", userId)
       .single();
 
-    if (error) return null;
+    if (error) {
+      console.log("❌ getStartupByOwner error:", error);
+      console.log("❌ Error details:", JSON.stringify(error, null, 2));
+      return null;
+    }
+    
+    console.log("✅ getStartupByOwner found profile:", data);
 
     return {
       id: data.id,
