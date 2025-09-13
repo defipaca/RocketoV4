@@ -132,6 +132,12 @@ export class SupabaseProfiles implements Profiles {
       .single();
 
     if (error) {
+      // Check if it's a "no rows found" error (PGRST116) - this is normal for new users
+      if (error.code === "PGRST116") {
+        console.log("ℹ️ No startup profile found for user - this is normal for new users");
+        return null;
+      }
+      // Log other errors as actual errors
       console.log("❌ getStartupByOwner error:", error);
       console.log("❌ Error details:", JSON.stringify(error, null, 2));
       return null;

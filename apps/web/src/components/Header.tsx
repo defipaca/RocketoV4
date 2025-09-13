@@ -54,13 +54,8 @@ const switchRole = (newRole: "community" | "startup_unverified") => {
   console.log("👤 Current user:", authUser);
   console.log("📍 Current path:", location.pathname);
   
-  localStorage.setItem("selectedRole", newRole);
+  // Don't change the actual user role, just navigate to the appropriate dashboard
   setCurrentViewRole(newRole);
-  
-  // Dispatch custom event to notify AuthContext of role change
-  window.dispatchEvent(new CustomEvent('roleChanged', { 
-    detail: { newRole } 
-  }));
   
   // Navigate to the appropriate dashboard based on new role
   if (authUser) {

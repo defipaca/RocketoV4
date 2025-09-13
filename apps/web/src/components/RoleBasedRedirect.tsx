@@ -62,7 +62,14 @@ export function RoleBasedRedirect() {
       switch (role) {
         case "startup_unverified":
         case "startup_verified":
-          // Project users go to their startup dashboard
+          // Project users go to their startup dashboard by default
+          // But allow them to access community dashboard if they navigate there directly
+          const currentPath = window.location.pathname;
+          if (currentPath.startsWith("/community")) {
+            console.log("🚀 Startup user accessing community dashboard - allowing access");
+            // Don't redirect, let them access the community dashboard
+            return;
+          }
           navigate("/startup", { replace: true });
           break;
         case "admin":
