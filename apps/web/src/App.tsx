@@ -180,6 +180,7 @@ function App() {
                   <Route path="auth/verify-email-address" element={<SignUpPage />} />
                   <Route path="auth/verify-phone-number" element={<SignUpPage />} />
                   <Route path="auth/continue" element={<SignUpPage />} />
+                  <Route path="auth/*" element={<SignUpPage />} />
                   <Route path="app-dashboard" element={<RoleBasedRedirect />} />
                   <Route path="onboarding" element={<OnboardingFlow />} />
 
