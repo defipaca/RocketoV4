@@ -36,7 +36,7 @@ export function OnboardingFlow() {
           description: "View your earned points and available rewards",
           icon: <Zap className="h-8 w-8 text-yellow-400" />,
           action: "View Wallet",
-          actionUrl: "/community/wallet"
+          actionUrl: "/rewards"
         }
       ];
     } else if (user?.clerkRole === "startup_unverified" || user?.clerkRole === "startup_verified") {
@@ -47,7 +47,7 @@ export function OnboardingFlow() {
           description: "Set up your startup profile to start creating campaigns",
           icon: <Building className="h-8 w-8 text-purple-400" />,
           action: "Create Profile",
-          actionUrl: "/startup/profile/create"
+          actionUrl: "/startup/profile"
         },
         {
           id: "first-campaign",
@@ -55,7 +55,7 @@ export function OnboardingFlow() {
           description: "Launch your first quest campaign to engage with the community",
           icon: <Award className="h-8 w-8 text-emerald-400" />,
           action: "Create Campaign",
-          actionUrl: "/startup/campaigns/new"
+          actionUrl: "/startup/campaigns/create"
         },
         {
           id: "wallet",

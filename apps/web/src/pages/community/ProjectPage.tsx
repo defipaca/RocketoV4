@@ -20,27 +20,27 @@ console.log("📁 ProjectPage.tsx file loaded");
 export function ProjectPage() {
   console.log("🚀 ProjectPage function called!");
   
-  const { projectId } = useParams<{ projectId: string }>();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [project, setProject] = useState<StartupProfile | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
 
-  console.log("🚀 ProjectPage component rendered with projectId:", projectId);
+  console.log("🚀 ProjectPage component rendered with id:", id);
 
   useEffect(() => {
-    if (projectId) {
+    if (id) {
       loadProjectData();
     }
-  }, [projectId]);
+  }, [id]);
 
   const loadProjectData = async () => {
     try {
       setLoading(true);
-      console.log("🔍 Loading project data for ID:", projectId);
+      console.log("🔍 Loading project data for ID:", id);
       
       // Load project details
-      const projectData = await profilesService.getStartup(projectId!);
+      const projectData = await profilesService.getStartup(id!);
       console.log("📊 Project data loaded:", projectData);
       
       if (projectData) {
@@ -52,14 +52,14 @@ export function ProjectPage() {
         setCampaigns(campaignData);
       } else {
         console.log("⚠️ No project data found, using fallback");
-        setProject(getDemoProject(projectId!));
-        setCampaigns(getDemoCampaigns(projectId!));
+        setProject(getDemoProject(id!));
+        setCampaigns(getDemoCampaigns(id!));
       }
     } catch (error) {
       console.error("❌ Failed to load project data:", error);
       // Fallback to demo data
-      setProject(getDemoProject(projectId!));
-      setCampaigns(getDemoCampaigns(projectId!));
+      setProject(getDemoProject(id!));
+      setCampaigns(getDemoCampaigns(id!));
     } finally {
       setLoading(false);
     }
@@ -173,7 +173,7 @@ export function ProjectPage() {
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-400 mx-auto mb-4"></div>
           <p className="text-gray-400">Loading project details...</p>
-          <p className="text-gray-500 text-sm mt-2">Project ID: {projectId}</p>
+          <p className="text-gray-500 text-sm mt-2">Project ID: {id}</p>
         </div>
       </div>
     );
@@ -186,7 +186,7 @@ export function ProjectPage() {
           <div className="text-6xl mb-4">🏢</div>
           <h1 className="text-2xl font-bold text-white mb-2">Project Not Found</h1>
           <p className="text-gray-400 mb-6">The project you're looking for doesn't exist.</p>
-          <p className="text-gray-500 text-sm mb-4">Project ID: {projectId}</p>
+          <p className="text-gray-500 text-sm mb-4">Project ID: {id}</p>
           <Button onClick={() => navigate("/browse")} className="bg-gradient-to-r from-blue-500 to-purple-500">
             Back to Projects
           </Button>

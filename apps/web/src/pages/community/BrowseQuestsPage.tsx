@@ -15,16 +15,27 @@ export function BrowseQuestsPage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [projects, setProjects] = useState<StartupProfile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [projectsLoading, setProjectsLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"new" | "reward" | "trending">("trending");
   const [filterBy, setFilterBy] = useState<"all" | "easy" | "medium" | "hard">("all");
   const [viewMode, setViewMode] = useState<"quests" | "projects">("quests");
 
   useEffect(() => {
-    // Always load both campaigns and projects
-    loadData();
-    loadProjects();
+    // Load data based on current view mode
+    if (viewMode === "quests") {
+      loadData();
+    } else {
+      loadProjects();
+    }
   }, [searchQuery, sortBy, filterBy, viewMode]);
+
+  // Load projects on initial mount to prevent blank space when toggling
+  useEffect(() => {
+    if (projects.length === 0) {
+      loadProjects();
+    }
+  }, []);
 
   const loadData = async () => {
     try {
@@ -57,7 +68,7 @@ export function BrowseQuestsPage() {
   const loadProjects = async () => {
     try {
       console.log("🔍 loadProjects() called");
-      setLoading(true);
+      setProjectsLoading(true);
       // Load real verified startups from database
       console.log("🔍 Calling profilesService.listVerifiedStartups()...");
       const realProjects = await profilesService.listVerifiedStartups();
@@ -81,7 +92,7 @@ export function BrowseQuestsPage() {
       // Fallback to demo data
       setProjects(getDemoProjects());
     } finally {
-      setLoading(false);
+      setProjectsLoading(false);
     }
   };
 
@@ -491,7 +502,7 @@ Top submissions earn bonus points and recognition!`,
       {/* Content View */}
       <section className="px-4 sm:px-6 lg:px-8 pb-8">
         <div className="max-w-7xl mx-auto">
-          {loading ? (
+          {(loading || projectsLoading) ? (
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400 mx-auto mb-4"></div>
               <p className="text-gray-400">
@@ -703,7 +714,7 @@ Top submissions earn bonus points and recognition!`,
             </div>
           )}
 
-          {viewMode === "projects" && projects.length === 0 && !loading && (
+          {viewMode === "projects" && projects.length === 0 && !projectsLoading && (
             <div className="text-center py-12">
               <div className="text-6xl mb-4">🏢</div>
               <h3 className="text-xl font-bold text-white mb-2">No projects found</h3>

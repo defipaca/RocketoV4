@@ -20,7 +20,7 @@ export function SignUpPage() {
       setShowAlreadySignedUpAlert(true);
       // Redirect after showing alert
       setTimeout(() => {
-        navigate("/app-dashboard");
+        navigate("/community");
       }, 3000);
     }
   }, [isSignedIn, user, navigate]);
