@@ -150,7 +150,7 @@ function App() {
     <ErrorBoundary>
       <ClerkProvider 
         publishableKey={clerkPubKey}
-        domain="rocketo.co"
+        domain="clerk.rocketo.co"
         signInUrl="/auth/signin"
         signUpUrl="/auth/signup"
         afterSignInUrl="/app-dashboard"
@@ -173,7 +173,10 @@ function App() {
                 >
                   <Route index element={<HomePage />} />
                   <Route path="auth/signup/*" element={<SignUpPage />} />
-<Route path="auth/signin/*" element={<SignInPage />} />
+                  <Route path="auth/signin/*" element={<SignInPage />} />
+                  <Route path="auth/verify-email-address" element={<SignUpPage />} />
+                  <Route path="auth/verify-phone-number" element={<SignUpPage />} />
+                  <Route path="auth/continue" element={<SignUpPage />} />
                   <Route path="app-dashboard" element={<RoleBasedRedirect />} />
                   <Route path="onboarding" element={<OnboardingFlow />} />
 
