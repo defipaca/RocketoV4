@@ -61,29 +61,43 @@ export function RoleBasedRedirect() {
         // Don't redirect to onboarding, let them access their dashboard
       }
 
-      // Navigate based on user role
+      // Check if user is already on the correct page to prevent infinite loops
+      const currentPath = window.location.pathname;
+      console.log("🔍 Current path:", currentPath, "User role:", role);
+      
+      // Navigate based on user role, but only if not already on the correct page
       switch (role) {
         case "startup_unverified":
         case "startup_verified":
           // Project users go to their startup dashboard by default
           // But allow them to access community dashboard if they navigate there directly
-          const currentPath = window.location.pathname;
           if (currentPath.startsWith("/community")) {
             console.log("🚀 Startup user accessing community dashboard - allowing access");
             // Don't redirect, let them access the community dashboard
             return;
           }
-          navigate("/startup", { replace: true });
+          if (!currentPath.startsWith("/startup")) {
+            console.log("🚀 Redirecting startup user to /startup");
+            navigate("/startup", { replace: true });
+          }
           break;
         case "admin":
-          navigate("/admin", { replace: true });
+          if (!currentPath.startsWith("/admin")) {
+            console.log("🚀 Redirecting admin user to /admin");
+            navigate("/admin", { replace: true });
+          }
           break;
         case "community":
-          navigate("/community", { replace: true });
+          if (!currentPath.startsWith("/community")) {
+            console.log("🚀 Redirecting community user to /community");
+            navigate("/community", { replace: true });
+          }
           break;
         default:
           console.warn("Unknown user role, redirecting to home:", role);
-          navigate("/", { replace: true });
+          if (currentPath !== "/") {
+            navigate("/", { replace: true });
+          }
           break;
       }
     } else if (!loading && clerkLoaded && isSignedIn && !user) {
