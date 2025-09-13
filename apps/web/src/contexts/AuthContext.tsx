@@ -98,6 +98,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   useEffect(() => {
     if (isLoaded) {
+      const isMobile = navigator.userAgent.includes('Mobile');
+      console.log("🔍 AuthContext - Mobile:", isMobile, "isLoaded:", isLoaded, "isSignedIn:", isSignedIn, "clerkUser:", !!clerkUser);
+      
       if (isSignedIn && clerkUser) {
         // Get role from localStorage or default to community
         let selectedRole = localStorage.getItem("selectedRole") || "community";
@@ -147,10 +150,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
           clerkRole: finalRole,
           role: finalRole,
         };
-        setUser(authUser);
-        
-        // Store the final role back to localStorage for persistence
-        localStorage.setItem("selectedRole", finalRole);
+        // On mobile, add a small delay to ensure proper state sync
+        if (isMobile) {
+          console.log("🔍 Mobile detected - adding delay for auth state sync");
+          setTimeout(() => {
+            setUser(authUser);
+            localStorage.setItem("selectedRole", finalRole);
+          }, 500);
+        } else {
+          setUser(authUser);
+          localStorage.setItem("selectedRole", finalRole);
+        }
         
         // Log user authentication for debugging
         console.log("🔐 User authenticated:", {

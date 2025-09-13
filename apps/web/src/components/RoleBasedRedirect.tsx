@@ -28,6 +28,8 @@ export function RoleBasedRedirect() {
       `Clerk signed in: ${isSignedIn}`,
       `Auth user: ${user ? "exists" : "null"}`,
       `Clerk user: ${clerkUser ? "exists" : "null"}`,
+      `Current path: ${window.location.pathname}`,
+      `User agent: ${navigator.userAgent.includes('Mobile') ? 'Mobile' : 'Desktop'}`,
     ];
     setDebugInfo(debug);
     console.log("RoleBasedRedirect Debug Info:", debug);
