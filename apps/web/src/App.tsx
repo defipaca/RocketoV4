@@ -150,12 +150,6 @@ function App() {
     <ErrorBoundary>
       <ClerkProvider 
         publishableKey={clerkPubKey}
-        signInUrl="/auth/signin"
-        signUpUrl="/auth/signup"
-        afterSignInUrl="/app-dashboard"
-        afterSignUpUrl="/onboarding"
-        signInFallbackRedirectUrl="/auth/signin"
-        signUpFallbackRedirectUrl="/auth/signup"
       >
         <AuthProvider>
           <Router>
