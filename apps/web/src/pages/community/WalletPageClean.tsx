@@ -244,7 +244,7 @@ export function WalletPageClean() {
                 <div className="flex items-center gap-4 mb-4">
                   <div className="relative">
                     <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-white font-bold text-xl">
-                      {user.email.charAt(0).toUpperCase()}
+                      {user?.email?.charAt(0).toUpperCase() || 'U'}
                     </div>
                     <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 rounded-full border-2 border-gray-900 flex items-center justify-center text-xs font-bold">
                       {Math.floor(((wallet?.points ?? 0) / 1000) + 1)}
@@ -252,7 +252,7 @@ export function WalletPageClean() {
                   </div>
                   <div className="flex-1">
                     <div className="font-bold text-white text-lg">
-                      {user.email.split('@')[0]}
+                      {user?.email?.split('@')[0] || 'User'}
                     </div>
                     <div className="text-sm text-purple-300 font-medium">
                       Level {Math.floor(((wallet?.points ?? 0) / 1000) + 1)} Player
