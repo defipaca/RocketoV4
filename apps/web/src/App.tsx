@@ -216,7 +216,7 @@ function App() {
                     path="/community/*"
                     element={
                       <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
-                        <CommunityDashboardNew />
+                        <CommunityDashboard />
                       </ProtectedRoute>
                     }
                   />
