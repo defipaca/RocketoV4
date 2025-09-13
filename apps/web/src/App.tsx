@@ -174,6 +174,9 @@ function App() {
                   <Route index element={<HomePage />} />
                   <Route path="auth/signup/*" element={<SignUpPage />} />
                   <Route path="auth/signin/*" element={<SignInPage />} />
+                  <Route path="auth/signup/verify-email-address" element={<SignUpPage />} />
+                  <Route path="auth/signup/verify-phone-number" element={<SignUpPage />} />
+                  <Route path="auth/signup/continue" element={<SignUpPage />} />
                   <Route path="auth/verify-email-address" element={<SignUpPage />} />
                   <Route path="auth/verify-phone-number" element={<SignUpPage />} />
                   <Route path="auth/continue" element={<SignUpPage />} />
