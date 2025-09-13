@@ -2,13 +2,9 @@ import { supabase } from "./client";
 
 export interface AnalyticsEvent {
   id?: string;
+  type: string;
   user_id?: string;
-  event_type: string;
-  event_data: Record<string, any>;
-  page_url?: string;
-  user_agent?: string;
-  timestamp?: string;
-  session_id?: string;
+  data: Record<string, any>;
 }
 
 export interface UserBehaviorEvent {
@@ -59,20 +55,20 @@ class AnalyticsService {
 
   async track(action: string, event: UserBehaviorEvent) {
     try {
-      const analyticsEvent: AnalyticsEvent = {
+      const analyticsEvent = {
+        type: action,
         user_id: this.userId,
-        event_type: action,
-        event_data: {
+        data: {
           action,
           category: event.category,
           label: event.label,
           value: event.value,
+          page_url: window.location.href,
+          user_agent: navigator.userAgent,
+          session_id: this.sessionId,
+          timestamp: new Date().toISOString(),
           ...event.metadata,
         },
-        page_url: window.location.href,
-        user_agent: navigator.userAgent,
-        session_id: this.sessionId,
-        timestamp: new Date().toISOString(),
       };
 
       // Store in Supabase

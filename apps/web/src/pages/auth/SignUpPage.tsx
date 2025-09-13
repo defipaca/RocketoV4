@@ -143,8 +143,6 @@ export function SignUpPage() {
               },
             }}
             fallbackRedirectUrl="/community"
-            afterSignUpUrl="/community"
-            redirectUrl="/community"
           />
         </div>
 

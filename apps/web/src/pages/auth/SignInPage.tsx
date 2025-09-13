@@ -129,7 +129,7 @@ export function SignInPage() {
           <SignIn
             routing="path"
             path="/auth/signin"
-            redirectUrl="/app-dashboard"
+            fallbackRedirectUrl="/community"
             appearance={{
               elements: {
                 formButtonPrimary:

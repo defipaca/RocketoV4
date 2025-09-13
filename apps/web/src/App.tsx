@@ -149,8 +149,6 @@ function App() {
         signUpUrl="/auth/signup"
         signInFallbackRedirectUrl="/community"
         signUpFallbackRedirectUrl="/community"
-        afterSignInUrl="/community"
-        afterSignUpUrl="/community"
       >
         <AuthProvider>
           <Router>
