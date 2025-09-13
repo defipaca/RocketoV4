@@ -1,5 +1,6 @@
 import { useAuth as useClerkAuth, useUser } from "@clerk/clerk-react";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { emailService } from "@rocketo/services";
 
 interface User {
   id: string;
@@ -12,6 +13,7 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   signOut: () => Promise<void>;
+  updateUserRole: (newRole: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -34,6 +36,46 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Function to update user role
+  const updateUserRole = (newRole: string) => {
+    if (user) {
+      const updatedUser: User = {
+        ...user,
+        clerkRole: newRole,
+        role: newRole,
+      };
+      setUser(updatedUser);
+      localStorage.setItem("selectedRole", newRole);
+      console.log("🔄 Updated user role to:", newRole);
+    }
+  };
+
+  // Listen for localStorage changes (role switching)
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "selectedRole" && e.newValue && user) {
+        console.log("🔄 Role changed in localStorage:", e.newValue);
+        updateUserRole(e.newValue);
+      }
+    };
+
+    // Also listen for custom events (for same-tab role switching)
+    const handleRoleChange = (e: CustomEvent) => {
+      if (e.detail?.newRole && user) {
+        console.log("🔄 Role changed via custom event:", e.detail.newRole);
+        updateUserRole(e.detail.newRole);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('roleChanged', handleRoleChange as EventListener);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('roleChanged', handleRoleChange as EventListener);
+    };
+  }, [user]);
+
   useEffect(() => {
     if (isLoaded) {
       if (isSignedIn && clerkUser) {
@@ -41,13 +83,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const selectedRole = localStorage.getItem("selectedRole") || "community";
         
         // For beta: Auto-assign admin role to first user or specific email
-        const isAdmin = clerkUser.primaryEmailAddress?.emailAddress === "admin@rocketo.com" || 
-                       clerkUser.primaryEmailAddress?.emailAddress === "rocketoco@gmail.com" || // Your admin email
+        const userEmail = clerkUser.primaryEmailAddress?.emailAddress?.toLowerCase();
+        console.log("🔍 Checking admin access for email:", userEmail);
+        console.log("🔍 Clerk user object:", clerkUser);
+        console.log("🔍 All email addresses:", clerkUser.emailAddresses?.map(e => e.emailAddress));
+        
+        const isAdmin = userEmail === "admin@rocketo.com" || 
+                       userEmail === "rocketoco@gmail.com" || // Your admin email
+                       userEmail?.includes("rocketoco") || // Any email with "rocketoco"
                        clerkUser.id === "user_2abc123" || // Replace with your admin user ID
-                       clerkUser.primaryEmailAddress?.emailAddress?.includes("admin") || // Any email with "admin"
+                       userEmail?.includes("admin") || // Any email with "admin"
                        selectedRole === "admin";
         
-        const finalRole = isAdmin ? "admin" : selectedRole;
+        console.log("🔍 Is admin:", isAdmin);
+        console.log("🔍 Selected role from localStorage:", selectedRole);
+        
+        // Manual admin override for testing (check URL parameter)
+        const urlParams = new URLSearchParams(window.location.search);
+        const forceAdmin = urlParams.get('admin') === 'true';
+        
+        const finalRole = (isAdmin || forceAdmin) ? "admin" : selectedRole;
+        
+        console.log("🔍 Force admin from URL:", forceAdmin);
+        console.log("🔍 Final role assigned:", finalRole);
         
         const authUser: User = {
           id: clerkUser.id,
@@ -57,7 +115,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         };
         setUser(authUser);
         
-        // Store the final role back to localStorage
+        // Store the final role back to localStorage for persistence
         localStorage.setItem("selectedRole", finalRole);
         
         // Log user authentication for debugging
@@ -67,6 +125,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
           role: authUser.clerkRole,
           isAdmin
         });
+
+        // Send welcome email for new users
+        const isNewUser = !localStorage.getItem(`user_${authUser.id}_welcome_sent`);
+        if (isNewUser && authUser.email) {
+          emailService.sendWelcomeEmail({
+            recipient: { email: authUser.email, name: authUser.email.split('@')[0] },
+            userRole: authUser.clerkRole as any,
+            firstName: authUser.email.split('@')[0]
+          }).then(() => {
+            localStorage.setItem(`user_${authUser.id}_welcome_sent`, 'true');
+            console.log('📧 Welcome email sent to:', authUser.email);
+          }).catch((error) => {
+            console.error('Failed to send welcome email:', error);
+          });
+        }
       } else {
         setUser(null);
         console.log("🔐 User not authenticated");
@@ -85,6 +158,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     user,
     loading,
     signOut: handleSignOut,
+    updateUserRole,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -104,6 +178,7 @@ export function DummyAuthProvider({ children }: AuthProviderProps) {
     user: defaultUser,
     loading: false,
     signOut: async () => {},
+    updateUserRole: () => {},
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

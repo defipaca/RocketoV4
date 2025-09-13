@@ -248,6 +248,31 @@ export class SupabaseProfiles implements Profiles {
       console.warn("Failed to grant OG badge:", error);
     }
   }
+
+  async listVerifiedStartups(): Promise<StartupProfile[]> {
+    const { data, error } = await supabase
+      .from("startup_profiles")
+      .select("*")
+      .eq("status", "verified")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Failed to load verified startups:", error);
+      return [];
+    }
+
+    return (data || []).map((row) => ({
+      id: row.id,
+      ownerUserId: row.owner_user_id,
+      name: row.name,
+      logoUrl: row.logo_url,
+      website: row.website,
+      description: row.description,
+      status: row.status,
+      createdAt: new Date(row.created_at),
+      updatedAt: new Date(row.updated_at),
+    }));
+  }
 }
 
 export const profilesService = new SupabaseProfiles();

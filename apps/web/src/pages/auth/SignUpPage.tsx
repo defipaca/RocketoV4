@@ -93,7 +93,7 @@ export function SignUpPage() {
                 <User className="h-6 w-6 mx-auto mb-2" />
                 <div className="font-medium">Community Member</div>
                 <div className="text-sm text-gray-400">
-                  Complete missions & earn rewards
+                  Complete quests & earn rewards
                 </div>
               </button>
               <button

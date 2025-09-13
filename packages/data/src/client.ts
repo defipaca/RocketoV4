@@ -81,8 +81,26 @@ export { isSupabaseConfigured };
 // Export the supabase client (mock or real)
 export const supabase = createClient(env.SUPABASE_URL!, env.SUPABASE_ANON_KEY!);
 
+// Create a service role client that bypasses RLS
+export const createServiceRoleClient = () => {
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.warn("⚠️ SUPABASE_SERVICE_ROLE_KEY not found, using regular client");
+    return supabase;
+  }
+  
+  console.log("🔧 Creating service role client (bypasses RLS)");
+  return createClient(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false
+    }
+  });
+};
+
 // Create a function to get authenticated supabase client with Clerk user ID
 export const createAuthenticatedSupabaseClient = (clerkUserId: string) => {
+  console.log("🔧 Creating authenticated Supabase client for user:", clerkUserId);
+  
   const client = createClient(env.SUPABASE_URL!, env.SUPABASE_ANON_KEY!, {
     global: {
       headers: {

@@ -12,20 +12,27 @@ import { RoleBasedRedirect } from "./components/RoleBasedRedirect";
 import { BetaFeedbackButton } from "./components/BetaFeedbackButton";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { OnboardingFlow } from "./components/OnboardingFlow";
+import { ScrollToTop } from "./components/ScrollToTop";
 import { AuthProvider, DummyAuthProvider } from "./contexts/AuthContext";
 import { VITE_CLERK_PUBLISHABLE_KEY } from "./env";
+import { initGA } from "./utils/analytics";
+import React from "react";
 import { HomePage } from "./pages/HomePage";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
 import { AdminDataDashboard } from "./pages/admin/AdminDataDashboard";
 import { SignInPage } from "./pages/auth/SignInPage";
 import { SignUpPage } from "./pages/auth/SignUpPage";
-import { CommunityDashboard } from "./pages/community/CommunityDashboard";
+import { SettingsPage } from "./pages/SettingsPage";
+import { ProfilePage } from "./pages/ProfilePage";
+import { ProjectPage } from "./pages/community/ProjectPage";
+import { CommunityDashboardNew as CommunityDashboard } from "./pages/community/CommunityDashboardNew";
 import { BrowseQuestsPage } from "./pages/community/BrowseQuestsPage";
 import { QuestDetailsPage } from "./pages/community/QuestDetailsPage";
-import { WalletPage } from "./pages/community/WalletPage";
+import { WalletPageClean as WalletPage } from "./pages/community/WalletPageClean";
 import { CreateCampaignPage } from "./pages/startup/CreateCampaignPage";
 import { CreateStartupProfilePage } from "./pages/startup/CreateStartupProfilePage";
 import { StartupDashboard } from "./pages/startup/StartupDashboard";
+import { StartupWalletPage } from "./pages/startup/StartupWalletPage";
 import { SubscribePage } from "./pages/startup/SubscribePage";
 import { EditStartupProfilePage } from "./pages/startup/EditStartupProfilePage";
 // Add this import at the top
@@ -42,8 +49,9 @@ function AppWithoutClerk() {
   return (
     <DummyAuthProvider>
       <Router>
+        <ScrollToTop />
         <Layout isClerkConfigured={false}>
-          <div className="min-h-screen bg-gray-50">
+          <div className="min-h-screen bg-gray-900">
             <BetaFeedbackButton />
             <Routes>
               <Route
@@ -113,19 +121,12 @@ function AppWithoutClerk() {
                     </div>
                   }
                 />
-
+                
+                {/* Catch-all routes */}
                 <Route path="startup/*" element={<StartupDashboard />} />
                 <Route path="community/*" element={<CommunityDashboard />} />
                 <Route path="admin/*" element={<AdminDashboard />} />
-                
-                {/* Add missing routes for beta mode */}
-                <Route path="startup/campaigns/new" element={<CreateCampaignPage />} />
-                <Route path="startup/profile/create" element={<CreateStartupProfilePage />} />
-                <Route path="startup/profile/edit" element={<EditStartupProfilePage />} />
-                <Route path="startup/campaigns/:id/edit" element={<EditCampaignPage />} />
-                <Route path="startup/subscribe" element={<SubscribePage />} />
-                <Route path="community/quest/:id" element={<QuestDetailsPage />} />
-                <Route path="community/wallet" element={<WalletPage />} />
+                <Route path="admin/data" element={<AdminDataDashboard />} />
               </Route>
             </Routes>
           </div>
@@ -136,6 +137,11 @@ function AppWithoutClerk() {
 }
 
 function App() {
+  // Initialize Google Analytics
+  React.useEffect(() => {
+    initGA();
+  }, []);
+
   if (!isClerkConfigured()) {
     return <AppWithoutClerk />;
   }
@@ -145,8 +151,9 @@ function App() {
       <ClerkProvider publishableKey={clerkPubKey}>
         <AuthProvider>
           <Router>
+            <ScrollToTop />
             <Layout isClerkConfigured={true}>
-              <div className="min-h-screen bg-gray-50">
+              <div className="min-h-screen bg-gray-900">
                 <BetaFeedbackButton />
                 <Routes>
                 <Route
@@ -207,6 +214,7 @@ function App() {
                             path="subscribe"
                             element={<SubscribePage />}
                           />
+                          <Route path="wallet" element={<StartupWalletPage />} />
                         </Routes>
                       </ProtectedRoute>
                     }
@@ -215,7 +223,7 @@ function App() {
                   <Route
                     path="community/*"
                     element={
-                      <ProtectedRoute roles={["community"]}>
+                      <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
                         <Routes>
                           <Route index element={<CommunityDashboard />} />
                           <Route
@@ -223,6 +231,7 @@ function App() {
                             element={<QuestDetailsPage />}
                           />
                           <Route path="wallet" element={<WalletPage />} />
+                          <Route path="project/:projectId" element={<ProjectPage />} />
                         </Routes>
                       </ProtectedRoute>
                     }
@@ -236,6 +245,24 @@ function App() {
                           <Route index element={<AdminDashboard />} />
                           <Route path="data" element={<AdminDataDashboard />} />
                         </Routes>
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* User Settings Routes */}
+                  <Route
+                    path="settings"
+                    element={
+                      <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
+                        <SettingsPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="profile"
+                    element={
+                      <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
+                        <ProfilePage />
                       </ProtectedRoute>
                     }
                   />

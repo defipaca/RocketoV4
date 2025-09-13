@@ -285,6 +285,49 @@ async deleteTask(taskId: string): Promise<void> {
   }
 }
 
+  async listCampaigns(params?: CampaignListParams): Promise<Campaign[]> {
+    console.log("🔍 Listing all campaigns with params:", params);
+    
+    try {
+      let query = supabase
+        .from("campaigns")
+        .select(`
+          *,
+          startup_profiles (
+            id,
+            name,
+            logo_url,
+            website
+          )
+        `)
+        .order("created_at", { ascending: false });
+
+      // Apply filters if provided
+      if (params?.status) {
+        query = query.eq("status", params.status);
+      }
+      if (params?.startupId) {
+        query = query.eq("startup_id", params.startupId);
+      }
+      if (params?.limit) {
+        query = query.limit(params.limit);
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+        console.error("❌ Error fetching campaigns:", error);
+        throw new Error(`Failed to fetch campaigns: ${error.message}`);
+      }
+
+      console.log("✅ Campaigns fetched:", data?.length || 0);
+      return data || [];
+    } catch (error) {
+      console.error("❌ Error in listCampaigns:", error);
+      throw error;
+    }
+  }
+
   async listPublished(params?: CampaignListParams): Promise<Campaign[]> {
     // Allow anonymous access to published campaigns
     try {

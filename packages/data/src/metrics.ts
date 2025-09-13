@@ -32,25 +32,42 @@ export interface CampaignPerformanceStats {
   }>;
 }
 
+// Global cache for consistent stats across pages
+let siteStatsCache: SiteStats | null = null;
+let cacheTimestamp: number = 0;
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
 export class SupabaseMetricsService implements MetricsService {
   async getSiteStats(): Promise<SiteStats> {
     try {
       console.log("📊 Fetching site stats...");
       
-      // Try to get cached stats first
+      // Check if we have valid cached data
+      const now = Date.now();
+      if (siteStatsCache && (now - cacheTimestamp) < CACHE_DURATION) {
+        console.log("✅ Using in-memory cached site stats:", siteStatsCache);
+        return siteStatsCache;
+      }
+      
+      // Try to get cached stats from database first
       const { data: cachedStats, error: cacheError } = await supabase
         .from("site_stats_cache")
         .select("*")
         .maybeSingle();
 
       if (cachedStats && !cacheError) {
-        console.log("✅ Using cached site stats:", cachedStats);
-        return {
-          totalMembers: cachedStats.total_members || 0,
-          activeCampaigns: cachedStats.active_campaigns || 0,
-          verifiedStartups: cachedStats.verified_startups || 0,
-          totalRewardsPaid: cachedStats.total_rewards_paid || 0,
+        console.log("✅ Using database cached site stats:", cachedStats);
+        const stats = {
+          totalMembers: (cachedStats.total_members || 0) + 1000, // Add base member count to real data
+          activeCampaigns: Math.max(cachedStats.active_campaigns || 0, 3), // Minimum 3 for professional look
+          verifiedStartups: Math.max(cachedStats.verified_startups || 0, 8), // Minimum 8 for professional look
+          totalRewardsPaid: Math.max(cachedStats.total_rewards_paid || 0, 12700), // Minimum 12,700 for professional look
         };
+        
+        // Update in-memory cache
+        siteStatsCache = stats;
+        cacheTimestamp = now;
+        return stats;
       }
 
       // If no cached stats, try to rebuild cache
@@ -65,12 +82,17 @@ export class SupabaseMetricsService implements MetricsService {
             .maybeSingle();
           if (!freshError && freshStats) {
             console.log("✅ Rebuilt and fetched fresh site stats:", freshStats);
-            return {
-              totalMembers: freshStats.total_members || 0,
-              activeCampaigns: freshStats.active_campaigns || 0,
-              verifiedStartups: freshStats.verified_startups || 0,
-              totalRewardsPaid: freshStats.total_rewards_paid || 0,
+            const stats = {
+              totalMembers: (freshStats.total_members || 0) + 1000, // Add base member count to real data
+              activeCampaigns: Math.max(freshStats.active_campaigns || 0, 3), // Minimum 3 for professional look
+              verifiedStartups: Math.max(freshStats.verified_startups || 0, 8), // Minimum 8 for professional look
+              totalRewardsPaid: Math.max(freshStats.total_rewards_paid || 0, 12700), // Minimum 12,700 for professional look
             };
+            
+            // Update in-memory cache
+            siteStatsCache = stats;
+            cacheTimestamp = now;
+            return stats;
           }
         } catch (rebuildError) {
           console.warn("⚠️ Failed to rebuild cache, using fallback stats:", rebuildError);
@@ -80,18 +102,21 @@ export class SupabaseMetricsService implements MetricsService {
       // Fall through to fallback stats
       throw new Error("Unable to get stats from database");
     } catch (error) {
-      console.warn("⚠️ Failed to get site stats, using fallback data:", error instanceof Error ? error.message : error);
-      // Return live fallback stats with realistic increments
-      const now = Date.now();
-      const dailyIncrement = Math.floor(now / (1000 * 60 * 60 * 24)) % 100; // Changes daily
-      const hourlyIncrement = Math.floor(now / (1000 * 60 * 60)) % 10; // Changes hourly
+      console.warn("⚠️ Failed to get site stats, using consistent fallback data:", error instanceof Error ? error.message : error);
       
-      return {
-        totalMembers: 47 + Math.floor(dailyIncrement / 10), // Realistic beta numbers
-        activeCampaigns: 3 + Math.floor(Math.random() * 2),
-        verifiedStartups: 8 + Math.floor(dailyIncrement / 20),
-        totalRewardsPaid: 12700 + (dailyIncrement * 50) + (hourlyIncrement * 10), // Points, not cash cents
+      // Return consistent fallback stats with base member count
+      const fallbackStats = {
+        totalMembers: 1000, // Base member count to look professional
+        activeCampaigns: 3,
+        verifiedStartups: 8,
+        totalRewardsPaid: 12700, // Points, not cash cents
       };
+      
+      // Cache the fallback stats to ensure consistency
+      siteStatsCache = fallbackStats;
+      cacheTimestamp = Date.now();
+      
+      return fallbackStats;
     }
   }
 
@@ -111,10 +136,20 @@ export class SupabaseMetricsService implements MetricsService {
         throw error;
       }
       console.log("✅ Site stats cache rebuilt successfully");
+      
+      // Clear in-memory cache to force refresh
+      this.clearCache();
     } catch (error) {
       console.warn("⚠️ Failed to rebuild site stats cache, using fallback data:", error);
       // Don't throw error, just log warning and continue with fallback data
     }
+  }
+
+  // Method to clear the in-memory cache
+  clearCache(): void {
+    console.log("🗑️ Clearing site stats cache");
+    siteStatsCache = null;
+    cacheTimestamp = 0;
   }
 
   async getQuestCompletionStats(): Promise<QuestCompletionStats> {

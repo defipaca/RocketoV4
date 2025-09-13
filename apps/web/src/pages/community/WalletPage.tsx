@@ -380,14 +380,14 @@ export function WalletPage() {
                       <div className="font-bold text-amber-300">LEGENDARY STATUS</div>
                     </div>
                     <p className="text-xs text-amber-200">
-                      🎖 Rocketo OG Badge unlocked! Early members get priority access to top-paying missions and higher XP multipliers.
+                      🎖 Rocketo OG Badge unlocked! Early members get priority access to top-paying missions and higher points multipliers.
                     </p>
                   </div>
                 )}
               </CardContent>
             </Card>
 
-            {/* Gamified XP Wallet */}
+            {/* Gamified Points Wallet */}
             <Card className="bg-gradient-to-br from-emerald-900/40 to-cyan-900/40 border-emerald-500/50 shadow-lg hover:shadow-emerald-500/25 transition-all duration-300">
               <CardContent className="p-6">
                 <div className="flex items-center gap-4 mb-6">
@@ -399,9 +399,9 @@ export function WalletPage() {
                       {wallet?.points.toLocaleString() || 0}
                     </div>
                     <div className="text-sm text-emerald-300 font-bold">
-                      💰 Available XP
+                      💰 Available Points
                     </div>
-                    {/* XP Progress Bar */}
+                    {/* Points Progress Bar */}
                     <div className="mt-2 bg-emerald-900/30 rounded-full h-2">
                       <div 
                         className="bg-gradient-to-r from-emerald-400 to-cyan-400 h-2 rounded-full transition-all duration-500"
@@ -415,7 +415,7 @@ export function WalletPage() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between bg-emerald-900/30 rounded-lg px-3 py-2">
                     <span className="text-emerald-300 font-medium flex items-center gap-2">
-                      <span>🏆</span> Total XP Earned:
+                      <span>🏆</span> Total Points Earned:
                     </span>
                     <span className="font-bold text-emerald-400">
                       {wallet?.lifetimePoints.toLocaleString() || 0}
@@ -583,7 +583,7 @@ export function WalletPage() {
                 </div>
                 <div>
                   <h3 className="text-2xl font-bold text-white">🎁 Growth Arcade Store</h3>
-                  <p className="text-purple-300 text-sm">Spend your XP on amazing rewards!</p>
+                  <p className="text-purple-300 text-sm">Spend your points on amazing rewards!</p>
                 </div>
               </div>
             </CardHeader>

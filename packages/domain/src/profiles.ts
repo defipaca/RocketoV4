@@ -47,6 +47,7 @@ export interface Profiles {
   getStartup(id: string): Promise<StartupProfile | null>;
   getStartupByOwner(userId: string): Promise<StartupProfile | null>;
   listPendingStartups(): Promise<StartupProfile[]>;
+  listVerifiedStartups(): Promise<StartupProfile[]>;
 
   getUserProfile(userId: string): Promise<UserProfile | null>;
   updateUserProfile(

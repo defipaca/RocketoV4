@@ -3,6 +3,7 @@ import { Award, Calendar } from "lucide-react";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Card, CardContent } from "./Card";
+import { MarkdownText } from "./MarkdownText";
 
 export interface CampaignCardProps {
   campaign: Campaign;
@@ -38,7 +39,9 @@ export function CampaignCard({
           </Badge>
         </div>
 
-        <p className="text-gray-300 mb-4 line-clamp-3">{campaign.summary}</p>
+        <div className="text-gray-300 mb-4 line-clamp-3">
+          <MarkdownText className="text-gray-300">{campaign.summary}</MarkdownText>
+        </div>
 
         <div className="flex items-center gap-4 text-sm text-gray-400 mb-6">
           <div className="flex items-center gap-1">

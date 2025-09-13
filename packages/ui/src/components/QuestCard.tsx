@@ -63,7 +63,7 @@ export function QuestCard({
       <CardContent className="p-0 relative">
         <div className="p-6">
           {/* Gaming Header */}
-          <div className="flex items-start justify-between mb-4">
+          <div className="mb-4">
             <div className="flex-1">
               {/* Quest Level Badge */}
               <div className="flex items-center gap-2 mb-2">
@@ -95,13 +95,6 @@ export function QuestCard({
                 by {startupName}
               </p>
             </div>
-            <Badge
-              variant="info"
-              size="sm"
-              className="animate-pulse bg-emerald-500/20 text-emerald-300 border-emerald-500/50 font-bold"
-            >
-              ⚡ LIVE
-            </Badge>
           </div>
 
           {/* Gamified Stats */}
@@ -112,7 +105,7 @@ export function QuestCard({
             </div>
             <div className="flex items-center gap-2 text-yellow-300 bg-yellow-900/30 rounded-lg px-3 py-2 border border-yellow-500/30">
               <Award className="h-4 w-4 text-yellow-400 animate-pulse" />
-              <span className="font-bold">{rewardPoints.toLocaleString()} XP</span>
+              <span className="font-bold">{rewardPoints.toLocaleString()} points</span>
             </div>
             <div className="flex items-center gap-2 text-emerald-300 bg-emerald-900/30 rounded-lg px-3 py-2 border border-emerald-500/30">
               <Users className="h-4 w-4 text-emerald-400" />

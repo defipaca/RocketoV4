@@ -6,6 +6,7 @@ import {
   LogOut,
   Menu,
   Search,
+  Settings,
   Sparkles,
   Star,
   Trophy,
@@ -55,6 +56,11 @@ const switchRole = (newRole: "community" | "startup_unverified") => {
   
   localStorage.setItem("selectedRole", newRole);
   setCurrentViewRole(newRole);
+  
+  // Dispatch custom event to notify AuthContext of role change
+  window.dispatchEvent(new CustomEvent('roleChanged', { 
+    detail: { newRole } 
+  }));
   
   // Navigate to the appropriate dashboard based on new role
   if (authUser) {
@@ -255,13 +261,32 @@ console.log("🔍 Role switching debug:", {
                   <Trophy className="h-4 w-4 group-hover:scale-110 transition-transform" />
                   <span className="font-medium">Rewards</span>
                 </Link>
-                <Link
-                  to={getDashboardPath()}
-                  className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-green-500 hover:to-teal-500 rounded-xl transition-all duration-300 group "
-                >
-                  <Home className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                  <span className="font-medium">{authUser?.clerkRole === "startup_unverified" || authUser?.clerkRole === "startup_verified" ? "Dashboard" : "Dashboard"}</span>
-                </Link>
+                {authUser?.clerkRole === "admin" ? (
+                  <>
+                    <Link
+                      to="/admin"
+                      className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-red-500 hover:to-pink-500 rounded-xl transition-all duration-300 group "
+                    >
+                      <Home className="h-4 w-4 group-hover:scale-110 transition-transform" />
+                      <span className="font-medium">Admin</span>
+                    </Link>
+                    <Link
+                      to="/admin/data"
+                      className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-purple-500 hover:to-indigo-500 rounded-xl transition-all duration-300 group "
+                    >
+                      <Trophy className="h-4 w-4 group-hover:scale-110 transition-transform" />
+                      <span className="font-medium">Analytics</span>
+                    </Link>
+                  </>
+                ) : (
+                  <Link
+                    to={getDashboardPath()}
+                    className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-green-500 hover:to-teal-500 rounded-xl transition-all duration-300 group "
+                  >
+                    <Home className="h-4 w-4 group-hover:scale-110 transition-transform" />
+                    <span className="font-medium">{authUser?.clerkRole === "startup_unverified" || authUser?.clerkRole === "startup_verified" ? "Dashboard" : "Dashboard"}</span>
+                  </Link>
+                )}
                 {canSwitchRoles && (
   <div className="flex items-center gap-2 bg-gray-800 rounded-xl p-2">
     <button
@@ -301,17 +326,47 @@ console.log("🔍 Role switching debug:", {
                   </div>
                 )}
                 <div className="flex items-center gap-3 ml-6 pl-6 border-l border-gradient-to-b from-transparent via-gray-600 to-transparent">
-                  <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl shadow-sm border border-gray-600">
-                    <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
-                      <User className="h-4 w-4 text-white" />
+                  <div className="relative group">
+                    <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl shadow-sm border border-gray-600 cursor-pointer hover:from-gray-700 hover:to-gray-600 transition-all">
+                      <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                        <User className="h-4 w-4 text-white" />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-sm font-semibold text-gray-200">
+                          {authUser?.email?.split("@")[0] || "User"}
+                        </span>
+                        <span className="text-xs text-gray-400 capitalize">
+                          {authUser?.clerkRole?.replace("_", " ")}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold text-gray-200">
-                        {authUser?.email?.split("@")[0] || "User"}
-                      </span>
-                      <span className="text-xs text-gray-400 capitalize">
-                        {authUser?.clerkRole?.replace("_", " ")}
-                      </span>
+                    
+                    {/* Settings Dropdown */}
+                    <div className="absolute right-0 top-full mt-2 w-48 bg-gray-800 rounded-xl shadow-lg border border-gray-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                      <div className="py-2">
+                        <Link
+                          to="/settings"
+                          className="flex items-center gap-3 px-4 py-3 text-gray-300 hover:text-white hover:bg-gray-700 transition-colors"
+                        >
+                          <Settings className="h-4 w-4" />
+                          <span className="font-medium">Settings</span>
+                        </Link>
+                        <Link
+                          to="/profile"
+                          className="flex items-center gap-3 px-4 py-3 text-gray-300 hover:text-white hover:bg-gray-700 transition-colors"
+                        >
+                          <User className="h-4 w-4" />
+                          <span className="font-medium">Edit Profile</span>
+                        </Link>
+                        <div className="border-t border-gray-700 my-1"></div>
+                        <button
+                          onClick={signOut}
+                          className="flex items-center gap-3 px-4 py-3 text-gray-300 hover:text-white hover:bg-gray-700 transition-colors w-full text-left"
+                        >
+                          <LogOut className="h-4 w-4" />
+                          <span className="font-medium">Sign Out</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                   <Button
@@ -339,7 +394,7 @@ console.log("🔍 Role switching debug:", {
                   className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-yellow-500 hover:to-orange-500 rounded-xl transition-all duration-300 group "
                 >
                   <Trophy className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                  <span className="font-medium">💰 XP Store</span>
+                  <span className="font-medium">🎁 Redeem Rewards</span>
                 </Link>
                 <div className="flex items-center gap-4 ml-6 pl-6 border-l border-gradient-to-b from-transparent via-gray-600 to-transparent">
                   <Link
@@ -411,7 +466,7 @@ console.log("🔍 Role switching debug:", {
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Trophy className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">💰 XP Store</span>
+                      <span className="font-semibold">🎁 Redeem Rewards</span>
                     </Link>
                     <Link
                       to={getDashboardPath()}
@@ -462,7 +517,7 @@ console.log("🔍 Role switching debug:", {
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Trophy className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">💰 XP Store</span>
+                      <span className="font-semibold">🎁 Redeem Rewards</span>
                     </Link>
                   </div>
 

@@ -1,10 +1,23 @@
 import {
   campaignsService,
   isSupabaseConfigured,
+  metricsService,
 } from "@rocketo/data";
-import type { Campaign } from "@rocketo/domain";
-import { Button, CampaignCard } from "@rocketo/ui";
-import { Lock, Search, TrendingUp, Award, Calendar } from "lucide-react";
+import type { Campaign, SiteStats } from "@rocketo/domain";
+import { Button, Card, CardContent } from "@rocketo/ui";
+import { 
+  Search, 
+  TrendingUp, 
+  Award, 
+  Calendar, 
+  Users, 
+  Star, 
+  ArrowRight,
+  Trophy,
+  Building,
+  Gamepad2,
+  Sparkles
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -13,30 +26,31 @@ export function CommunityDashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [stats, setStats] = useState<SiteStats>({
+    totalMembers: 0,
+    activeCampaigns: 0,
+    verifiedStartups: 0,
+    totalRewardsPaid: 0,
+  });
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"new" | "reward">("new");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     loadData();
-  }, [searchQuery, sortBy]);
+  }, []);
 
   const loadData = async () => {
     try {
-      if (!isSupabaseConfigured()) {
-        setCampaigns(getDemoCampaigns());
-        setError(null);
-        setLoading(false);
-        return;
-      }
-
-      const campaignList = await campaignsService.listPublished({
-        q: searchQuery || undefined,
-        sort: sortBy,
-        limit: 20,
-      });
+      setLoading(true);
+      
+      // Load recent campaigns and site stats
+      const [campaignList, siteStats] = await Promise.all([
+        campaignsService.listPublished({ limit: 6 }),
+        metricsService.getSiteStats()
+      ]);
+      
       setCampaigns(campaignList);
+      setStats(siteStats);
       setError(null);
     } catch (error) {
       console.error("Failed to load data:", error);

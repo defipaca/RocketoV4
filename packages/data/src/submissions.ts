@@ -150,7 +150,7 @@ export class SupabaseSubmissions implements Submissions {
         await walletsService.creditPoints(
           data.user_id,
           data.tasks.reward_points,
-          `🎯 Quest completed: +${data.tasks.reward_points} XP`,
+          `🎯 Quest completed: +${data.tasks.reward_points} points`,
           {
             submissionId: id,
             taskId: data.task_id,

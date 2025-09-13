@@ -7,6 +7,7 @@ import {
   CardContent,
   ProofUploader,
   TaskItem,
+  MarkdownText,
 } from "@rocketo/ui";
 import { ArrowLeft, Award, Edit, Building } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -476,7 +477,9 @@ export function QuestDetailsPage() {
                 </div>
               )}
               
-              <p className="text-xl text-gray-300 mb-6 leading-relaxed">{campaign.summary}</p>
+              <div className="text-xl text-gray-300 mb-6 leading-relaxed">
+                <MarkdownText className="text-xl text-gray-300">{campaign.summary}</MarkdownText>
+              </div>
               
               {/* Gaming Stats Bar */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -485,7 +488,7 @@ export function QuestDetailsPage() {
                   <div className="text-lg font-bold text-emerald-400">
                     {campaign.budgetPoints.toLocaleString()}
                   </div>
-                  <div className="text-xs text-emerald-300">Total XP</div>
+                  <div className="text-xs text-emerald-300">Total Points</div>
                 </div>
                 
                 <div className="text-center p-3 bg-cyan-900/30 rounded-lg border border-cyan-500/30">
@@ -561,7 +564,7 @@ export function QuestDetailsPage() {
               </div>
               <div className="text-center p-3 bg-cyan-900/30 rounded-lg border border-cyan-500/30">
                 <div className="text-lg font-bold text-cyan-400">
-                  +{stats.earnedPoints} XP
+                  +{stats.earnedPoints} points
                 </div>
                 <div className="text-xs text-cyan-300">Points Earned</div>
               </div>
@@ -589,11 +592,9 @@ export function QuestDetailsPage() {
             </h2>
           </div>
           <div className="prose max-w-none text-gray-300 leading-relaxed">
-            {campaign.detailsMd.split("\n").map((paragraph, index) => (
-              <p key={index} className="mb-4 text-lg">
-                {paragraph}
-              </p>
-            ))}
+            <MarkdownText className="text-lg">
+              {campaign.detailsMd}
+            </MarkdownText>
           </div>
         </CardContent>
       </Card>

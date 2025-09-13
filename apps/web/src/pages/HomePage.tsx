@@ -2,9 +2,10 @@ import {
   campaignsService,
   isSupabaseConfigured,
   metricsService,
+  profilesService,
   useAnalytics,
 } from "@rocketo/data";
-import type { Campaign, SiteStats } from "@rocketo/domain";
+import type { Campaign, SiteStats, StartupProfile } from "@rocketo/domain";
 import { Button } from "@rocketo/ui";
 import {
   ArrowRight,
@@ -43,10 +44,8 @@ export function HomePage() {
   const { user } = useAuth();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [stats, setStats] = useState<SiteStats | null>(null);
+  const [projects, setProjects] = useState<StartupProfile[]>([]);
   const [, setLoading] = useState(true);
-  const [selectedFilter, setSelectedFilter] = useState<
-    "all" | "platform" | "difficulty" | "rewards"
-  >("all");
   
   const { trackClick, trackPageView, trackConversion, trackUserJourney } = useAnalytics();
 
@@ -81,12 +80,14 @@ export function HomePage() {
   const loadLandingData = async () => {
     try {
       if (isSupabaseConfigured()) {
-        const [campaignData, statsData] = await Promise.all([
-          campaignsService.listPublished({ limit: 6 }),
+        const [campaignData, statsData, projectsData] = await Promise.all([
+          campaignsService.listPublished({ limit: 3 }),
           metricsService.getSiteStats(),
+          profilesService.listVerifiedStartups(),
         ]);
         setCampaigns(campaignData);
         setStats(statsData);
+        setProjects(projectsData);
       } else {
         // Use demo data when Supabase is not configured
         setCampaigns([]);
@@ -143,6 +144,11 @@ export function HomePage() {
       trackConversion('signup_intent', 1, { source: 'community_cta' });
       navigate("/browse");
     }
+  };
+
+  const getProjectName = (startupId: string): string => {
+    const project = projects.find(p => p.id === startupId);
+    return project?.name || "Verified Startup";
   };
 
   const getDemoQuests = (): QuestData[] => [
@@ -285,7 +291,7 @@ export function HomePage() {
       ? campaigns.map((campaign) => ({
           id: campaign.id,
           title: campaign.title,
-          startupName: "Verified Startup",
+          startupName: getProjectName(campaign.startupId),
           actionsRequired: 3,
           rewardPoints: campaign.budgetPoints,
           spotsLeft: Math.floor(Math.random() * 100) + 10,
@@ -373,10 +379,10 @@ export function HomePage() {
               </span>
             </h1>
             
-            <p className="text-lg lg:text-xl text-gray-300 max-w-2xl mx-auto mb-6 leading-relaxed">
-              Where <span className="font-bold text-emerald-400">curious communities</span> discover amazing startups, and <span className="font-bold text-cyan-400">innovative founders</span> build with real users.
+            <p className="text-lg lg:text-xl text-gray-300 max-w-3xl mx-auto mb-6 leading-relaxed">
+              The platform where <span className="font-bold text-emerald-400">communities discover</span> amazing startups and <span className="font-bold text-cyan-400">founders build</span> with real users.
               <br />
-              <span className="text-sm text-emerald-400 mt-2 block font-medium">💎 Earn points • Convert to cash • Redeem rewards</span>
+              <span className="text-sm text-emerald-400 mt-2 block font-medium">💎 Earn points • Build products • Create impact</span>
             </p>
 
             {/* Streamlined Action Buttons */}
@@ -388,7 +394,7 @@ export function HomePage() {
               >
                 <div className="flex items-center">
                   <Rocket className="mr-2 h-5 w-5 group-hover:rotate-12 transition-transform duration-300" />
-                  Create Growth Campaign
+                  Start Your Project
                 </div>
               </Button>
               
@@ -399,69 +405,11 @@ export function HomePage() {
               >
                 <div className="flex items-center">
                   <Users className="mr-2 h-5 w-5 group-hover:scale-110 transition-transform duration-300" />
-                  🚀 Join Beta
+                  Join Community
                 </div>
               </Button>
             </div>
 
-            {/* Dual Value Proposition */}
-            <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-8">
-              {/* For Community Members */}
-              <div className="bg-gradient-to-r from-emerald-900/30 to-cyan-900/30 rounded-xl p-6 border border-emerald-500/30">
-                <h3 className="text-xl font-bold text-emerald-400 mb-4 text-center">🌟 For Curious Explorers</h3>
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <span className="text-lg">🔍</span>
-                    <div>
-                      <div className="font-bold text-white">Discover hidden gems</div>
-                      <div className="text-sm text-gray-300">Be the first to find amazing startups before they go viral</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-lg">🤝</span>
-                    <div>
-                      <div className="font-bold text-white">Shape products you love</div>
-                      <div className="text-sm text-gray-300">Give feedback that actually influences product development</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-lg">💎</span>
-                    <div>
-                      <div className="font-bold text-white">Earn points → Convert to cash</div>
-                      <div className="text-sm text-gray-300">Points can potentially be redeemed for cash & rewards (post-beta)</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* For Startups */}
-              <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-xl p-6 border border-blue-500/30">
-                <h3 className="text-xl font-bold text-blue-400 mb-4 text-center">🚀 For Innovative Builders</h3>
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <span className="text-lg mt-0.5">👥</span>
-                    <div>
-                      <div className="font-bold text-white">Build with your community</div>
-                      <div className="text-sm text-gray-300">Get real users who care about your product's success</div>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <span className="text-lg mt-0.5">🎯</span>
-                    <div>
-                      <div className="font-bold text-white">Community-driven insights</div>
-                      <div className="text-sm text-gray-300">Authentic feedback from engaged users, not bots</div>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <span className="text-lg mt-0.5">📈</span>
-                    <div>
-                      <div className="font-bold text-white">Organic word-of-mouth</div>
-                      <div className="text-sm text-gray-300">Turn early users into advocates who spread the word</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
 
             {/* Real Live Stats */}
             {stats && (
@@ -477,7 +425,7 @@ export function HomePage() {
                   <div className="text-xl font-black text-blue-400 group-hover:animate-pulse">
                     {Math.max(3, stats.activeCampaigns)}
                   </div>
-                  <div className="text-blue-300 text-xs font-medium">Live Campaigns</div>
+                  <div className="text-blue-300 text-xs font-medium">Live Quests</div>
                 </div>
                 
                 <div className="group">
@@ -505,28 +453,13 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="text-center mb-8">
             {/* Compact Header */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-900/80 to-emerald-900/80 backdrop-blur-sm rounded-full border border-cyan-500/50 mb-4">
-              <div className="w-2 h-2 bg-cyan-400 rounded-full animate-ping"></div>
-              <span className="text-sm font-bold text-cyan-300">LIVE CAMPAIGNS</span>
-            </div>
 
             <h2 className="text-3xl lg:text-4xl font-black text-white mb-4 leading-tight">
               <span className="bg-gradient-to-r from-cyan-400 via-emerald-400 to-teal-400 bg-clip-text text-transparent">
-                Live Growth Campaigns
+                Live Quests
               </span>
             </h2>
             
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-6">
-              <div className="text-center">
-                <div className="text-emerald-400 font-bold">For Explorers:</div>
-                <div className="text-gray-300 text-sm">Earn points • Convert to cash</div>
-              </div>
-              <div className="text-gray-500">|</div>
-              <div className="text-center">
-                <div className="text-blue-400 font-bold">For Builders:</div>
-                <div className="text-gray-300 text-sm">Community-driven growth</div>
-              </div>
-            </div>
             
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-orange-600/20 rounded-full border border-orange-500/50">
@@ -540,42 +473,6 @@ export function HomePage() {
           </div>
 
           {/* Compact Filters */}
-          <div className="flex flex-wrap justify-center gap-3 mb-8">
-            {[
-              {
-                key: "all",
-                label: "🏆 Top Campaigns",
-                icon: TrendingUp,
-                color: "cyan",
-              },
-              {
-                key: "platform",
-                label: "🎮 By Platform",
-                icon: Monitor,
-                color: "purple",
-              },
-              {
-                key: "difficulty",
-                label: "⚡ By Difficulty",
-                icon: Star,
-                color: "emerald",
-              },
-              { key: "rewards", label: "💰 By Rewards", icon: Award, color: "yellow" },
-            ].map(({ key, label, icon: Icon, color }) => (
-              <button
-                key={key}
-                onClick={() => setSelectedFilter(key as any)}
-                className={`group flex items-center gap-3 px-6 py-3 rounded-2xl transition-all duration-300 font-bold backdrop-blur-sm transform hover:scale-105 ${
-                  selectedFilter === key
-                    ? `bg-gradient-to-r from-${color}-500 to-${color}-600 text-white shadow-2xl scale-105 border border-${color}-400/50 animate-pulse`
-                    : "bg-gray-800/60 backdrop-blur-sm text-gray-300 hover:bg-gray-800/80 hover:text-white border border-gray-700/50 hover:border-gray-600 hover:shadow-lg"
-                }`}
-              >
-                <Icon className="h-5 w-5 group-hover:animate-spin" />
-                {label}
-              </button>
-            ))}
-          </div>
 
           {/* Leaderboard Style Quest Display */}
           <div className="space-y-3 mb-12">
@@ -707,34 +604,6 @@ export function HomePage() {
 
             {/* Process Benefits */}
             <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-16">
-              <div className="p-6 bg-gray-800/40 backdrop-blur-sm rounded-2xl border border-gray-700/50 hover:bg-gray-800/60 transition-all duration-300">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
-                    <Rocket className="h-5 w-5 text-white" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-white">
-                    For Builders
-                  </h3>
-                </div>
-                <p className="text-gray-300 text-sm leading-relaxed">
-                  Create quests for your community, get authentic feedback, and 
-                  build products people actually want with real user insights.
-                </p>
-              </div>
-              <div className="p-6 bg-gray-800/40 backdrop-blur-sm rounded-2xl border border-gray-700/50 hover:bg-gray-800/60 transition-all duration-300">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center">
-                    <Users className="h-5 w-5 text-white" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-white">
-                    For Explorers
-                  </h3>
-                </div>
-                <p className="text-gray-300 text-sm leading-relaxed">
-                  Discover amazing startups before they hit the mainstream, 
-                  influence product direction, and earn points for your curiosity.
-                </p>
-              </div>
             </div>
           </div>
 
@@ -798,7 +667,8 @@ export function HomePage() {
 
 
 
-      {/* Features Section */}
+
+      {/* FAQ Section */}
       <section className="relative overflow-hidden py-24 lg:py-36 transition-all duration-700 ease-in-out">
         {/* Background Elements */}
         <div className="absolute inset-0 overflow-hidden">
@@ -812,18 +682,18 @@ export function HomePage() {
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-gray-800/80 backdrop-blur-sm rounded-full border border-gray-700 mb-8 transition-all duration-500 hover:bg-gray-800/90 hover:border-gray-600">
               <Zap className="h-4 w-4 text-purple-400 animate-pulse" />
               <span className="text-sm font-medium text-gray-300">
-                Platform Features
+                Powerful Features
               </span>
             </div>
             <h2 className="text-4xl lg:text-5xl font-bold text-white mb-8 leading-tight">
-              Built for{" "}
+              Everything You Need to{" "}
               <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent relative">
-                Growth
+                Grow
                 <Sparkles className="absolute -top-2 -right-2 h-5 w-5 text-yellow-400 animate-pulse" />
               </span>
             </h2>
-            <p className="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto mb-8 leading-relaxed">
-              Everything you need to connect communities with startups{" "}
+            <p className="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto mb-12 leading-relaxed">
+              Built for startups and communities who want to make a real impact{" "}
               <span className="font-semibold text-white">together.</span>
             </p>
           </div>
@@ -856,38 +726,36 @@ export function HomePage() {
                 title: "Flexible Rewards",
                 description:
                   "Customize rewards from points to gift cards, early access, or exclusive perks",
-                color: "pink",
+                color: "amber",
               },
               {
                 icon: Target,
                 title: "Targeted Campaigns",
                 description:
                   "Reach the right audience with demographic and interest-based targeting",
-                color: "orange",
+                color: "pink",
               },
               {
                 icon: Monitor,
                 title: "Multi-Platform Support",
                 description:
                   "Launch campaigns across web, mobile, social media, and more platforms",
-                color: "cyan",
-              }
+                color: "indigo",
+              },
             ].map((feature, index) => (
               <div
                 key={index}
                 className="p-6 bg-gray-800/40 backdrop-blur-sm rounded-2xl border border-gray-700/50 hover:bg-gray-800/60 transition-all duration-300 group"
               >
-                <div className="flex items-center gap-4 mb-4">
-                  <div
-                    className={`w-12 h-12 bg-gradient-to-r from-${feature.color}-500 to-${feature.color}-600 rounded-full flex items-center justify-center transition-transform group-hover:scale-110`}
-                  >
-                    <feature.icon className="h-6 w-6 text-white" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-white">
-                    {feature.title}
-                  </h3>
+                <div
+                  className={`w-12 h-12 bg-gradient-to-r from-${feature.color}-500 to-${feature.color}-600 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}
+                >
+                  <feature.icon className="h-6 w-6 text-white" />
                 </div>
-                <p className="text-gray-300 leading-relaxed">
+                <h3 className="text-lg font-semibold text-white mb-3">
+                  {feature.title}
+                </h3>
+                <p className="text-gray-300 text-sm leading-relaxed">
                   {feature.description}
                 </p>
               </div>
@@ -896,83 +764,6 @@ export function HomePage() {
         </div>
       </section>
 
-
-      {/* FAQ Section */}
-      <section className="relative overflow-hidden py-24 lg:py-36 transition-all duration-700 ease-in-out">
-        {/* Background Elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-500/30 to-purple-500/30 rounded-full blur-3xl"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-emerald-500/30 to-blue-500/30 rounded-full blur-3xl"></div>
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-3xl"></div>
-        </div>
-
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gray-800/80 backdrop-blur-sm rounded-full border border-gray-700 mb-8 transition-all duration-500 hover:bg-gray-800/90 hover:border-gray-600">
-              <CheckCircle className="h-4 w-4 text-blue-400 animate-pulse" />
-              <span className="text-sm font-medium text-gray-300">
-                Common Questions
-              </span>
-            </div>
-            <h2 className="text-4xl lg:text-5xl font-bold text-white mb-8 leading-tight">
-              Frequently Asked{" "}
-              <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-emerald-400 bg-clip-text text-transparent relative">
-                Questions
-                <Sparkles className="absolute -top-2 -right-2 h-5 w-5 text-yellow-400 animate-pulse" />
-              </span>
-            </h2>
-            <p className="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto mb-12 leading-relaxed">
-              Everything you need to know about getting started{" "}
-              <span className="font-semibold text-white">with Rocketo.</span>
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            {[
-              {
-                question: "How do I get started as a startup?",
-                answer:
-                  "Simply sign up, verify your startup, and create your first quest. Our platform guides you through the entire process with templates and best practices.",
-              },
-              {
-                question: "What types of quests can I create?",
-                answer:
-                  "You can create various quests including app testing, social media challenges, surveys, content creation, referrals, and custom tasks tailored to your needs.",
-              },
-              {
-                question: "How are rewards distributed?",
-                answer:
-                  "Rewards are automatically distributed once quest completion is verified. You can set up points, gift cards, early access, or custom rewards for your community.",
-              },
-              {
-                question: "Is there a minimum budget requirement?",
-                answer:
-                  "No minimum budget required! Start with as little as $50 and scale up as you see results. We offer flexible pricing to fit any startup's budget.",
-              },
-              {
-                question: "How do you ensure quality submissions?",
-                answer:
-                  "We use AI-powered verification, manual review processes, and community reporting to ensure all submissions meet quality standards and prevent fraud.",
-              },
-              {
-                question: "Can I track my campaign performance?",
-                answer:
-                  "Yes! Our analytics dashboard provides real-time insights on engagement, completion rates, user demographics, and ROI metrics for all your campaigns.",
-              },
-            ].map((faq, index) => (
-              <div
-                key={index}
-                className="p-6 bg-gray-800/40 backdrop-blur-sm rounded-2xl border border-gray-700/50 hover:bg-gray-800/60 transition-all duration-300"
-              >
-                <h3 className="text-lg font-semibold text-white mb-3">
-                  {faq.question}
-                </h3>
-                <p className="text-gray-300 leading-relaxed">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Pricing Preview Section */}
       <section className="relative overflow-hidden py-24 lg:py-36 transition-all duration-700 ease-in-out">

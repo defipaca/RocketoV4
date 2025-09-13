@@ -12,6 +12,17 @@ export const VITE_SUPABASE_ANON_KEY =
 export const VITE_CLERK_PUBLISHABLE_KEY =
   "pk_test_c21hcnQtYnV6emFyZC0zNC5jbGVyay5hY2NvdW50cy5kZXYk";
 
+// Stripe (publishable key is safe to expose)
+export const VITE_STRIPE_PUBLISHABLE_KEY =
+  "pk_live_51S6V8u0xi7sQx7j21iEPjhn42daGHw0saFbt5NM8lDwW5BBuAMLNpzSgmsxYT630OWxsKbkLxFLCAeiMfwiPjWoj00TpElKOhD";
+
+// Google Analytics (tracking ID is safe to expose)
+export const VITE_GA_TRACKING_ID = import.meta.env.VITE_GA_TRACKING_ID || '';
+
+// Email service (API keys should be server-side only)
+export const VITE_EMAIL_API_KEY = import.meta.env.VITE_EMAIL_API_KEY || '';
+export const VITE_FROM_EMAIL = import.meta.env.VITE_FROM_EMAIL || 'noreply@rocketo.com';
+
 // Feature flags (optional)
 export const VITE_FEATURE_IMPACT_PRESETS_COMING_SOON = true;
 export const VITE_FEATURE_MICRO_SOCIAL_API_VERIFICATION = true;

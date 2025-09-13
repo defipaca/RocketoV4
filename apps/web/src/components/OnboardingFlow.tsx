@@ -23,14 +23,6 @@ export function OnboardingFlow() {
     if (user?.clerkRole === "community") {
       return [
         {
-          id: "profile",
-          title: "Complete Your Profile",
-          description: "Add your username and social links to get started",
-          icon: <Users className="h-8 w-8 text-blue-400" />,
-          action: "Complete Profile",
-          actionUrl: "/community/profile"
-        },
-        {
           id: "first-quest",
           title: "Complete Your First Quest",
           description: "Try a quest to earn your first points and rewards",

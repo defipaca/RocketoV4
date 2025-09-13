@@ -4,7 +4,6 @@ import { Button, Card, CardContent, CardHeader, Input } from "@rocketo/ui";
 import {
   ArrowLeft,
   Building,
-  CheckCircle,
   FileText,
   Globe,
   Image,
@@ -23,7 +22,7 @@ export function EditStartupProfilePage() {
   const [formData, setFormData] = useState<CreateStartupProfileInput>({
     name: "",
     logoUrl: "",
-    website: "",
+    website: "https://www.",
     description: "",
   });
   const [errors, setErrors] = useState<Partial<CreateStartupProfileInput>>({});
@@ -42,7 +41,7 @@ export function EditStartupProfilePage() {
           setFormData({
             name: profile.name,
             logoUrl: profile.logoUrl || "",
-            website: profile.website || "",
+            website: profile.website || "https://www.",
             description: profile.description || "",
           });
         } else {
@@ -120,6 +119,32 @@ export function EditStartupProfilePage() {
     }
   };
 
+  const handleWebsiteChange = (value: string) => {
+    const prefix = "https://www.";
+    
+    // If user deletes the prefix, restore it
+    if (!value.startsWith(prefix)) {
+      // If user is trying to clear everything, keep the prefix
+      if (value === "" || value === "https://" || value === "https://www") {
+        setFormData((prev) => ({ ...prev, website: prefix }));
+        return;
+      }
+      
+      // If user pastes a full URL, use it as is
+      if (value.startsWith("http://") || value.startsWith("https://")) {
+        setFormData((prev) => ({ ...prev, website: value }));
+        return;
+      }
+      
+      // Otherwise, prepend the prefix
+      setFormData((prev) => ({ ...prev, website: prefix + value }));
+      return;
+    }
+    
+    // Normal update if prefix is preserved
+    setFormData((prev) => ({ ...prev, website: value }));
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-900">
@@ -193,8 +218,8 @@ export function EditStartupProfilePage() {
                 id="website"
                 type="url"
                 value={formData.website}
-                onChange={(e) => updateFormData("website", e.target.value)}
-                placeholder="https://yourcompany.com"
+                onChange={(e) => handleWebsiteChange(e.target.value)}
+                placeholder="yourcompany.com"
                 className={errors.website ? "border-red-500" : ""}
               />
               {errors.website && (

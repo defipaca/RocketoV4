@@ -72,7 +72,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
 
             {/* Error details for development */}
-            {process.env.NODE_ENV === 'development' && this.state.error && (
+            {import.meta.env.DEV && this.state.error && (
               <details className="mt-8 text-left">
                 <summary className="text-gray-400 cursor-pointer hover:text-white">
                   Error Details (Development)

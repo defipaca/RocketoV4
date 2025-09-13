@@ -11,20 +11,48 @@ export function SubscribePage() {
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [startupId, setStartupId] = useState<string | null>(null);
+  const [startupLoading, setStartupLoading] = useState(true);
   const selectedPlan = searchParams.get('plan') || 'starter';
 
   useEffect(() => {
     (async () => {
       if (!user) return;
-      const startup = await profilesService.getStartupByOwner(user.id);
-      if (startup) setStartupId(startup.id);
+      try {
+        console.log("🔧 Loading startup profile for user:", user.id);
+        const startup = await profilesService.getStartupByOwner(user.id);
+        console.log("🔧 Startup profile result:", startup);
+        if (startup) {
+          setStartupId(startup.id);
+        } else {
+          console.log("⚠️ No startup profile found, user needs to create one first");
+        }
+      } catch (error) {
+        console.error("❌ Error loading startup profile:", error);
+      } finally {
+        setStartupLoading(false);
+      }
     })();
   }, [user]);
 
   const handleSubscribe = async (planId: string, priceId: string) => {
-    if (!user || !startupId) return;
+    console.log("🔧 handleSubscribe called:", { planId, priceId, user: !!user, startupId });
+    
+    if (!user) {
+      console.error("❌ No user found");
+      alert("Please sign in to subscribe");
+      return;
+    }
+    
+    if (!startupId) {
+      console.error("❌ No startup ID found");
+      alert("Please create a startup profile first");
+      navigate("/startup/create");
+      return;
+    }
+    
     setLoading(true);
     try {
+      console.log("🔧 Creating checkout session...");
       const session = await subscriptionsService.createCheckoutSession({
         startupId,
         planId,
@@ -32,8 +60,10 @@ export function SubscribePage() {
         successUrl: window.location.origin + "/startup?success=subscription",
         cancelUrl: window.location.href,
       });
+      console.log("✅ Checkout session created:", session);
       window.location.href = session.url;
     } catch (e: any) {
+      console.error("❌ Subscription error:", e);
       alert(e.message || "Failed to start subscription");
     } finally {
       setLoading(false);
@@ -80,9 +110,51 @@ export function SubscribePage() {
   return (
     <div className="min-h-screen bg-gray-900 py-8">
       <div className="max-w-4xl mx-auto px-4">
+        {/* Beta Notice */}
+        <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 border border-blue-500/30 rounded-xl p-6 mb-8">
+          <div className="text-center">
+            <div className="text-3xl mb-3">🚀</div>
+            <h2 className="text-xl font-bold text-white mb-2">Beta Launch - Early Access</h2>
+            <p className="text-gray-300 mb-4">
+              We're in beta mode! All features are currently available to everyone. 
+              <br />
+              <span className="text-blue-300 font-semibold">Premium benefits will be activated after beta testing.</span>
+            </p>
+            <div className="bg-gray-800/50 rounded-lg p-4 text-sm text-gray-300">
+              <p className="mb-2"><strong>What happens when you subscribe:</strong></p>
+              <ul className="text-left space-y-1">
+                <li>✅ Secure your beta pricing (locked-in for life)</li>
+                <li>✅ Get priority access to new features</li>
+                <li>✅ Join the exclusive OG community</li>
+                <li>⏳ Premium features activate post-beta</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-white mb-2">Choose Your Plan</h1>
-          <p className="text-gray-300">Upgrade your startup growth with the right plan for you</p>
+          <p className="text-gray-300">Secure your beta pricing and support our development</p>
+          
+          <div className="mt-4 p-3 bg-blue-900/30 border border-blue-500/30 rounded-lg">
+            <p className="text-blue-300 text-sm">
+              🚧 <strong>Demo Mode:</strong> No real payments will be processed. This is for testing the subscription flow.
+            </p>
+          </div>
+          
+          {!startupLoading && !startupId && (
+            <div className="mt-4 p-4 bg-yellow-900/30 border border-yellow-500/30 rounded-lg">
+              <p className="text-yellow-300 text-sm">
+                ⚠️ You need to create a startup profile first to subscribe. 
+                <button 
+                  onClick={() => navigate("/startup/create")}
+                  className="text-yellow-400 hover:text-yellow-300 underline ml-1"
+                >
+                  Create Profile
+                </button>
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
@@ -124,14 +196,14 @@ export function SubscribePage() {
 
                 <Button 
                   onClick={() => handleSubscribe(plan.id, plan.priceId)}
-                  disabled={loading}
+                  disabled={loading || !startupId}
                   className={`w-full py-3 font-semibold ${
                     plan.popular 
                       ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500' 
                       : 'bg-blue-600 hover:bg-blue-500'
-                  }`}
+                  } ${!startupId ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
-                  {loading ? 'Processing...' : `Get ${plan.name}`}
+                  {loading ? 'Processing...' : !startupId ? 'Create Profile First' : `Get ${plan.name}`}
                 </Button>
 
                 {plan.popular && (

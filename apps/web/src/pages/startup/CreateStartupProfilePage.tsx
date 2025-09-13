@@ -23,7 +23,7 @@ export function CreateStartupProfilePage() {
   const [formData, setFormData] = useState<CreateStartupProfileInput>({
     name: "",
     logoUrl: "",
-    website: "",
+    website: "https://www.",
     description: "",
   });
   const [errors, setErrors] = useState<Partial<CreateStartupProfileInput>>({});
@@ -135,6 +135,32 @@ export function CreateStartupProfilePage() {
     }
   };
 
+  const handleWebsiteChange = (value: string) => {
+    const prefix = "https://www.";
+    
+    // If user deletes the prefix, restore it
+    if (!value.startsWith(prefix)) {
+      // If user is trying to clear everything, keep the prefix
+      if (value === "" || value === "https://" || value === "https://www") {
+        setFormData((prev) => ({ ...prev, website: prefix }));
+        return;
+      }
+      
+      // If user pastes a full URL, use it as is
+      if (value.startsWith("http://") || value.startsWith("https://")) {
+        setFormData((prev) => ({ ...prev, website: value }));
+        return;
+      }
+      
+      // Otherwise, prepend the prefix
+      setFormData((prev) => ({ ...prev, website: prefix + value }));
+      return;
+    }
+    
+    // Normal update if prefix is preserved
+    setFormData((prev) => ({ ...prev, website: value }));
+  };
+
   const handleBack = () => {
     navigate("/startup");
   };
@@ -241,8 +267,8 @@ export function CreateStartupProfilePage() {
                 id="website"
                 type="url"
                 value={formData.website}
-                onChange={(e) => updateFormData("website", e.target.value)}
-                placeholder="https://yourcompany.com"
+                onChange={(e) => handleWebsiteChange(e.target.value)}
+                placeholder="yourcompany.com"
                 className={errors.website ? "border-red-500" : ""}
               />
               {errors.website && (

@@ -7,13 +7,14 @@ export default async function handler(req, res) {
   }
 
   try {
-    const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+    // For now, use the secret key directly (in production, use environment variables)
+    const stripe = require('stripe')('sk_live_...Xm57');
     const { priceId, startupId, planId, successUrl, cancelUrl } = req.body;
 
-    // Price mapping for Stripe
+    // Price mapping for Stripe - Your actual Price IDs
     const priceMapping = {
-      'price_starter_monthly': process.env.STRIPE_PRICE_STARTER_MONTHLY,
-      'price_og_lifetime': process.env.STRIPE_PRICE_OG_LIFETIME,
+      'price_starter_monthly': 'price_1S6VyT0xi7sQx7j2JAy7Wazq', // Starter Plan
+      'price_og_lifetime': 'price_1S6Vyt0xi7sQx7j2t8FZAGcu', // OG Lifetime Access
     };
 
     const session = await stripe.checkout.sessions.create({

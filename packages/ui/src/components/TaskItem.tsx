@@ -3,6 +3,7 @@ import { Card, CardContent } from './Card';
 import { Badge } from './Badge';
 import { Button } from './Button';
 import { Award, CheckCircle, Clock, ExternalLink, Zap, Play, Twitter, Github, MessageCircle, Instagram } from 'lucide-react';
+import { MarkdownText } from './MarkdownText';
 
 export interface TaskItemProps {
   task: Task;
@@ -141,7 +142,7 @@ export function TaskItem({
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-white mb-2 text-lg">{task.title}</h4>
-                <p className="text-gray-300 mb-3 leading-relaxed">{task.instructionsMd}</p>
+                <MarkdownText className="text-gray-300 mb-3 leading-relaxed">{task.instructionsMd}</MarkdownText>
                 <div className="flex items-center gap-6 text-sm text-gray-400">
                   <div className="flex items-center gap-2">
                     <Award className="h-4 w-4 text-yellow-400" />
@@ -242,7 +243,7 @@ export function TaskItem({
                     <span className="text-xs">✓</span>
                   </div>
                   <p className="text-sm text-emerald-200">
-                    🎉 <strong>QUEST COMPLETE!</strong> You've earned <strong>+{task.rewardPoints} XP</strong> - Level up your adventure!
+                    🎉 <strong>QUEST COMPLETE!</strong> You've earned <strong>+{task.rewardPoints} points</strong> - Level up your adventure!
                   </p>
                 </div>
               </div>

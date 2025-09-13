@@ -21,3 +21,4 @@ export * from './components/OgBadge';
 export * from './components/SocialConnectButton';
 export * from './components/MissionCreator';
 export * from './components/Notification';
+export * from './components/MarkdownText';

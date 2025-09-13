@@ -1,10 +1,10 @@
 import {
   campaignsService,
-  isSupabaseConfigured,
+  profilesService,
 } from "@rocketo/data";
-import type { Campaign } from "@rocketo/domain";
-import { Button } from "@rocketo/ui";
-import { Search, TrendingUp, Zap, Trophy, Star, Filter, Gamepad2, Target, Crown, Users, Clock } from "lucide-react";
+import type { Campaign, StartupProfile } from "@rocketo/domain";
+import { Button, MarkdownText } from "@rocketo/ui";
+import { Search, TrendingUp, Trophy, Star, Filter, Gamepad2, Crown, Users, Building } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -13,15 +13,18 @@ export function BrowseQuestsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [projects, setProjects] = useState<StartupProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"new" | "reward" | "trending">("trending");
   const [filterBy, setFilterBy] = useState<"all" | "easy" | "medium" | "hard">("all");
-  const [error, setError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<"quests" | "projects">("quests");
 
   useEffect(() => {
+    // Always load both campaigns and projects
     loadData();
-  }, [searchQuery, sortBy, filterBy]);
+    loadProjects();
+  }, [searchQuery, sortBy, filterBy, viewMode]);
 
   const loadData = async () => {
     try {
@@ -37,22 +40,119 @@ export function BrowseQuestsPage() {
       // If we have real campaigns, use them
       if (data && data.length > 0) {
         setCampaigns(data);
-        setError(null);
       } else {
         // Only show demo data if no real campaigns exist (for beta experience)
         console.log("No real campaigns found, showing demo data for beta experience");
         setCampaigns(getDemoCampaigns());
-        setError(null);
       }
     } catch (err) {
       console.error("Failed to load campaigns:", err);
-      setError("Failed to load quests. Please try again later.");
       // Fallback to demo data only if there's an error
       setCampaigns(getDemoCampaigns());
     } finally {
       setLoading(false);
     }
   };
+
+  const loadProjects = async () => {
+    try {
+      console.log("🔍 loadProjects() called");
+      setLoading(true);
+      // Load real verified startups from database
+      console.log("🔍 Calling profilesService.listVerifiedStartups()...");
+      const realProjects = await profilesService.listVerifiedStartups();
+      console.log("📊 Loaded real projects:", realProjects.length, realProjects);
+      
+      // If no real projects, fallback to demo data
+      let filteredData = realProjects.length > 0 ? realProjects : getDemoProjects();
+      console.log("📊 Using projects:", filteredData.length, filteredData.map(p => p.name));
+      
+      // Apply search filter
+      if (searchQuery) {
+        filteredData = filteredData.filter((project: StartupProfile) => 
+          project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          project.description?.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+      }
+      
+      setProjects(filteredData);
+    } catch (error) {
+      console.error("Failed to load projects:", error);
+      // Fallback to demo data
+      setProjects(getDemoProjects());
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getDemoProjects = (): StartupProfile[] => [
+    {
+      id: "demo-startup-1",
+      name: "Acme",
+      description: "Revolutionary productivity app that helps teams collaborate seamlessly across all platforms",
+      website: "https://acme.com",
+      logoUrl: "https://via.placeholder.com/100x100/3B82F6/FFFFFF?text=A",
+      status: "verified",
+      ownerUserId: "demo-user-1",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: "demo-startup-2",
+      name: "FinanceFlow",
+      description: "AI-powered personal finance management platform that helps users save money and invest wisely",
+      website: "https://financeflow.app",
+      logoUrl: "https://via.placeholder.com/100x100/10B981/FFFFFF?text=F",
+      status: "verified",
+      ownerUserId: "demo-user-2",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: "demo-startup-3",
+      name: "GameForge",
+      description: "Next-generation multiplayer gaming platform with cutting-edge technology and immersive experiences",
+      website: "https://gameforge.io",
+      logoUrl: "https://via.placeholder.com/100x100/8B5CF6/FFFFFF?text=G",
+      status: "verified",
+      ownerUserId: "demo-user-3",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: "demo-startup-4",
+      name: "DesignStudio",
+      description: "Creative design platform that empowers designers to create amazing user interfaces and experiences",
+      website: "https://designstudio.co",
+      logoUrl: "https://via.placeholder.com/100x100/F59E0B/FFFFFF?text=D",
+      status: "verified",
+      ownerUserId: "demo-user-4",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: "demo-startup-5",
+      name: "MarketInsight",
+      description: "Advanced market research platform that provides real-time insights and analytics for businesses",
+      website: "https://marketinsight.ai",
+      logoUrl: "https://via.placeholder.com/100x100/EF4444/FFFFFF?text=M",
+      status: "verified",
+      ownerUserId: "demo-user-5",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: "demo-startup-6",
+      name: "ContentCraft",
+      description: "AI-powered content creation platform that helps creators produce engaging and viral content",
+      website: "https://contentcraft.io",
+      logoUrl: "https://via.placeholder.com/100x100/06B6D4/FFFFFF?text=C",
+      status: "verified",
+      ownerUserId: "demo-user-6",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+  ];
 
   // TODO: Remove demo data when real campaigns are available
   // This is temporary for beta experience only
@@ -63,7 +163,6 @@ export function BrowseQuestsPage() {
       summary: "Help us launch Acme by following our social accounts and joining our community! Complete these simple social tasks to earn points and rewards.",
       status: "published",
       budgetPoints: 1000,
-      totalParticipants: 47,
       createdAt: new Date(),
       updatedAt: new Date(),
       startupId: "demo-startup-acme",
@@ -84,7 +183,6 @@ All tasks are API-verified where possible for instant rewards!`,
       summary: "Help us improve our personal finance tracking app by testing key features and providing detailed feedback.",
       status: "published",
       budgetPoints: 1500,
-      totalParticipants: 23,
       createdAt: new Date(),
       updatedAt: new Date(),
       startupId: "demo-startup-2",
@@ -104,7 +202,6 @@ Earn points for each completed task and bonus points for detailed feedback!`,
       summary: "Share your thoughts on our new multiplayer features and help shape the future of our gaming platform.",
       status: "published", 
       budgetPoints: 5000,
-      totalParticipants: 89,
       createdAt: new Date(),
       updatedAt: new Date(),
       startupId: "demo-startup-3",
@@ -124,7 +221,6 @@ High-value rewards for detailed feedback and bug reports!`,
       summary: "Participate in our design thinking workshop and help us create the next generation of user interfaces.",
       status: "published",
       budgetPoints: 3200,
-      totalParticipants: 156,
       createdAt: new Date(),
       updatedAt: new Date(),
       startupId: "demo-startup-4",
@@ -144,7 +240,6 @@ Creative contributions earn bonus points!`,
       summary: "Complete our comprehensive market research survey and help us understand our target audience better.",
       status: "published",
       budgetPoints: 800,
-      totalParticipants: 234,
       createdAt: new Date(),
       updatedAt: new Date(),
       startupId: "demo-startup-5",
@@ -164,7 +259,6 @@ Quick and easy way to earn points!`,
       summary: "Show off your creativity! Create engaging content about our platform and win bonus rewards.",
       status: "published",
       budgetPoints: 4000,
-      totalParticipants: 67,
       createdAt: new Date(),
       updatedAt: new Date(),
       startupId: "demo-startup-6",
@@ -199,9 +293,64 @@ Top submissions earn bonus points and recognition!`,
     }
   };
 
-  const handleSignUpPrompt = () => {
-    navigate("/auth/signup");
+  const getProjectName = (startupId: string): string => {
+    console.log("🔍 getProjectName called with startupId:", startupId);
+    console.log("🔍 Available projects:", projects.map(p => ({ id: p.id, name: p.name })));
+    
+    // First check if we have real project data
+    const realProject = projects.find(p => p.id === startupId);
+    if (realProject) {
+      console.log("✅ Found real project:", realProject.name);
+      return realProject.name;
+    }
+    
+    // Fallback to demo data mapping
+    const demoMapping: Record<string, string> = {
+      "demo-startup-acme": "Acme",
+      "demo-startup-2": "FinanceFlow", 
+      "demo-startup-3": "GameForge",
+      "demo-startup-4": "DesignStudio",
+      "demo-startup-5": "MarketInsight",
+      "demo-startup-6": "ContentCraft"
+    };
+    
+    return demoMapping[startupId] || "Unknown Project";
   };
+
+  const getProjectDescription = (startupId: string): string => {
+    console.log("🔍 getProjectDescription called with startupId:", startupId);
+    
+    // First check if we have real project data
+    const realProject = projects.find(p => p.id === startupId);
+    if (realProject && realProject.description) {
+      console.log("✅ Found real project description:", realProject.description);
+      return realProject.description;
+    }
+    
+    // Fallback to demo data mapping
+    const demoMapping: Record<string, string> = {
+      "demo-startup-acme": "Revolutionary productivity app",
+      "demo-startup-2": "AI-powered finance platform",
+      "demo-startup-3": "Next-gen gaming platform", 
+      "demo-startup-4": "Creative design platform",
+      "demo-startup-5": "Market research platform",
+      "demo-startup-6": "AI content creation platform"
+    };
+    
+    return demoMapping[startupId] || "Amazing startup";
+  };
+
+  const getProjectId = (startupId: string): string | null => {
+    // First check if we have real project data
+    const realProject = projects.find(p => p.id === startupId);
+    if (realProject) {
+      return realProject.id;
+    }
+    
+    // For demo data, return the startupId as the projectId
+    return startupId;
+  };
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black">
@@ -221,15 +370,53 @@ Top submissions earn bonus points and recognition!`,
             
             <h1 className="text-4xl lg:text-6xl font-black text-white mb-4 leading-tight">
               <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent">
-                Explore Quests
+                {viewMode === "quests" ? "Explore Quests" : "Discover Projects"}
               </span>
             </h1>
             
             <p className="text-lg lg:text-xl text-gray-300 max-w-2xl mx-auto mb-8">
-              Discover amazing startups, complete quests, and earn points that can be redeemed for rewards!
+              {viewMode === "quests" 
+                ? "Discover amazing startups, complete quests, and earn points that can be redeemed for rewards!"
+                : "Explore amazing startups, learn about their missions, and support the projects you believe in!"
+              }
               <br />
-              <span className="text-emerald-400 font-bold">💎 Points can potentially be redeemed for cash & rewards (post-beta)</span>
+              <span className="text-emerald-400 font-bold">
+                {viewMode === "quests" 
+                  ? "💎 Complete quests and earn rewards"
+                  : "🚀 Find your next favorite project to support"
+                }
+              </span>
             </p>
+
+            {/* View Mode Toggle */}
+            <div className="flex items-center justify-center mb-8">
+              <div className="bg-gray-800/60 backdrop-blur-sm rounded-2xl p-2 border border-gray-700">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setViewMode("quests")}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-300 ${
+                      viewMode === "quests"
+                        ? "bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-lg"
+                        : "text-gray-400 hover:text-white hover:bg-gray-700/50"
+                    }`}
+                  >
+                    <Gamepad2 className="h-4 w-4" />
+                    <span className="font-semibold">Quests</span>
+                  </button>
+                  <button
+                    onClick={() => setViewMode("projects")}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-300 ${
+                      viewMode === "projects"
+                        ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg"
+                        : "text-gray-400 hover:text-white hover:bg-gray-700/50"
+                    }`}
+                  >
+                    <Building className="h-4 w-4" />
+                    <span className="font-semibold">Projects</span>
+                  </button>
+                </div>
+              </div>
+            </div>
 
             {!user && (
               <div className="bg-gradient-to-r from-emerald-900/30 to-cyan-900/30 rounded-xl p-6 border border-emerald-500/30 mb-8 max-w-lg mx-auto">
@@ -253,63 +440,73 @@ Top submissions earn bonus points and recognition!`,
         </div>
       </section>
 
-      {/* Filters Section */}
-      <section className="px-4 sm:px-6 lg:px-8 pb-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="bg-gray-800/40 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 mb-8">
-            <div className="flex flex-col lg:flex-row gap-4">
-              {/* Search */}
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="🔍 Search for quests..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 placeholder-gray-400 transition-all"
-                />
-              </div>
+      {/* Filters Section - Only show for quests */}
+      {viewMode === "quests" && (
+        <section className="px-4 sm:px-6 lg:px-8 pb-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="bg-gray-800/40 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 mb-8">
+              <div className="flex flex-col lg:flex-row gap-4">
+                {/* Search */}
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="🔍 Search for quests..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 placeholder-gray-400 transition-all"
+                  />
+                </div>
 
-              {/* Difficulty Filter */}
-              <div className="relative">
-                <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <select
-                  value={filterBy}
-                  onChange={(e) => setFilterBy(e.target.value as any)}
-                  className="pl-10 pr-8 py-3 bg-gray-700/50 border border-gray-600 text-white rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none cursor-pointer"
-                >
-                  <option value="all">All Difficulty</option>
-                  <option value="easy">🟢 Easy (≤1000 pts)</option>
-                  <option value="medium">🟡 Medium (1001-3000 pts)</option>
-                  <option value="hard">🔴 Hard (3000+ pts)</option>
-                </select>
-              </div>
+                {/* Difficulty Filter */}
+                <div className="relative">
+                  <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <select
+                    value={filterBy}
+                    onChange={(e) => setFilterBy(e.target.value as any)}
+                    className="pl-10 pr-8 py-3 bg-gray-700/50 border border-gray-600 text-white rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none cursor-pointer"
+                  >
+                    <option value="all">All Difficulty</option>
+                    <option value="easy">🟢 Easy (≤1000 pts)</option>
+                    <option value="medium">🟡 Medium (1001-3000 pts)</option>
+                    <option value="hard">🔴 Hard (3000+ pts)</option>
+                  </select>
+                </div>
 
-              {/* Sort */}
-              <div className="relative">
-                <TrendingUp className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
-                  className="pl-10 pr-8 py-3 bg-gray-700/50 border border-gray-600 text-white rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 appearance-none cursor-pointer"
-                >
-                  <option value="trending">🔥 Trending</option>
-                  <option value="reward">💎 Highest Reward</option>
-                  <option value="new">⚡ Newest</option>
-                </select>
+                {/* Sort */}
+                <div className="relative">
+                  <TrendingUp className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as any)}
+                    className="pl-10 pr-8 py-3 bg-gray-700/50 border border-gray-600 text-white rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 appearance-none cursor-pointer"
+                  >
+                    <option value="trending">🔥 Trending</option>
+                    <option value="reward">💎 Highest Reward</option>
+                    <option value="new">⚡ Newest</option>
+                  </select>
+                </div>
               </div>
             </div>
           </div>
+        </section>
+      )}
 
-          {/* Arcade List View - Similar to Landing Page */}
+      {/* Content View */}
+      <section className="px-4 sm:px-6 lg:px-8 pb-8">
+        <div className="max-w-7xl mx-auto">
           {loading ? (
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400 mx-auto mb-4"></div>
-              <p className="text-gray-400">Loading epic quests...</p>
+              <p className="text-gray-400">
+                {viewMode === "quests" ? "Loading epic quests..." : "Discovering amazing projects..."}
+              </p>
             </div>
-          ) : (
+          ) : viewMode === "quests" ? (
             <div className="space-y-3">
-              {filteredCampaigns.map((campaign, index) => (
+              {filteredCampaigns.map((campaign, index) => {
+                console.log("🔍 Rendering campaign:", campaign.id, "with startupId:", campaign.startupId);
+                return (
                 <div
                   key={campaign.id}
                   className="group cursor-pointer transform transition-all duration-300 hover:scale-[1.02]"
@@ -347,24 +544,42 @@ Top submissions earn bonus points and recognition!`,
                           </div>
                         </div>
                         
-                        <p className="text-gray-300 mb-4 leading-relaxed">{campaign.summary}</p>
+                        {/* Enhanced Project Info */}
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                            <Building className="h-4 w-4 text-white" />
+                          </div>
+                          <div className="flex-1">
+                            <p className="text-sm text-gray-300 flex items-center gap-2">
+                              <Trophy className="h-4 w-4 text-yellow-400" />
+                              by {getProjectName(campaign.startupId)}
+                            </p>
+                            <p className="text-xs text-gray-400">
+                              {getProjectDescription(campaign.startupId)}
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="text-gray-300 mb-4 leading-relaxed">
+                          <MarkdownText className="text-gray-300">{campaign.summary}</MarkdownText>
+                        </div>
                         
                         {/* Gaming Stats Row */}
                         <div className="flex items-center gap-6">
                           <div className="flex items-center gap-2 text-emerald-400">
                             <Trophy className="h-4 w-4" />
-                            <span className="font-bold">{campaign.budgetPoints.toLocaleString()} XP</span>
+                            <span className="font-bold">{campaign.budgetPoints.toLocaleString()} points</span>
                           </div>
                           <div className="flex items-center gap-2 text-cyan-400">
                             <Users className="h-4 w-4" />
-                            <span className="font-bold">{campaign.totalParticipants || Math.floor(Math.random() * 100) + 10} slots</span>
+                            <span className="font-bold">Open</span>
                           </div>
                           <div className="flex items-center gap-2 text-purple-400">
                             <Star className="h-4 w-4" />
-                            <span className="font-bold">{Math.floor(Math.random() * 5) + 1} missions</span>
+                            <span className="font-bold">Active</span>
                           </div>
                           <div className="text-orange-400 font-bold text-sm">
-                            ⏱️ {Math.floor(Math.random() * 7) + 1} days left
+                            ⏱️ Ongoing
                           </div>
                         </div>
                       </div>
@@ -392,11 +607,88 @@ Top submissions earn bonus points and recognition!`,
                     <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   </div>
                 </div>
+                );
+              })}
+            </div>
+          ) : (
+            /* Projects Grid */
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {projects.map((project) => (
+                <div
+                  key={project.id}
+                  className="group cursor-pointer bg-gradient-to-br from-gray-800/40 to-gray-700/40 backdrop-blur-sm border border-gray-600/30 hover:border-blue-500/50 hover:scale-105 transition-all duration-500 shadow-lg hover:shadow-2xl hover:shadow-blue-500/25 rounded-2xl p-6"
+                  onClick={() => navigate(`/community/project/${project.id}`)}
+                >
+                  {/* Project Header */}
+                  <div className="flex items-start gap-4 mb-4">
+                    {project.logoUrl ? (
+                      <img 
+                        src={project.logoUrl} 
+                        alt={project.name}
+                        className="w-16 h-16 rounded-xl border-2 border-gray-600 group-hover:border-blue-400 transition-colors"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center">
+                        <Building className="h-8 w-8 text-white" />
+                      </div>
+                    )}
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <h3 className="text-xl font-bold text-white group-hover:text-blue-400 transition-colors">
+                          {project.name}
+                        </h3>
+                        <span className="px-2 py-1 bg-emerald-500/20 text-emerald-300 rounded-full text-xs font-bold border border-emerald-500/50">
+                          ✅ Verified
+                        </span>
+                      </div>
+                      {project.website && (
+                        <a
+                          href={project.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-blue-400 hover:text-blue-300 transition-colors text-sm flex items-center gap-1"
+                        >
+                          <span>Visit Website</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Project Description */}
+                  <p className="text-gray-300 mb-4 line-clamp-3">
+                    {project.description || "No description available."}
+                  </p>
+
+                  {/* Project Stats */}
+                  <div className="flex items-center justify-between text-sm text-gray-400 mb-4">
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-1">
+                        <Star className="h-4 w-4" />
+                        <span>Verified Project</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Trophy className="h-4 w-4" />
+                        <span>Active Project</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Action Button */}
+                  <Button
+                    onClick={() => navigate(`/community/project/${project.id}`)}
+                    className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-400 hover:to-purple-400 text-white font-semibold"
+                  >
+                    <Building className="h-4 w-4 mr-2" />
+                    Explore Project
+                  </Button>
+                </div>
               ))}
             </div>
           )}
 
-          {filteredCampaigns.length === 0 && !loading && (
+          {/* Empty States */}
+          {viewMode === "quests" && filteredCampaigns.length === 0 && !loading && (
             <div className="text-center py-12">
               <div className="text-6xl mb-4">🎯</div>
               <h3 className="text-xl font-bold text-white mb-2">No quests available</h3>
@@ -409,6 +701,19 @@ Top submissions earn bonus points and recognition!`,
               <Button onClick={() => {
                 setSearchQuery("");
                 setFilterBy("all");
+              }} className="bg-gradient-to-r from-blue-500 to-purple-500">
+                Reset Filters
+              </Button>
+            </div>
+          )}
+
+          {viewMode === "projects" && projects.length === 0 && !loading && (
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">🏢</div>
+              <h3 className="text-xl font-bold text-white mb-2">No projects found</h3>
+              <p className="text-gray-400 mb-6">No projects match your search criteria. Try adjusting your filters!</p>
+              <Button onClick={() => {
+                setSearchQuery("");
               }} className="bg-gradient-to-r from-blue-500 to-purple-500">
                 Reset Filters
               </Button>

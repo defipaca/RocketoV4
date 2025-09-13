@@ -3,22 +3,35 @@ import type { Campaign, StartupProfile } from "@rocketo/domain";
 import { Badge, Button, Card, CardContent, CardHeader } from "@rocketo/ui";
 import { Building, DollarSign, Plus, TrendingUp, Users, Edit } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
 export function StartupDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [startup, setStartup] = useState<StartupProfile | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
   useEffect(() => {
     if (user) {
       loadDashboardData();
     }
   }, [user]);
+
+  useEffect(() => {
+    // Check for subscription success
+    if (searchParams.get('success') === 'subscription') {
+      setShowSuccessMessage(true);
+      // Remove the success parameter from URL
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete('success');
+      window.history.replaceState({}, '', newUrl.toString());
+    }
+  }, [searchParams]);
 
   const loadDashboardData = async () => {
     if (!user) return;
@@ -131,6 +144,36 @@ export function StartupDashboard() {
 
   return (
     <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gray-900 min-h-screen">
+      {/* Success Message */}
+      {showSuccessMessage && (
+        <div className="max-w-4xl mx-auto mb-8">
+          <div className="bg-gradient-to-r from-emerald-900/30 to-teal-900/30 border border-emerald-500/30 rounded-xl p-6">
+            <div className="text-center">
+              <div className="text-4xl mb-4">🎉</div>
+              <h2 className="text-2xl font-bold text-white mb-3">Payment Successful!</h2>
+              <p className="text-gray-300 mb-4">
+                Thank you for supporting Rocketo! Your subscription has been processed.
+              </p>
+              <div className="bg-gray-800/50 rounded-lg p-4 text-sm text-gray-300 mb-4">
+                <p className="mb-2"><strong>What happens next:</strong></p>
+                <ul className="text-left space-y-1 max-w-md mx-auto">
+                  <li>✅ Your payment has been processed</li>
+                  <li>✅ You've secured beta pricing (locked-in for life)</li>
+                  <li>✅ You'll get priority access to new features</li>
+                  <li>⏳ Premium features will activate after beta testing</li>
+                </ul>
+              </div>
+              <Button
+                onClick={() => setShowSuccessMessage(false)}
+                className="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-2 rounded-lg font-semibold"
+              >
+                Got it!
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold text-white">Project Dashboard</h1>

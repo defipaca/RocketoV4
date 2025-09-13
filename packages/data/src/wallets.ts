@@ -20,8 +20,8 @@ export class SupabaseWallets implements Wallets {
     console.log("🔍 Getting wallet for user ID:", userId);
     console.log("🔍 User ID type:", typeof userId);
     console.log("🔍 User ID length:", userId?.length);
-    console.log("🔍 Supabase URL:", process.env.VITE_SUPABASE_URL || "not set");
-    console.log("🔍 Supabase Key exists:", !!process.env.VITE_SUPABASE_ANON_KEY);
+    console.log("🔍 Supabase URL:", import.meta.env.VITE_SUPABASE_URL || "not set");
+    console.log("🔍 Supabase Key exists:", !!import.meta.env.VITE_SUPABASE_ANON_KEY);
     
     try {
       const { data, error } = await supabase
