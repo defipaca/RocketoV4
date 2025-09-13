@@ -52,10 +52,11 @@ export function RoleBasedRedirect() {
       // Check if user has completed onboarding
       const onboardingCompleted = localStorage.getItem("onboarding_completed");
       
+      // For new users, allow them to access their dashboard immediately
+      // Onboarding can be completed later from within the dashboard
       if (!onboardingCompleted) {
-        console.log("User hasn't completed onboarding, redirecting to onboarding flow");
-        navigate("/onboarding", { replace: true });
-        return;
+        console.log("New user - allowing direct access to dashboard, onboarding can be completed later");
+        // Don't redirect to onboarding, let them access their dashboard
       }
 
       // Navigate based on user role

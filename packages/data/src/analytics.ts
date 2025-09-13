@@ -77,7 +77,7 @@ class AnalyticsService {
 
       // Store in Supabase
       const { error } = await supabase
-        .from('analytics_events')
+        .from('metrics_events')
         .insert([analyticsEvent]);
 
       if (error) {

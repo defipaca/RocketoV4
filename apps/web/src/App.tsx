@@ -147,8 +147,6 @@ function App() {
         publishableKey={clerkPubKey}
         signInUrl="/auth/signin"
         signUpUrl="/auth/signup"
-        afterSignInUrl="/community"
-        afterSignUpUrl="/community"
         signInFallbackRedirectUrl="/community"
         signUpFallbackRedirectUrl="/community"
       >

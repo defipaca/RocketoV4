@@ -126,7 +126,7 @@ export function SignUpPage() {
                 headerSubtitle: "hidden",
               },
             }}
-            afterSignUpUrl="/app-dashboard"
+            fallbackRedirectUrl="/community"
           />
         </div>
 
