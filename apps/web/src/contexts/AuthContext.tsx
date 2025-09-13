@@ -1,6 +1,7 @@
 import { useAuth as useClerkAuth, useUser } from "@clerk/clerk-react";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { emailService } from "@rocketo/services";
+import { features } from "@rocketo/config";
 
 interface User {
   id: string;
@@ -39,11 +40,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Function to update user role
   const updateUserRole = (newRole: string) => {
     if (user) {
-      // Beta auto-verification: Convert startup_unverified to startup_verified
+      // Auto-verification: Convert startup_unverified to startup_verified if enabled
       let finalRole = newRole;
-      if (newRole === "startup_unverified") {
+      if (newRole === "startup_unverified" && features.autoVerifyStartups) {
         finalRole = "startup_verified";
-        console.log("🔍 Beta auto-verification in updateUserRole: Converting startup_unverified to startup_verified");
+        console.log("🔍 Auto-verification enabled: Converting startup_unverified to startup_verified");
       }
       
       const updatedUser: User = {
@@ -64,9 +65,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         console.log("🔄 Role changed in localStorage:", e.newValue);
         // Apply auto-verification before updating role
         let roleToSet = e.newValue;
-        if (e.newValue === "startup_unverified") {
+        if (e.newValue === "startup_unverified" && features.autoVerifyStartups) {
           roleToSet = "startup_verified";
-          console.log("🔍 Beta auto-verification in localStorage change: Converting startup_unverified to startup_verified");
+          console.log("🔍 Auto-verification enabled in localStorage change: Converting startup_unverified to startup_verified");
         }
         updateUserRole(roleToSet);
       }
@@ -78,9 +79,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         console.log("🔄 Role changed via custom event:", e.detail.newRole);
         // Apply auto-verification before updating role
         let roleToSet = e.detail.newRole;
-        if (e.detail.newRole === "startup_unverified") {
+        if (e.detail.newRole === "startup_unverified" && features.autoVerifyStartups) {
           roleToSet = "startup_verified";
-          console.log("🔍 Beta auto-verification in custom event: Converting startup_unverified to startup_verified");
+          console.log("🔍 Auto-verification enabled in custom event: Converting startup_unverified to startup_verified");
         }
         updateUserRole(roleToSet);
       }
@@ -101,9 +102,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // Get role from localStorage or default to community
         let selectedRole = localStorage.getItem("selectedRole") || "community";
         
-        // Beta auto-verification: Clear old startup_unverified role from localStorage
-        if (selectedRole === "startup_unverified") {
-          console.log("🔍 Beta auto-verification: Clearing old startup_unverified role from localStorage");
+        // Auto-verification: Clear old startup_unverified role from localStorage if enabled
+        if (selectedRole === "startup_unverified" && features.autoVerifyStartups) {
+          console.log("🔍 Auto-verification enabled: Clearing old startup_unverified role from localStorage");
           localStorage.removeItem("selectedRole");
           selectedRole = "startup_verified";
         }

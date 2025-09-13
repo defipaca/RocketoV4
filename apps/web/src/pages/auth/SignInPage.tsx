@@ -40,6 +40,22 @@ export function SignInPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      {/* Pre-production Account Notice */}
+      <div className="fixed top-4 left-4 right-4 z-50 max-w-4xl mx-auto">
+        <div className="bg-blue-900/90 border border-blue-700 rounded-lg p-4 shadow-lg backdrop-blur-sm">
+          <div className="flex items-center gap-3">
+            <AlertCircle className="h-5 w-5 text-blue-400 flex-shrink-0" />
+            <div>
+              <h4 className="text-blue-200 font-medium">Pre-production Account?</h4>
+              <p className="text-blue-300 text-sm mt-1">
+                If you created an account during pre-production testing, you'll need to create a new account for production. 
+                Your pre-production data has been preserved and will be migrated automatically.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Already Signed In Alert */}
       {showAlreadySignedInAlert && (
         <div className="fixed top-4 right-4 z-50 max-w-md">

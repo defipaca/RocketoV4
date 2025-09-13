@@ -40,6 +40,22 @@ export function SignUpPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      {/* Production Account Notice */}
+      <div className="fixed top-4 left-4 right-4 z-50 max-w-4xl mx-auto">
+        <div className="bg-green-900/90 border border-green-700 rounded-lg p-4 shadow-lg backdrop-blur-sm">
+          <div className="flex items-center gap-3">
+            <AlertCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+            <div>
+              <h4 className="text-green-200 font-medium">Welcome to Production!</h4>
+              <p className="text-green-300 text-sm mt-1">
+                You're creating a new production account. All pre-production accounts need to be recreated for production use.
+                Your data will be preserved and migrated automatically.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Already Signed Up Alert */}
       {showAlreadySignedUpAlert && (
         <div className="fixed top-4 right-4 z-50 max-w-md">
