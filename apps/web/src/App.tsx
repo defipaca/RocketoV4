@@ -186,6 +186,7 @@ function App() {
                   <Route path="auth/signup/continue/*" element={<SignUpPage />} />
                   <Route path="auth/*" element={<SignUpPage />} />
                   <Route path="test-auth" element={<div>Auth Test Route Working!</div>} />
+                  <Route path="simple-test" element={<div style={{color: 'white', padding: '20px'}}>Simple Test Route - If you see this, routing works!</div>} />
                   <Route path="app-dashboard" element={<RoleBasedRedirect />} />
                   <Route path="onboarding" element={<OnboardingFlow />} />
 
