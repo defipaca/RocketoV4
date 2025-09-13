@@ -103,6 +103,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       console.log("🔍 Clerk debug - isLoaded:", isLoaded, "isSignedIn:", isSignedIn, "clerkUser:", clerkUser);
       console.log("🔍 Current URL:", window.location.href);
       console.log("🔍 Clerk publishable key:", (import.meta as any).env?.VITE_CLERK_PUBLISHABLE_KEY?.substring(0, 20) + "...");
+      console.log("🔍 URL search params:", window.location.search);
+      console.log("🔍 Clerk user details:", clerkUser ? {
+        id: clerkUser.id,
+        email: clerkUser.primaryEmailAddress?.emailAddress,
+        emailAddresses: clerkUser.emailAddresses?.map(e => e.emailAddress)
+      } : "No clerk user");
       
       if (isSignedIn && clerkUser) {
         // Get role from localStorage or default to community
