@@ -164,15 +164,7 @@ function App() {
               <div className="min-h-screen bg-gray-900">
                 <BetaFeedbackButton />
                 <Routes>
-                <Route
-                  path="/"
-                  element={
-                    <div>
-                      <Outlet />
-                    </div>
-                  }
-                >
-                  <Route index element={<HomePage />} />
+                  <Route path="/" element={<HomePage />} />
                   <Route path="auth/signup/*" element={<SignUpPage />} />
                   <Route path="auth/signin/*" element={<SignInPage />} />
                   <Route path="auth/signup/verify-email-address" element={<SignUpPage />} />
