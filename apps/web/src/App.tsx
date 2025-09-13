@@ -278,7 +278,6 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
-                </Route>
               </Routes>
             </div>
           </Layout>
