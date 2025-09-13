@@ -148,7 +148,10 @@ function App() {
 
   return (
     <ErrorBoundary>
-      <ClerkProvider publishableKey={clerkPubKey}>
+      <ClerkProvider 
+        publishableKey={clerkPubKey}
+        domain="rocketo.co"
+      >
         <AuthProvider>
           <Router>
             <ScrollToTop />
