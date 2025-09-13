@@ -19,12 +19,4 @@
       "dest": "apps/web/dist/$1"
     }
   ],
-  "env": {
-    "VITE_SUPABASE_URL": "@vite_supabase_url",
-    "VITE_SUPABASE_ANON_KEY": "@vite_supabase_anon_key",
-    "VITE_CLERK_PUBLISHABLE_KEY": "@vite_clerk_publishable_key",
-    "CLERK_SECRET_KEY": "@clerk_secret_key",
-    "STRIPE_SECRET_KEY": "@stripe_secret_key",
-    "STRIPE_WEBHOOK_SECRET": "@stripe_webhook_secret"
-  }
 }
