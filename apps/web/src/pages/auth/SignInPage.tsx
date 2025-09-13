@@ -18,9 +18,12 @@ export function SignInPage() {
   useEffect(() => {
     if (isSignedIn && user) {
       setShowAlreadySignedInAlert(true);
-      // Redirect after showing alert
+      // Redirect based on user's role
+      const redirectPath = user.clerkRole === "startup_unverified" || user.clerkRole === "startup_verified" 
+        ? "/startup" 
+        : "/community";
       setTimeout(() => {
-        navigate("/app-dashboard");
+        navigate(redirectPath);
       }, 3000);
     }
   }, [isSignedIn, user, navigate]);

@@ -28,7 +28,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [wallet] = useState<any>(null);
 
-  const { user: authUser, signOut, loading } = useAuth();
+  const { user: authUser, signOut, loading, updateUserRole } = useAuth();
 
   // Add role switching functionality
 const [currentViewRole, setCurrentViewRole] = useState<string>("");
@@ -54,11 +54,11 @@ const switchRole = (newRole: "community" | "startup_unverified") => {
   console.log("👤 Current user:", authUser);
   console.log("📍 Current path:", location.pathname);
   
-  // Don't change the actual user role, just navigate to the appropriate dashboard
-  setCurrentViewRole(newRole);
-  
-  // Navigate to the appropriate dashboard based on new role
+  // Update the user's role in the system using the AuthContext
   if (authUser) {
+    updateUserRole(newRole);
+    
+    // Navigate to the appropriate dashboard based on new role
     if (newRole === "community") {
       console.log("🚀 Navigating to /community");
       navigate("/community");

@@ -18,11 +18,14 @@ export function SignUpPage() {
   useEffect(() => {
     console.log("🔍 SignUpPage - isSignedIn:", isSignedIn, "user:", user);
     if (isSignedIn && user) {
-      console.log("🔍 User already signed up, redirecting to community");
+      console.log("🔍 User already signed up, redirecting based on role");
       setShowAlreadySignedUpAlert(true);
-      // Redirect after showing alert
+      // Redirect based on user's role
+      const redirectPath = user.clerkRole === "startup_unverified" || user.clerkRole === "startup_verified" 
+        ? "/startup" 
+        : "/community";
       setTimeout(() => {
-        navigate("/community");
+        navigate(redirectPath);
       }, 3000);
     }
   }, [isSignedIn, user, navigate]);
