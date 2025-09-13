@@ -151,6 +151,10 @@ function App() {
       <ClerkProvider 
         publishableKey={clerkPubKey}
         domain="rocketo.co"
+        signInUrl="/auth/signin"
+        signUpUrl="/auth/signup"
+        afterSignInUrl="/app-dashboard"
+        afterSignUpUrl="/onboarding"
       >
         <AuthProvider>
           <Router>
