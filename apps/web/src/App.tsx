@@ -213,7 +213,7 @@ function App() {
                     <Route
                       path="startup"
                       element={
-                        <ProtectedRoute roles={["startup", "startup_verified"]}>
+                        <ProtectedRoute roles={["startup_unverified", "startup_verified"]}>
                           <Outlet />
                         </ProtectedRoute>
                       }

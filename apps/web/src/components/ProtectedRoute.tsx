@@ -39,6 +39,7 @@ export function ProtectedRoute({ children, roles }: ProtectedRouteProps) {
 
   const userClerkRole = authUser.clerkRole;
   console.log("User clerk role determined:", userClerkRole);
+  console.log("Required roles:", roles);
 
   // Check if user has required role
   if (roles && roles.length > 0) {

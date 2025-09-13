@@ -39,14 +39,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Function to update user role
   const updateUserRole = (newRole: string) => {
     if (user) {
+      // Beta auto-verification: Convert startup_unverified to startup_verified
+      let finalRole = newRole;
+      if (newRole === "startup_unverified") {
+        finalRole = "startup_verified";
+        console.log("🔍 Beta auto-verification in updateUserRole: Converting startup_unverified to startup_verified");
+      }
+      
       const updatedUser: User = {
         ...user,
-        clerkRole: newRole,
-        role: newRole,
+        clerkRole: finalRole,
+        role: finalRole,
       };
       setUser(updatedUser);
-      localStorage.setItem("selectedRole", newRole);
-      console.log("🔄 Updated user role to:", newRole);
+      localStorage.setItem("selectedRole", finalRole);
+      console.log("🔄 Updated user role to:", finalRole);
     }
   };
 
@@ -55,7 +62,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === "selectedRole" && e.newValue && user) {
         console.log("🔄 Role changed in localStorage:", e.newValue);
-        updateUserRole(e.newValue);
+        // Apply auto-verification before updating role
+        let roleToSet = e.newValue;
+        if (e.newValue === "startup_unverified") {
+          roleToSet = "startup_verified";
+          console.log("🔍 Beta auto-verification in localStorage change: Converting startup_unverified to startup_verified");
+        }
+        updateUserRole(roleToSet);
       }
     };
 
@@ -63,7 +76,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const handleRoleChange = (e: CustomEvent) => {
       if (e.detail?.newRole && user) {
         console.log("🔄 Role changed via custom event:", e.detail.newRole);
-        updateUserRole(e.detail.newRole);
+        // Apply auto-verification before updating role
+        let roleToSet = e.detail.newRole;
+        if (e.detail.newRole === "startup_unverified") {
+          roleToSet = "startup_verified";
+          console.log("🔍 Beta auto-verification in custom event: Converting startup_unverified to startup_verified");
+        }
+        updateUserRole(roleToSet);
       }
     };
 
@@ -80,7 +99,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (isLoaded) {
       if (isSignedIn && clerkUser) {
         // Get role from localStorage or default to community
-        const selectedRole = localStorage.getItem("selectedRole") || "community";
+        let selectedRole = localStorage.getItem("selectedRole") || "community";
+        
+        // Beta auto-verification: Clear old startup_unverified role from localStorage
+        if (selectedRole === "startup_unverified") {
+          console.log("🔍 Beta auto-verification: Clearing old startup_unverified role from localStorage");
+          localStorage.removeItem("selectedRole");
+          selectedRole = "startup_verified";
+        }
         
         // For beta: Auto-assign admin role to first user or specific email
         const userEmail = clerkUser.primaryEmailAddress?.emailAddress?.toLowerCase();
@@ -102,7 +128,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const urlParams = new URLSearchParams(window.location.search);
         const forceAdmin = urlParams.get('admin') === 'true';
         
-        const finalRole = (isAdmin || forceAdmin) ? "admin" : selectedRole;
+        // For beta: Auto-verify all startup roles
+        let finalRole = (isAdmin || forceAdmin) ? "admin" : selectedRole;
+        
+        // Beta auto-verification: Convert startup_unverified to startup_verified
+        if (finalRole === "startup_unverified") {
+          finalRole = "startup_verified";
+          console.log("🔍 Beta auto-verification: Converting startup_unverified to startup_verified");
+        }
         
         console.log("🔍 Force admin from URL:", forceAdmin);
         console.log("🔍 Final role assigned:", finalRole);
