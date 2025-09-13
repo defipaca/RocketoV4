@@ -155,6 +155,8 @@ function App() {
         signUpUrl="/auth/signup"
         afterSignInUrl="/app-dashboard"
         afterSignUpUrl="/onboarding"
+        signInFallbackRedirectUrl="/auth/signin"
+        signUpFallbackRedirectUrl="/auth/signup"
       >
         <AuthProvider>
           <Router>
