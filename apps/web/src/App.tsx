@@ -42,7 +42,13 @@ import { EditCampaignPage } from "./pages/startup/EditCampaignPage";
 const clerkPubKey = VITE_CLERK_PUBLISHABLE_KEY;
 
 const isClerkConfigured = () => {
-  return clerkPubKey && clerkPubKey.startsWith("pk_");
+  const configured = clerkPubKey && clerkPubKey.startsWith("pk_");
+  console.log("🔍 Clerk configuration check:", {
+    clerkPubKey: clerkPubKey?.substring(0, 20) + "...",
+    configured,
+    startsWithPk: clerkPubKey?.startsWith("pk_")
+  });
+  return configured;
 };
 
 function AppWithoutClerk() {
@@ -141,6 +147,8 @@ function App() {
     return <AppWithoutClerk />;
   }
 
+  console.log("🔍 Rendering ClerkProvider with key:", clerkPubKey?.substring(0, 20) + "...");
+  
   return (
     <ErrorBoundary>
       <ClerkProvider 

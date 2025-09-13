@@ -100,6 +100,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (isLoaded) {
       const isMobile = navigator.userAgent.includes('Mobile');
       console.log("🔍 AuthContext - Mobile:", isMobile, "isLoaded:", isLoaded, "isSignedIn:", isSignedIn, "clerkUser:", !!clerkUser);
+      console.log("🔍 Clerk debug - isLoaded:", isLoaded, "isSignedIn:", isSignedIn, "clerkUser:", clerkUser);
+      console.log("🔍 Current URL:", window.location.href);
+      console.log("🔍 Clerk publishable key:", (import.meta as any).env?.VITE_CLERK_PUBLISHABLE_KEY?.substring(0, 20) + "...");
       
       if (isSignedIn && clerkUser) {
         // Get role from localStorage or default to community
