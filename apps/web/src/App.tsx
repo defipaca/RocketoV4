@@ -147,6 +147,10 @@ function App() {
         publishableKey={clerkPubKey}
         signInUrl="/auth/signin"
         signUpUrl="/auth/signup"
+        afterSignInUrl="/community"
+        afterSignUpUrl="/community"
+        signInFallbackRedirectUrl="/community"
+        signUpFallbackRedirectUrl="/community"
       >
         <AuthProvider>
           <Router>
@@ -155,95 +159,96 @@ function App() {
               <div className="min-h-screen bg-gray-900">
                 <BetaFeedbackButton />
                 <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/auth/signup/*" element={<SignUpPage />} />
-                  <Route path="/auth/signin/*" element={<SignInPage />} />
-                  <Route path="/auth/signup/verify-email-address" element={<SignUpPage />} />
-                  <Route path="/auth/signup/verify-phone-number" element={<SignUpPage />} />
-                  <Route path="/auth/signup/continue" element={<SignUpPage />} />
-                  <Route path="/auth/verify-email-address" element={<SignUpPage />} />
-                  <Route path="/auth/verify-phone-number" element={<SignUpPage />} />
-                  <Route path="/auth/continue" element={<SignUpPage />} />
-                  <Route path="/auth/signup/verify-email-address/*" element={<SignUpPage />} />
-                  <Route path="/auth/signup/verify-phone-number/*" element={<SignUpPage />} />
-                  <Route path="/auth/signup/continue/*" element={<SignUpPage />} />
-                  <Route path="/auth/*" element={<SignUpPage />} />
-                  <Route path="/test-auth" element={<div>Auth Test Route Working!</div>} />
-                  <Route path="/simple-test" element={<div style={{color: 'white', padding: '20px'}}>Simple Test Route - If you see this, routing works!</div>} />
-                  <Route path="/app-dashboard" element={<RoleBasedRedirect />} />
-                  <Route path="/onboarding" element={<OnboardingFlow />} />
-
-                  <Route path="/browse" element={<BrowseQuestsPage />} />
                   <Route
-                    path="/browse/quest/:id"
-                    element={<QuestDetailsPage />}
-                  />
-                  <Route
-                    path="/quest/:id"
-                    element={<QuestDetailsPage />}
-                  />
-                  <Route path="/rewards" element={<WalletPage />} />
-                  <Route
-                    path="/pricing"
+                    path="/"
                     element={
-                      <div className="p-8 text-center">
-                        <h1 className="text-2xl font-bold">
-                          Pricing - Coming Soon
-                        </h1>
+                      <div>
+                        <Outlet />
                       </div>
                     }
-                  />
+                  >
+                    <Route index element={<HomePage />} />
 
-                  <Route
-                    path="/startup/*"
-                    element={
-                      <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
-                        <StartupDashboard />
-                      </ProtectedRoute>
-                    }
-                  />
+                    {/* Public routes */}
+                    <Route path="browse" element={<BrowseQuestsPage />} />
+                    <Route path="browse/quest/:id" element={<QuestDetailsPage />} />
+                    <Route path="quest/:id" element={<QuestDetailsPage />} />
+                    <Route path="community/project/:id" element={<ProjectPage />} />
+                    <Route path="rewards" element={<WalletPage />} />
+                    <Route
+                      path="pricing"
+                      element={
+                        <div className="p-8 text-center">
+                          <h1 className="text-2xl font-bold">
+                            Pricing - Coming Soon
+                          </h1>
+                        </div>
+                      }
+                    />
 
-                  <Route
-                    path="/community/*"
-                    element={
-                      <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
-                        <CommunityDashboard />
-                      </ProtectedRoute>
-                    }
-                  />
+                    {/* Auth routes */}
+                    <Route path="auth/signin" element={<SignInPage />} />
+                    <Route path="auth/signup" element={<SignUpPage />} />
+                    <Route path="auth/signup/verify-email-address" element={<SignUpPage />} />
+                    <Route path="auth/verify-email-address" element={<SignUpPage />} />
+                    <Route path="auth/*" element={<SignInPage />} />
 
-                  <Route
-                    path="/admin/*"
-                    element={
-                      <ProtectedRoute roles={["admin"]}>
-                        <AdminDashboard />
-                      </ProtectedRoute>
-                    }
-                  />
+                    {/* Protected routes */}
+                    <Route
+                      path="community"
+                      element={
+                        <ProtectedRoute>
+                          <RoleBasedRedirect />
+                        </ProtectedRoute>
+                      }
+                    >
+                      <Route index element={<CommunityDashboard />} />
+                      <Route path="profile" element={<ProfilePage />} />
+                      <Route path="settings" element={<SettingsPage />} />
+                      <Route path="quest/:id" element={<QuestDetailsPage />} />
+                      <Route path="project/:id" element={<ProjectPage />} />
+                    </Route>
 
-                  {/* User Settings Routes */}
-                  <Route
-                    path="/settings"
-                    element={
-                      <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
-                        <SettingsPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/profile"
-                    element={
-                      <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
-                        <ProfilePage />
-                      </ProtectedRoute>
-                    }
-                  />
-              </Routes>
-            </div>
-          </Layout>
-        </Router>
-      </AuthProvider>
-    </ClerkProvider>
+                    {/* Startup routes */}
+                    <Route
+                      path="startup"
+                      element={
+                        <ProtectedRoute roles={["startup", "startup_verified"]}>
+                          <Outlet />
+                        </ProtectedRoute>
+                      }
+                    >
+                      <Route index element={<StartupDashboard />} />
+                      <Route path="profile" element={<CreateStartupProfilePage />} />
+                      <Route path="profile/edit" element={<EditStartupProfilePage />} />
+                      <Route path="campaigns/create" element={<CreateCampaignPage />} />
+                      <Route path="campaigns/:id/edit" element={<EditCampaignPage />} />
+                      <Route path="wallet" element={<StartupWalletPage />} />
+                      <Route path="subscribe" element={<SubscribePage />} />
+                    </Route>
+
+                    {/* Admin routes */}
+                    <Route
+                      path="admin"
+                      element={
+                        <ProtectedRoute roles={["admin"]}>
+                          <Outlet />
+                        </ProtectedRoute>
+                      }
+                    >
+                      <Route index element={<AdminDashboard />} />
+                      <Route path="data" element={<AdminDataDashboard />} />
+                    </Route>
+
+                    {/* Onboarding */}
+                    <Route path="onboarding" element={<OnboardingFlow />} />
+                  </Route>
+                </Routes>
+              </div>
+            </Layout>
+          </Router>
+        </AuthProvider>
+      </ClerkProvider>
     </ErrorBoundary>
   );
 }

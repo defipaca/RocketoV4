@@ -4,7 +4,7 @@
 
 ### **Database & Authentication**
 ```
-VITE_SUPABASE_URL=https://ipdeztlhknzcjjtzjpri.supabase.co
+VITE_SUPABASE_URL=to sahttps://ipdeztlhknzcjjtzjpri.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwZGV6dGxoa256Y2pqdHpqcHJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTYzOTA2MDYsImV4cCI6MjA3MTk2NjYwNn0.0UL7nvUwtTDlNT5N37H9QeZzvzTQ37Yc_OWTX_SEO-o
 VITE_CLERK_PUBLISHABLE_KEY=pk_test_c21hcnQtYnV6emFyZC0zNC5jbGVyay5hY2NvdW50cy5kZXYk
 ```
