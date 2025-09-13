@@ -49,7 +49,7 @@ export function SignInPage() {
               <h4 className="text-blue-200 font-medium">Pre-production Account?</h4>
               <p className="text-blue-300 text-sm mt-1">
                 If you created an account during pre-production testing, you'll need to create a new account for production. 
-                Your pre-production data has been preserved and will be migrated automatically.
+                If you already have a production account, you'll be automatically signed in and redirected to your dashboard.
               </p>
             </div>
           </div>
@@ -130,6 +130,7 @@ export function SignInPage() {
             routing="path"
             path="/auth/signin"
             fallbackRedirectUrl="/community"
+            signUpUrl="/auth/signup"
             appearance={{
               elements: {
                 formButtonPrimary:

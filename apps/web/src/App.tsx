@@ -197,6 +197,8 @@ function App() {
                     <Route path="auth/signup" element={<SignUpPage />} />
                     <Route path="auth/signup/verify-email-address" element={<SignUpPage />} />
                     <Route path="auth/verify-email-address" element={<SignUpPage />} />
+                    <Route path="auth/signup/sso-callback" element={<SignUpPage />} />
+                    <Route path="auth/signin/sso-callback" element={<SignInPage />} />
                     <Route path="auth/*" element={<SignInPage />} />
 
                     {/* Protected routes */}

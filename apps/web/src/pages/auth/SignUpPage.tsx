@@ -48,8 +48,8 @@ export function SignUpPage() {
             <div>
               <h4 className="text-green-200 font-medium">Welcome to Production!</h4>
               <p className="text-green-300 text-sm mt-1">
-                You're creating a new production account. All pre-production accounts need to be recreated for production use.
-                Your data will be preserved and migrated automatically.
+                You're creating a new production account. If you already have an account, you'll be automatically redirected to your dashboard.
+                All pre-production accounts need to be recreated for production use.
               </p>
             </div>
           </div>
@@ -143,6 +143,7 @@ export function SignUpPage() {
               },
             }}
             fallbackRedirectUrl="/community"
+            signInUrl="/community"
           />
         </div>
 
