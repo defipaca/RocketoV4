@@ -86,7 +86,7 @@ function AppWithoutClerk() {
                         <div className="bg-amber-50 border border-amber-200 rounded-lg p-6">
                           <h2 className="text-xl font-semibold text-amber-800 mb-2">
                             Authentication Not Configured
-   keto landing d quest                       </h2>
+                          </h2>
                           <p className="text-amber-700 mb-4">
                             Clerk authentication is not properly configured. To
                             enable sign-up and sign-in:
@@ -98,35 +98,29 @@ function AppWithoutClerk() {
                                 href="https://clerk.com"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="underline"
+                                className="text-blue-600 hover:text-blue-800 underline"
                               >
                                 clerk.com
                               </a>
                             </li>
-                            <li>Get your Publishable Key from the dashboard</li>
                             <li>
-                              Set{" "}
-                              <code className="bg-amber-100 px-1 rounded">
-                                VITE_CLERK_PUBLISHABLE_KEY
-                              </code>{" "}
-                              in your .env file
+                              Add your publishable key to the environment
+                              variables
+                            </li>
+                            <li>
+                              Configure your application settings in the Clerk
+                              dashboard
                             </li>
                           </ol>
-                          <p className="text-amber-700 text-sm">
-                            For now, you can browse public content without
-                            authentication.
+                          <p className="text-amber-600 text-sm">
+                            For now, you can browse quests and explore the
+                            platform without authentication.
                           </p>
                         </div>
                       </div>
                     </div>
                   }
                 />
-                
-                {/* Catch-all routes */}
-                <Route path="startup/*" element={<StartupDashboard />} />
-                <Route path="community/*" element={<CommunityDashboard />} />
-                <Route path="admin/*" element={<AdminDashboard />} />
-                <Route path="admin/data" element={<AdminDataDashboard />} />
               </Route>
             </Routes>
           </div>
@@ -143,6 +137,7 @@ function App() {
   }, []);
 
   if (!isClerkConfigured()) {
+    console.log("Clerk not configured, using dummy auth");
     return <AppWithoutClerk />;
   }
 
@@ -152,10 +147,6 @@ function App() {
         publishableKey={clerkPubKey}
         signInUrl="/auth/signin"
         signUpUrl="/auth/signup"
-        afterSignInUrl="/app-dashboard"
-        afterSignUpUrl="/app-dashboard"
-        signInFallbackRedirectUrl="/app-dashboard"
-        signUpFallbackRedirectUrl="/app-dashboard"
       >
         <AuthProvider>
           <Router>
