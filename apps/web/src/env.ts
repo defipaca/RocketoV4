@@ -10,7 +10,7 @@ export const VITE_SUPABASE_ANON_KEY =
 
 // Clerk (publishable key is safe to expose)
 export const VITE_CLERK_PUBLISHABLE_KEY =
-  "pk_test_c21hcnQtYnV6emFyZC0zNC5jbGVyay5hY2NvdW50cy5kZXYk";
+  "pk_live_Y2xlcmsucm9ja2V0by5jbyQ";
 
 // Stripe (publishable key is safe to expose)
 export const VITE_STRIPE_PUBLISHABLE_KEY =
