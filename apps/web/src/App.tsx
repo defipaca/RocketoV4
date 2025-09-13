@@ -165,35 +165,35 @@ function App() {
                 <BetaFeedbackButton />
                 <Routes>
                   <Route path="/" element={<HomePage />} />
-                  <Route path="auth/signup/*" element={<SignUpPage />} />
-                  <Route path="auth/signin/*" element={<SignInPage />} />
-                  <Route path="auth/signup/verify-email-address" element={<SignUpPage />} />
-                  <Route path="auth/signup/verify-phone-number" element={<SignUpPage />} />
-                  <Route path="auth/signup/continue" element={<SignUpPage />} />
-                  <Route path="auth/verify-email-address" element={<SignUpPage />} />
-                  <Route path="auth/verify-phone-number" element={<SignUpPage />} />
-                  <Route path="auth/continue" element={<SignUpPage />} />
-                  <Route path="auth/signup/verify-email-address/*" element={<SignUpPage />} />
-                  <Route path="auth/signup/verify-phone-number/*" element={<SignUpPage />} />
-                  <Route path="auth/signup/continue/*" element={<SignUpPage />} />
-                  <Route path="auth/*" element={<SignUpPage />} />
-                  <Route path="test-auth" element={<div>Auth Test Route Working!</div>} />
-                  <Route path="simple-test" element={<div style={{color: 'white', padding: '20px'}}>Simple Test Route - If you see this, routing works!</div>} />
-                  <Route path="app-dashboard" element={<RoleBasedRedirect />} />
-                  <Route path="onboarding" element={<OnboardingFlow />} />
+                  <Route path="/auth/signup/*" element={<SignUpPage />} />
+                  <Route path="/auth/signin/*" element={<SignInPage />} />
+                  <Route path="/auth/signup/verify-email-address" element={<SignUpPage />} />
+                  <Route path="/auth/signup/verify-phone-number" element={<SignUpPage />} />
+                  <Route path="/auth/signup/continue" element={<SignUpPage />} />
+                  <Route path="/auth/verify-email-address" element={<SignUpPage />} />
+                  <Route path="/auth/verify-phone-number" element={<SignUpPage />} />
+                  <Route path="/auth/continue" element={<SignUpPage />} />
+                  <Route path="/auth/signup/verify-email-address/*" element={<SignUpPage />} />
+                  <Route path="/auth/signup/verify-phone-number/*" element={<SignUpPage />} />
+                  <Route path="/auth/signup/continue/*" element={<SignUpPage />} />
+                  <Route path="/auth/*" element={<SignUpPage />} />
+                  <Route path="/test-auth" element={<div>Auth Test Route Working!</div>} />
+                  <Route path="/simple-test" element={<div style={{color: 'white', padding: '20px'}}>Simple Test Route - If you see this, routing works!</div>} />
+                  <Route path="/app-dashboard" element={<RoleBasedRedirect />} />
+                  <Route path="/onboarding" element={<OnboardingFlow />} />
 
-                  <Route path="browse" element={<BrowseQuestsPage />} />
+                  <Route path="/browse" element={<BrowseQuestsPage />} />
                   <Route
-                    path="browse/quest/:id"
+                    path="/browse/quest/:id"
                     element={<QuestDetailsPage />}
                   />
                   <Route
-                    path="quest/:id"
+                    path="/quest/:id"
                     element={<QuestDetailsPage />}
                   />
-                  <Route path="rewards" element={<WalletPage />} />
+                  <Route path="/rewards" element={<WalletPage />} />
                   <Route
-                    path="pricing"
+                    path="/pricing"
                     element={
                       <div className="p-8 text-center">
                         <h1 className="text-2xl font-bold">
@@ -204,66 +204,35 @@ function App() {
                   />
 
                   <Route
-                    path="startup/*"
+                    path="/startup/*"
                     element={
                       <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
-                        <Routes>
-                          <Route index element={<StartupDashboard />} />
-                          <Route
-                            path="campaigns/new"
-                            element={<CreateCampaignPage />}
-                          />
-                          <Route
-                            path="profile/create"
-                            element={<CreateStartupProfilePage />}
-                          />
-                          <Route
-                            path="profile/edit"
-                            element={<EditStartupProfilePage />}
-                          />
-                          <Route path="campaigns/:id/edit" element={<EditCampaignPage />} />
-                          <Route
-                            path="subscribe"
-                            element={<SubscribePage />}
-                          />
-                          <Route path="wallet" element={<StartupWalletPage />} />
-                        </Routes>
+                        <StartupDashboard />
                       </ProtectedRoute>
                     }
                   />
 
                   <Route
-                    path="community/*"
+                    path="/community/*"
                     element={
                       <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
-                        <Routes>
-                          <Route index element={<CommunityDashboard />} />
-                          <Route
-                            path="quest/:id"
-                            element={<QuestDetailsPage />}
-                          />
-                          <Route path="wallet" element={<WalletPage />} />
-                          <Route path="project/:projectId" element={<ProjectPage />} />
-                        </Routes>
+                        <CommunityDashboardNew />
                       </ProtectedRoute>
                     }
                   />
 
                   <Route
-                    path="admin/*"
+                    path="/admin/*"
                     element={
                       <ProtectedRoute roles={["admin"]}>
-                        <Routes>
-                          <Route index element={<AdminDashboard />} />
-                          <Route path="data" element={<AdminDataDashboard />} />
-                        </Routes>
+                        <AdminDashboard />
                       </ProtectedRoute>
                     }
                   />
 
                   {/* User Settings Routes */}
                   <Route
-                    path="settings"
+                    path="/settings"
                     element={
                       <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
                         <SettingsPage />
@@ -271,7 +240,7 @@ function App() {
                     }
                   />
                   <Route
-                    path="profile"
+                    path="/profile"
                     element={
                       <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
                         <ProfilePage />
