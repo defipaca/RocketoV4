@@ -132,8 +132,8 @@ export function SignUpPage() {
                 headerSubtitle: "hidden",
               },
             }}
-            fallbackRedirectUrl="/community"
-            signInUrl="/community"
+            fallbackRedirectUrl="/app-dashboard"
+            signInUrl="/app-dashboard"
           />
         </div>
 

@@ -155,8 +155,8 @@ function App() {
         publishableKey={clerkPubKey}
         signInUrl="/auth/signin"
         signUpUrl="/auth/signup"
-        signInFallbackRedirectUrl="/community"
-        signUpFallbackRedirectUrl="/community"
+        signInFallbackRedirectUrl="/app-dashboard"
+        signUpFallbackRedirectUrl="/app-dashboard"
       >
         <AuthProvider>
           <Router>
@@ -201,13 +201,14 @@ function App() {
                     <Route path="auth/signin/sso-callback" element={<SignInPage />} />
                     <Route path="auth/*" element={<SignInPage />} />
 
-                    {/* Protected routes */}
+                                        {/* Role-based redirect for authenticated users */}
+                    <Route path="app-dashboard" element={<RoleBasedRedirect />} />
+
+                    {/* Protected routes */}{/* Protected routes */}
                     <Route
                       path="community"
                       element={
-                        <ProtectedRoute>
-                          <RoleBasedRedirect />
-                        </ProtectedRoute>
+                        <ProtectedRoute></ProtectedRoute>
                       }
                     >
                       <Route index element={<CommunityDashboard />} />
