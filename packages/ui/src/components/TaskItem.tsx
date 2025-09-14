@@ -89,8 +89,8 @@ export function TaskItem({
 
     switch (submission.status) {
       case 'pending':
-        // For beta: Show instant success instead of pending
-        return <Badge variant="success" className="bg-emerald-600 text-emerald-100 animate-pulse">🎉 Completed! (+{task.rewardPoints} pts)</Badge>;
+        // Show pending status with auto-approval note for beta
+        return <Badge variant="warning" className="bg-yellow-600 text-yellow-100 animate-pulse">⏳ Processing... (+{task.rewardPoints} pts)</Badge>;
       case 'approved':
         return <Badge variant="success" className="bg-emerald-600 text-emerald-100">✅ Completed (+{task.rewardPoints} pts)</Badge>;
       case 'rejected':

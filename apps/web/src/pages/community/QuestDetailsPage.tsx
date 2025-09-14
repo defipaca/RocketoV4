@@ -14,109 +14,6 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
-// TODO: Remove demo data when real campaigns are available
-// This is temporary for beta experience only
-const getDemoCampaign = (id: string): Campaign | null => {
-  const campaigns = {
-    "demo-1": {
-      id: "demo-1",
-      title: "🚀 Acme Launch — Follow & Join",
-      summary: "Help us launch Acme by following our social accounts and joining our community! Complete these simple social tasks to earn points and rewards.",
-      status: "published" as const,
-      budgetPoints: 1000,
-      totalParticipants: 47,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      startupId: "demo-startup-acme",
-      detailsMd: `We're launching Acme and need your help to build our community across all platforms. Complete these simple social tasks to earn points and rewards!
-
-## What you'll do:
-- Follow our Twitter account
-- Retweet our launch announcement  
-- Follow us on Instagram
-- Join our Discord community
-- Star our GitHub repository
-
-All tasks are API-verified where possible for instant rewards!`,
-    }
-  };
-  
-  return campaigns[id as keyof typeof campaigns] || null;
-};
-
-const getDemoTasks = (campaignId: string): Task[] => {
-  if (campaignId === "demo-1") {
-    return [
-      {
-        id: "demo-task-1",
-        campaignId: "demo-1",
-        title: "Follow @AcmeApp on Twitter",
-        type: "share",
-        instructionsMd: "Follow our Twitter account @AcmeApp to stay updated with our latest news and product updates. Click the link below to open Twitter!",
-        rewardPoints: 30,
-        maxCompletions: 300,
-        requiresProof: true,
-        proofType: "screenshot",
-        orderIndex: 1,
-        createdAt: new Date(),
-      },
-      {
-        id: "demo-task-2",
-        campaignId: "demo-1",
-        title: "Retweet Our Launch Post",
-        type: "share",
-        instructionsMd: "Retweet our pinned launch announcement to help spread the word about Acme! Find our latest tweet and retweet it.",
-        rewardPoints: 40,
-        maxCompletions: 250,
-        requiresProof: true,
-        proofType: "screenshot",
-        orderIndex: 2,
-        createdAt: new Date(),
-      },
-      {
-        id: "demo-task-3",
-        campaignId: "demo-1",
-        title: "Follow @acme.app on Instagram",
-        type: "share",
-        instructionsMd: "Follow our Instagram account @acme.app for visual updates and behind-the-scenes content from our team.",
-        rewardPoints: 30,
-        maxCompletions: 300,
-        requiresProof: true,
-        proofType: "screenshot",
-        orderIndex: 3,
-        createdAt: new Date(),
-      },
-      {
-        id: "demo-task-4",
-        campaignId: "demo-1",
-        title: "Join Our Discord Server",
-        type: "signup",
-        instructionsMd: "Join our Discord community and introduce yourself in the welcome channel. We'd love to get to know you!",
-        rewardPoints: 50,
-        maxCompletions: 200,
-        requiresProof: true,
-        proofType: "screenshot",
-        orderIndex: 4,
-        createdAt: new Date(),
-      },
-      {
-        id: "demo-task-5",
-        campaignId: "demo-1",
-        title: "Star acme/devlens Repository",
-        type: "share",
-        instructionsMd: "Star our open source DevLens repository on GitHub to show your support for our developer tools and open source projects.",
-        rewardPoints: 60,
-        maxCompletions: 150,
-        requiresProof: true,
-        proofType: "screenshot",
-        orderIndex: 5,
-        createdAt: new Date(),
-      },
-    ];
-  }
-  
-  return [];
-};
 
 export function QuestDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -179,51 +76,9 @@ export function QuestDetailsPage() {
           });
           setSubmissions(submissionMap);
         }
-      } else {
-        // Only fallback to demo data for demo campaigns when no real data exists
-        if (id?.startsWith('demo-')) {
-          console.log("No real campaign found, showing demo data for beta experience");
-          const demoCampaign = getDemoCampaign(id);
-          const demoTasks = getDemoTasks(id);
-          setCampaign(demoCampaign);
-          setTasks(demoTasks);
-          
-          // Set demo startup data
-          setStartup({
-            id: "demo-startup-acme",
-            ownerUserId: "demo-user",
-            name: "Acme",
-            logoUrl: undefined,
-            website: "https://acme.com",
-            description: "Demo startup for beta experience",
-            status: "verified",
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          });
-        }
       }
     } catch (error) {
       console.error("Failed to load quest details:", error);
-      // Only fallback to demo data for demo campaigns
-      if (id?.startsWith('demo-')) {
-        const demoCampaign = getDemoCampaign(id);
-        const demoTasks = getDemoTasks(id);
-        setCampaign(demoCampaign);
-        setTasks(demoTasks);
-        
-        // Set demo startup data
-        setStartup({
-          id: "demo-startup-acme",
-          ownerUserId: "demo-user",
-          name: "Acme",
-          logoUrl: undefined,
-          website: "https://acme.com",
-          description: "Demo startup for beta experience",
-          status: "verified",
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        });
-      }
     } finally {
       setLoading(false);
     }
@@ -372,13 +227,13 @@ export function QuestDetailsPage() {
 
   const getCompletionStats = () => {
     const totalTasks = tasks.length;
-    // For beta: Count both approved AND pending as completed (since pending = auto-approved)
+    // Only count actually approved submissions as completed
     const completedTasks = Object.values(submissions).filter(
-      sub => sub.status === "approved" || (features.betaFrictionless && sub.status === "pending")
+      sub => sub.status === "approved"
     ).length;
     const totalPoints = tasks.reduce((sum, task) => sum + task.rewardPoints, 0);
     const earnedPoints = Object.entries(submissions)
-      .filter(([_, sub]) => sub.status === "approved" || (features.betaFrictionless && sub.status === "pending"))
+      .filter(([_, sub]) => sub.status === "approved")
       .reduce((sum, [taskId, _]) => {
         const task = tasks.find(t => t.id === taskId);
         return sum + (task?.rewardPoints || 0);
@@ -708,20 +563,12 @@ export function QuestDetailsPage() {
               Complete {stats.totalTasks - stats.completedTasks} more tasks to earn {stats.totalPoints - stats.earnedPoints} points!
             </p>
             <Button onClick={() => {
-              const nextTask = tasks.find(task => !submissions[task.id] || 
-                (!features.betaFrictionless && submissions[task.id].status === "pending"));
-              if (nextTask) {
-                document.getElementById(`task-${nextTask.id}`)?.scrollIntoView({ behavior: 'smooth' });
-              } else {
-                // If no next task, scroll to first incomplete task
-                const incompleteTask = tasks.find(task => 
-                  !submissions[task.id] || 
-                  (submissions[task.id].status !== "approved" && 
-                   !(features.betaFrictionless && submissions[task.id].status === "pending"))
-                );
-                if (incompleteTask) {
-                  document.getElementById(`task-${incompleteTask.id}`)?.scrollIntoView({ behavior: 'smooth' });
-                }
+              // Find first incomplete task (no submission or not approved)
+              const incompleteTask = tasks.find(task => 
+                !submissions[task.id] || submissions[task.id].status !== "approved"
+              );
+              if (incompleteTask) {
+                document.getElementById(`task-${incompleteTask.id}`)?.scrollIntoView({ behavior: 'smooth' });
               }
             }}>
               Continue Quest
