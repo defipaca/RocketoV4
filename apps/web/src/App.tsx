@@ -181,6 +181,25 @@ function App() {
                     <Route path="quest/:id" element={<QuestDetailsPage />} />
                     <Route path="community/project/:id" element={<ProjectPage />} />
                     <Route path="rewards" element={<WalletPage />} />
+                    
+                    {/* Top-level profile and settings routes */}
+                    <Route 
+                      path="profile" 
+                      element={
+                        <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
+                          <ProfilePage />
+                        </ProtectedRoute>
+                      } 
+                    />
+                    <Route 
+                      path="settings" 
+                      element={
+                        <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
+                          <SettingsPage />
+                        </ProtectedRoute>
+                      } 
+                    />
+                    
                     <Route
                       path="pricing"
                       element={

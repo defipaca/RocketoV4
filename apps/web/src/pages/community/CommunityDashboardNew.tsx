@@ -18,9 +18,11 @@ import { useAuth } from "../../contexts/AuthContext";
 
 export function CommunityDashboardNew() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
+
+  console.log("🔄 CommunityDashboard: Component rendered", { user, authLoading, loading });
 
   useEffect(() => {
     loadData();
@@ -43,6 +45,33 @@ export function CommunityDashboardNew() {
       console.log("🔄 CommunityDashboard: Loading complete");
     }
   };
+
+  // Show loading if auth is still loading
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-400 mx-auto mb-4"></div>
+          <p className="text-gray-400">Loading authentication...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error if no user
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-white mb-4">Not Authenticated</h1>
+          <p className="text-gray-400 mb-6">Please sign in to view the community dashboard.</p>
+          <Button onClick={() => navigate("/auth/signin")}>
+            Sign In
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (
