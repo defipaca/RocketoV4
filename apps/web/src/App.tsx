@@ -165,7 +165,10 @@ function App() {
     <ErrorBoundary>
       <ClerkProvider 
         publishableKey={clerkPubKey}
-        // Nuclear option: No custom configuration - let Clerk handle everything
+        signInUrl="/auth/signin"
+        signUpUrl="/auth/signup"
+        afterSignInUrl="/app-dashboard"
+        afterSignUpUrl="/app-dashboard"
       >
         <AuthProvider>
           <Router>
