@@ -252,6 +252,7 @@ function App() {
                       <Route path="profile" element={<CreateStartupProfilePage />} />
                       <Route path="profile/edit" element={<EditStartupProfilePage />} />
                       <Route path="campaigns/create" element={<CreateCampaignPage />} />
+                      <Route path="campaigns/new" element={<CreateCampaignPage />} />
                       <Route path="campaigns/:id/edit" element={<EditCampaignPage />} />
                       <Route path="wallet" element={<StartupWalletPage />} />
                       <Route path="subscribe" element={<SubscribePage />} />

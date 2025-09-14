@@ -103,6 +103,8 @@ const questTemplates = [
 ];
 
 export function CreateCampaignPage() {
+  console.log("🚀 CreateCampaignPage: Component function called!");
+  
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -150,7 +152,7 @@ export function CreateCampaignPage() {
       
       if (!startupProfile) {
         console.log("❌ No startup profile found for user:", user.id);
-        alert("Please create your startup profile first");
+        alert("Please create your project profile first");
         navigate("/startup/profile/create");
         return;
       }
@@ -282,6 +284,21 @@ export function CreateCampaignPage() {
     
     return description;
   };
+
+  // Show loading if no user
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-white mb-4">Not Authenticated</h1>
+          <p className="text-gray-400 mb-6">Please sign in to create quests.</p>
+          <Button onClick={() => navigate("/auth/signin")}>
+            Sign In
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full bg-gray-900 min-h-screen">
