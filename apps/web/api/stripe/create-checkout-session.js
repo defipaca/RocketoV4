@@ -1,15 +1,24 @@
-// Stripe API endpoint - to be deployed as serverless function
-// This is a template for Vercel/Netlify deployment
+// Vercel Serverless Function for Stripe Checkout
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || 'sk_live_kniq2ejBIEsdQ8sx');
 
 export default async function handler(req, res) {
+  // Set CORS headers
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-    // Use the live Stripe secret key
-    const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || 'sk_live_kniq2ejBIEsdQ8sx');
     const { priceId, startupId, planId, successUrl, cancelUrl } = req.body;
+
+    console.log('🔧 Creating Stripe checkout session:', { priceId, startupId, planId });
 
     // Check slot availability for OG Lifetime Access
     if (planId === 'og_lifetime') {
@@ -48,13 +57,17 @@ export default async function handler(req, res) {
       customer_email: req.headers['customer-email'], // Pass from frontend
     });
 
+    console.log('✅ Stripe checkout session created:', session.id);
+
     res.status(200).json({
       sessionId: session.id,
       url: session.url,
     });
   } catch (error) {
-    console.error('Stripe error:', error);
-    res.status(500).json({ error: 'Failed to create checkout session' });
+    console.error('❌ Stripe error:', error);
+    res.status(500).json({ 
+      error: 'Failed to create checkout session',
+      details: error.message 
+    });
   }
 }
-

@@ -86,49 +86,8 @@ export class SupabaseSubscriptions implements Subscriptions {
         url: url,
       };
     } catch (error) {
-      // Fallback for development/demo
-      console.warn('Stripe integration not available, using fallback:', error);
-      
-      console.log("🔧 Fallback: Testing subscriptions table access:", {
-        startup_id: input.startupId,
-        status: "incomplete",
-        plan_id: input.planId,
-        user_id: session.user.id
-      });
-      
-      // First, test if we can read from subscriptions table
-      console.log("🔧 Testing subscriptions table read access...");
-      const { data: testData, error: testError } = await supabase
-        .from("subscriptions")
-        .select("id")
-        .limit(1);
-      
-      if (testError) {
-        console.error("❌ Cannot read from subscriptions table:", testError);
-        throw new Error(`Cannot access subscriptions table: ${testError.message}`);
-      }
-      
-      console.log("✅ Can read from subscriptions table, using RPC to bypass RLS...");
-      
-      // Use RPC function to bypass RLS entirely
-      const { data, error: rpcError } = await supabase.rpc('create_subscription_bypass_rls', {
-        p_startup_id: input.startupId,
-        p_status: 'incomplete',
-        p_plan_id: input.planId
-      });
-
-      if (rpcError) {
-        console.error("❌ RPC subscription creation error:", rpcError);
-        console.error("❌ RPC Error details:", JSON.stringify(rpcError, null, 2));
-        throw new Error(`Failed to create subscription (RPC): ${rpcError.message}`);
-      }
-
-      console.log("✅ RPC subscription creation successful:", data);
-
-      return {
-        id: data.id,
-        url: input.successUrl || "/pricing",
-      };
+      console.error("❌ Stripe checkout session creation failed:", error);
+      throw new Error(`Failed to create checkout session: ${error.message}`);
     }
   }
 }
