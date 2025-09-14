@@ -40,7 +40,7 @@ export function StartupProfilePage() {
 
   const handleViewQuest = (campaignId: string) => {
     if (user) {
-      navigate(`/community/quest/${campaignId}`);
+      navigate(`/community/project/${campaignId}`);
     } else {
       navigate(`/browse/quest/${campaignId}`);
     }

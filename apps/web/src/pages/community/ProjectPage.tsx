@@ -286,7 +286,7 @@ export function ProjectPage() {
                 <Card
                   key={campaign.id}
                   className="group cursor-pointer bg-gradient-to-br from-gray-800/40 to-gray-700/40 backdrop-blur-sm border border-gray-600/30 hover:border-emerald-500/50 hover:scale-105 transition-all duration-500 shadow-lg hover:shadow-2xl hover:shadow-emerald-500/25"
-                  onClick={() => navigate(`/community/quest/${campaign.id}`)}
+                  onClick={() => navigate(`/community/project/${campaign.id}`)}
                 >
                   <CardContent className="p-6">
                     <div className="flex items-center gap-3 mb-4">
@@ -314,7 +314,7 @@ export function ProjectPage() {
                         <span className="font-bold">{campaign.budgetPoints.toLocaleString()} points</span>
                       </div>
                       <Button
-                        onClick={() => navigate(`/community/quest/${campaign.id}`)}
+                        onClick={() => navigate(`/community/project/${campaign.id}`)}
                         className="bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-white font-semibold"
                       >
                         <Gamepad2 className="h-4 w-4 mr-2" />

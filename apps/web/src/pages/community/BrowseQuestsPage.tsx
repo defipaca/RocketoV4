@@ -297,7 +297,7 @@ Top submissions earn bonus points and recognition!`,
   });
 
   const handleQuestClick = (questId: string) => {
-    navigate(`/quest/${questId}`);
+    navigate(`/community/project/${questId}`);
   };
 
   const getProjectName = (startupId: string): string => {

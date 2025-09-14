@@ -304,7 +304,7 @@ export function HomePage() {
 
   const handleViewQuest = (questId: string) => {
     if (user) {
-      navigate(`/community/quest/${questId}`);
+      navigate(`/community/project/${questId}`);
     } else {
       navigate(`/browse/quest/${questId}`);
     }
