@@ -1,7 +1,7 @@
 import { campaignsService, profilesService, subscriptionsService } from "@rocketo/data";
 import type { Campaign, StartupProfile } from "@rocketo/domain";
 import { Badge, Button, Card, CardContent, CardHeader } from "@rocketo/ui";
-import { Building, DollarSign, Plus, TrendingUp, Users, Edit } from "lucide-react";
+import { Building, DollarSign, Plus, TrendingUp, Users, Edit, Eye } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -355,6 +355,15 @@ export function StartupDashboard() {
                         >
                           <Edit className="h-4 w-4 mr-1" />
                           Edit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => navigate(`/startup/campaigns/${campaign.id}/submissions`)}
+                          className="text-blue-300 hover:text-blue-200 border-blue-500/50"
+                        >
+                          <Eye className="h-4 w-4 mr-1" />
+                          View Submissions
                         </Button>
                         {campaign.status === "draft" && (
                           <Button

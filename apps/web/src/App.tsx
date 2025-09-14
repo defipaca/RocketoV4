@@ -37,6 +37,7 @@ import { SubscribePage } from "./pages/startup/SubscribePage";
 import { EditStartupProfilePage } from "./pages/startup/EditStartupProfilePage";
 // Add this import at the top
 import { EditCampaignPage } from "./pages/startup/EditCampaignPage";
+import { ViewSubmissionsPage } from "./pages/startup/ViewSubmissionsPage";
 
 
 const clerkPubKey = VITE_CLERK_PUBLISHABLE_KEY;
@@ -254,6 +255,7 @@ function App() {
                       <Route path="campaigns/create" element={<CreateCampaignPage />} />
                       <Route path="campaigns/new" element={<CreateCampaignPage />} />
                       <Route path="campaigns/:id/edit" element={<EditCampaignPage />} />
+                      <Route path="campaigns/:id/submissions" element={<ViewSubmissionsPage />} />
                       <Route path="wallet" element={<StartupWalletPage />} />
                       <Route path="subscribe" element={<SubscribePage />} />
                     </Route>
