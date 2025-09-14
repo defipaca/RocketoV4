@@ -154,10 +154,10 @@ function App() {
     <ErrorBoundary>
       <ClerkProvider 
         publishableKey={clerkPubKey}
-        signInUrl="https://www.rocketo.co/auth/signin"
-        signUpUrl="https://www.rocketo.co/auth/signup"
-        signInFallbackRedirectUrl="https://www.rocketo.co/app-dashboard"
-        signUpFallbackRedirectUrl="https://www.rocketo.co/app-dashboard"
+        signInUrl="/auth/signin"
+        signUpUrl="/auth/signup"
+        signInFallbackRedirectUrl="/app-dashboard"
+        signUpFallbackRedirectUrl="/app-dashboard"
       >
         <AuthProvider>
           <Router>
