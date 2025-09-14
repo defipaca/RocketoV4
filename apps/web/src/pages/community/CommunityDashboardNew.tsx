@@ -17,6 +17,8 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
 export function CommunityDashboardNew() {
+  console.log("🚀 CommunityDashboardNew: Component function called!");
+  
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
