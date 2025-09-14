@@ -32,8 +32,8 @@ export class SupabaseSubscriptions implements Subscriptions {
     }
     
     console.log("🔧 Creating checkout session for authenticated user:", session.user);
-    // Use regular supabase client like other services (campaigns, missions work fine)
-    const supa = supabase;
+    // Use service role client to bypass RLS for subscription creation
+    const supa = createServiceRoleClient();
 
     try {
       // Call Stripe API to create checkout session
