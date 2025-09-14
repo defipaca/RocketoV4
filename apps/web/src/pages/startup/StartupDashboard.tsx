@@ -97,7 +97,7 @@ export function StartupDashboard() {
               🎯 Get Your First 10 Users This Week
             </h1>
             <p className="text-xl text-gray-300 mb-6">
-              Set up takes 2 minutes. Your campaign goes live instantly.
+              Set up takes 2 minutes. Your project campaign goes live instantly.
             </p>
             <div className="bg-gradient-to-r from-purple-900/40 to-blue-900/40 rounded-lg p-4 mb-8 border border-purple-500/30">
               <div className="flex items-center justify-between">
@@ -119,7 +119,7 @@ export function StartupDashboard() {
             </div>
           </div>
           <div className="space-y-4">
-            <Button size="lg" onClick={() => navigate("/startup/profile/create")} className="px-8 py-4 text-lg">
+            <Button size="lg" onClick={() => navigate("/startup/profile")} className="px-8 py-4 text-lg">
               🚀 Start Getting Users Now
             </Button>
             <div className="flex items-center justify-center gap-8 text-sm text-gray-400">

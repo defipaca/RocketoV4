@@ -55,7 +55,7 @@ export function CreateStartupProfilePage() {
     const newErrors: Partial<CreateStartupProfileInput> = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = "Company name is required";
+      newErrors.name = "Project name is required";
     }
 
     if (formData.website && !isValidUrl(formData.website)) {
@@ -179,7 +179,7 @@ export function CreateStartupProfilePage() {
             <CheckCircle className="h-8 w-8 text-white" />
           </div>
           <h1 className="text-3xl font-bold text-white mb-4">
-            Profile Created Successfully!
+            Project Profile Created Successfully!
           </h1>
           <p className="text-gray-300 mb-8 max-w-lg mx-auto">
             Your project profile has been created and verified! You can now start creating quests to engage with the community.
@@ -198,7 +198,7 @@ export function CreateStartupProfilePage() {
   }
   
   return (
-    <div className="max-w-full mx-auto px-96 py-8 bg-gray-900 min-h-screen">
+    <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gray-900 min-h-screen">
       {/* Header */}
       <div className="mb-8">
         <Button
@@ -210,10 +210,10 @@ export function CreateStartupProfilePage() {
           Back to Dashboard
         </Button>
         <h1 className="text-3xl font-bold text-white mb-2">
-          Create Startup Profile
+          Create Project Profile
         </h1>
         <p className="text-gray-300">
-          Tell us about your startup to get verified and start creating
+          Tell us about your project to get verified and start creating
           campaigns
         </p>
       </div>
@@ -222,7 +222,7 @@ export function CreateStartupProfilePage() {
       <Card>
         <CardHeader>
           <h2 className="text-xl font-semibold text-white">
-            Company Information
+            Project Information
           </h2>
           <p className="text-gray-300 text-sm">
             All fields marked with * are required. This information will be
@@ -231,21 +231,21 @@ export function CreateStartupProfilePage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Company Name */}
+            {/* Project Name */}
             <div>
               <label
                 htmlFor="name"
                 className="block text-sm font-medium text-white mb-2"
               >
                 <Building className="h-4 w-4 inline mr-2" />
-                Company Name *
+                Project Name *
               </label>
               <Input
                 id="name"
                 type="text"
                 value={formData.name}
                 onChange={(e) => updateFormData("name", e.target.value)}
-                placeholder="Enter your company name"
+                placeholder="Enter your project name"
                 className={errors.name ? "border-red-500" : ""}
                 required
               />

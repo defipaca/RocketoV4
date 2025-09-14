@@ -380,7 +380,7 @@ export function HomePage() {
             </h1>
             
             <p className="text-lg lg:text-xl text-gray-300 max-w-3xl mx-auto mb-6 leading-relaxed">
-              The platform where <span className="font-bold text-emerald-400">communities discover</span> amazing startups and <span className="font-bold text-cyan-400">founders build</span> with real users.
+              The platform where <span className="font-bold text-emerald-400">communities discover</span> amazing projects and <span className="font-bold text-cyan-400">founders build</span> with real users.
               <br />
               <span className="text-sm text-emerald-400 mt-2 block font-medium">💎 Earn points • Build products • Create impact</span>
             </p>
@@ -599,7 +599,7 @@ export function HomePage() {
             </h2>
             <p className="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto mb-8 leading-relaxed">
               Where <span className="font-semibold text-emerald-400">community discovery</span> meets{" "}
-              <span className="font-semibold text-blue-400">startup innovation.</span>
+              <span className="font-semibold text-blue-400">project innovation.</span>
             </p>
 
             {/* Process Benefits */}
@@ -613,7 +613,7 @@ export function HomePage() {
                 step: "01",
                 title: "Builders Create Quests",
                 description:
-                  "Startups design discovery missions for curious explorers",
+                  "Projects design discovery missions for curious explorers",
                 icon: Rocket,
                 color: "blue",
                 gradient: "from-blue-500 to-blue-600",
@@ -693,7 +693,7 @@ export function HomePage() {
               </span>
             </h2>
             <p className="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto mb-12 leading-relaxed">
-              Built for startups and communities who want to make a real impact{" "}
+              Built for projects and communities who want to make a real impact{" "}
               <span className="font-semibold text-white">together.</span>
             </p>
           </div>
@@ -938,7 +938,7 @@ export function HomePage() {
             </span>
           </h2>
           <p className="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto mb-12 leading-relaxed">
-            Join thousands of startups and community members already building
+            Join thousands of projects and community members already building
             the future together.{" "}
             <span className="font-semibold text-white">
               Start your journey today.

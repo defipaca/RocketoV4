@@ -469,7 +469,7 @@ console.log("🔍 Role switching debug:", {
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Home className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">{authUser?.clerkRole === "startup_unverified" || authUser?.clerkRole === "startup_verified" ? "Project Hub" : "Dashboard"}</span>
+                      <span className="font-semibold">{authUser?.clerkRole === "startup_unverified" || authUser?.clerkRole === "startup_verified" ? "Project Dashboard" : "Community Dashboard"}</span>
                     </Link>
                   </div>
 

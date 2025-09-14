@@ -23,7 +23,7 @@ export function SignInPage() {
         ? "/startup" 
         : "/community";
       setTimeout(() => {
-        navigate(redirectPath);
+        navigate("/app-dashboard");
       }, 3000);
     }
   }, [isSignedIn, user, navigate]);

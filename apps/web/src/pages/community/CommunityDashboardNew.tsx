@@ -1,8 +1,7 @@
 import {
   campaignsService,
-  metricsService,
 } from "@rocketo/data";
-import type { Campaign, SiteStats } from "@rocketo/domain";
+import type { Campaign } from "@rocketo/domain";
 import { Button, Card, CardContent, MarkdownText } from "@rocketo/ui";
 import { 
   Search, 
@@ -19,33 +18,29 @@ import { useAuth } from "../../contexts/AuthContext";
 
 export function CommunityDashboardNew() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [stats, setStats] = useState<SiteStats | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [user]);
 
   const loadData = async () => {
     try {
+      console.log("🔄 CommunityDashboard: Loading data...");
       setLoading(true);
       
-      // Load recent campaigns and site stats
-      const [campaignList, siteStats] = await Promise.all([
-        campaignsService.listPublished({ limit: 6 }),
-        metricsService.getSiteStats()
-      ]);
-      
+      // Load recent campaigns
+      console.log("🔄 CommunityDashboard: Calling campaignsService.listPublished...");
+      const campaignList = await campaignsService.listPublished({ limit: 6 });
+      console.log("✅ CommunityDashboard: Loaded campaigns:", campaignList.length, campaignList);
       setCampaigns(campaignList);
-      setStats(siteStats);
-      setError(null);
     } catch (error) {
-      console.error("Failed to load data:", error);
-      setError(error instanceof Error ? error.message : "Failed to load data");
+      console.error("❌ CommunityDashboard: Failed to load data:", error);
     } finally {
       setLoading(false);
+      console.log("🔄 CommunityDashboard: Loading complete");
     }
   };
 
@@ -59,6 +54,8 @@ export function CommunityDashboardNew() {
       </div>
     );
   }
+
+  console.log("🔄 CommunityDashboard: Rendering with campaigns:", campaigns.length, campaigns);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black">
@@ -138,22 +135,23 @@ export function CommunityDashboardNew() {
         </div>
 
         {/* Recent Quests */}
-        {campaigns.length > 0 && (
-          <div className="mb-12">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-white">🔥 Recent Quests</h2>
-              <Button 
-                onClick={() => {
-                  console.log("📋 View All Quests button clicked, navigating to /browse");
-                  navigate("/browse");
-                }}
-                variant="outline"
-                className="border-gray-600 text-gray-300 hover:bg-gray-700"
-              >
-                View All Quests
-                <ArrowRight className="h-4 w-4 ml-2" />
-              </Button>
-            </div>
+        <div className="mb-12">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-2xl font-bold text-white">🔥 Recent Quests</h2>
+            <Button 
+              onClick={() => {
+                console.log("📋 View All Quests button clicked, navigating to /browse");
+                navigate("/browse");
+              }}
+              variant="outline"
+              className="border-gray-600 text-gray-300 hover:bg-gray-700"
+            >
+              View All Quests
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Button>
+          </div>
+          
+          {campaigns.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {campaigns.slice(0, 3).map((campaign) => (
                 <div 
@@ -192,8 +190,16 @@ export function CommunityDashboardNew() {
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="text-center py-12">
+              <div className="text-gray-400 mb-4">
+                <Trophy className="h-16 w-16 mx-auto mb-4 opacity-50" />
+                <h3 className="text-xl font-semibold text-white mb-2">No Quests Available</h3>
+                <p className="text-gray-400">Check back soon for new quests!</p>
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Call to Action */}
         <div className="text-center">

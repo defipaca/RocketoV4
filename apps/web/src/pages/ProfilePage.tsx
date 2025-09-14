@@ -5,15 +5,39 @@ import { User, Mail, Save, ArrowLeft, Edit3 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 export function ProfilePage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
   const [formData, setFormData] = useState({
     displayName: user?.email?.split("@")[0] || "",
     email: user?.email || "",
-    bio: "Community member passionate about supporting innovative startups and earning rewards!",
+    bio: "Community member passionate about supporting innovative projects and earning rewards!",
   });
+
+  // Show loading if auth is still loading
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
+
+  // Show error if no user
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-white mb-4">Not Authenticated</h1>
+          <p className="text-gray-400 mb-6">Please sign in to view your profile.</p>
+          <Button onClick={() => navigate("/auth/signin")}>
+            Sign In
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   const handleSave = async () => {
     setLoading(true);

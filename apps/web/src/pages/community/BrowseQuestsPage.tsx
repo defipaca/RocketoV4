@@ -344,19 +344,9 @@ Top submissions earn bonus points and recognition!`,
       "demo-startup-6": "AI content creation platform"
     };
     
-    return demoMapping[startupId] || "Amazing startup";
+    return demoMapping[startupId] || "Amazing project";
   };
 
-  const getProjectId = (startupId: string): string | null => {
-    // First check if we have real project data
-    const realProject = projects.find(p => p.id === startupId);
-    if (realProject) {
-      return realProject.id;
-    }
-    
-    // For demo data, return the startupId as the projectId
-    return startupId;
-  };
 
 
   return (
@@ -383,8 +373,8 @@ Top submissions earn bonus points and recognition!`,
             
             <p className="text-lg lg:text-xl text-gray-300 max-w-2xl mx-auto mb-8">
               {viewMode === "quests" 
-                ? "Discover amazing startups, complete quests, and earn points that can be redeemed for rewards!"
-                : "Explore amazing startups, learn about their missions, and support the projects you believe in!"
+                ? "Discover amazing projects, complete quests, and earn points that can be redeemed for rewards!"
+                : "Explore amazing projects, learn about their missions, and support the projects you believe in!"
               }
               <br />
               <span className="text-emerald-400 font-bold">
