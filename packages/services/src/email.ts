@@ -232,16 +232,19 @@ export class EmailService {
     try {
       const template = this.generateWelcomeEmail(data);
       
-      // For now, log the email (replace with actual email service)
-      console.log('📧 Welcome Email Generated:', {
+      console.log('📧 Sending Welcome Email via SendGrid:', {
         to: data.recipient.email,
         subject: template.subject,
         role: data.userRole
       });
 
-      // TODO: Integrate with actual email service (SendGrid, Mailgun, etc.)
-      // Example with SendGrid:
-      /*
+      // Check if SendGrid API key is configured
+      if (!this.apiKey) {
+        console.warn('⚠️ SendGrid API key not configured, email will not be sent');
+        return false;
+      }
+
+      // Send email via SendGrid
       const response = await fetch('https://api.sendgrid.com/v3/mail/send', {
         method: 'POST',
         headers: {
@@ -250,7 +253,7 @@ export class EmailService {
         },
         body: JSON.stringify({
           personalizations: [{
-            to: [{ email: data.recipient.email, name: data.recipient.name }],
+            to: [{ email: data.recipient.email, name: data.recipient.name || data.recipient.email.split('@')[0] }],
             subject: template.subject,
           }],
           from: { email: this.fromEmail, name: 'Rocketo Team' },
@@ -261,13 +264,16 @@ export class EmailService {
         }),
       });
 
-      return response.ok;
-      */
-
-      // For beta, just return true (email logged to console)
-      return true;
+      if (response.ok) {
+        console.log('✅ Welcome email sent successfully to:', data.recipient.email);
+        return true;
+      } else {
+        const errorText = await response.text();
+        console.error('❌ SendGrid API error:', response.status, errorText);
+        return false;
+      }
     } catch (error) {
-      console.error('Failed to send welcome email:', error);
+      console.error('❌ Failed to send welcome email:', error);
       return false;
     }
   }
@@ -275,16 +281,48 @@ export class EmailService {
   // Send notification email
   async sendNotificationEmail(recipient: EmailRecipient, subject: string, message: string): Promise<boolean> {
     try {
-      console.log('📧 Notification Email:', {
+      console.log('📧 Sending Notification Email via SendGrid:', {
         to: recipient.email,
         subject,
         message: message.substring(0, 100) + '...'
       });
 
-      // TODO: Implement actual email sending
-      return true;
+      // Check if SendGrid API key is configured
+      if (!this.apiKey) {
+        console.warn('⚠️ SendGrid API key not configured, email will not be sent');
+        return false;
+      }
+
+      // Send email via SendGrid
+      const response = await fetch('https://api.sendgrid.com/v3/mail/send', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          personalizations: [{
+            to: [{ email: recipient.email, name: recipient.name || recipient.email.split('@')[0] }],
+            subject: subject,
+          }],
+          from: { email: this.fromEmail, name: 'Rocketo Team' },
+          content: [
+            { type: 'text/plain', value: message },
+            { type: 'text/html', value: `<p>${message.replace(/\n/g, '<br>')}</p>` },
+          ],
+        }),
+      });
+
+      if (response.ok) {
+        console.log('✅ Notification email sent successfully to:', recipient.email);
+        return true;
+      } else {
+        const errorText = await response.text();
+        console.error('❌ SendGrid API error:', response.status, errorText);
+        return false;
+      }
     } catch (error) {
-      console.error('Failed to send notification email:', error);
+      console.error('❌ Failed to send notification email:', error);
       return false;
     }
   }
