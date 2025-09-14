@@ -25,7 +25,8 @@ export default async function handler(req, res) {
     // Test Stripe import
     let stripe;
     try {
-      stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || 'sk_live_kniq2ejBIEsdQ8sx');
+      const Stripe = (await import('stripe')).default;
+      stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_live_kniq2ejBIEsdQ8sx');
       console.log('✅ Stripe imported successfully');
     } catch (stripeError) {
       console.error('❌ Stripe import failed:', stripeError);
