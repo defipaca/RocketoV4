@@ -27,26 +27,22 @@ export default async function handler(req, res) {
       body: req.body 
     });
 
-    // Test Stripe connection
-    console.log('🔧 Testing Stripe connection...');
-    try {
-      const stripeKey = process.env.STRIPE_SECRET_KEY || 'sk_live_kniq2ejBIEsdQ8sx';
-      console.log('🔧 Using Stripe key:', stripeKey.substring(0, 20) + '...');
-      
-      // Test if we can create a simple customer to verify the key works
-      const testCustomer = await stripe.customers.create({
-        email: 'test@example.com',
-        name: 'Test Customer'
+    // Validate required fields
+    if (!priceId || !startupId || !planId) {
+      console.error('❌ Missing required fields:', { priceId, startupId, planId });
+      return res.status(400).json({ 
+        error: 'Missing required fields: priceId, startupId, planId' 
       });
-      console.log('✅ Stripe connection test successful, customer ID:', testCustomer.id);
-      
-      // Delete the test customer
-      await stripe.customers.del(testCustomer.id);
-      console.log('✅ Test customer deleted');
-    } catch (stripeTestError) {
-      console.error('❌ Stripe connection test failed:', stripeTestError);
-      throw new Error(`Stripe connection failed: ${stripeTestError.message}`);
     }
+
+    // Log Stripe configuration
+    console.log('🔧 Stripe configuration check...');
+    const stripeKey = process.env.STRIPE_SECRET_KEY || 'sk_live_kniq2ejBIEsdQ8sx';
+    console.log('🔧 Using Stripe key:', stripeKey.substring(0, 20) + '...');
+    console.log('🔧 Environment variables available:', {
+      STRIPE_SECRET_KEY: !!process.env.STRIPE_SECRET_KEY,
+      NODE_ENV: process.env.NODE_ENV
+    });
 
     // Check slot availability for OG Lifetime Access
     if (planId === 'og_lifetime') {
@@ -70,6 +66,21 @@ export default async function handler(req, res) {
     const actualPriceId = priceMapping[priceId] || priceId;
     console.log('🔧 Using Stripe price ID:', actualPriceId);
 
+    // Validate price ID exists
+    if (!actualPriceId) {
+      console.error('❌ Invalid price ID:', priceId);
+      return res.status(400).json({ 
+        error: 'Invalid price ID provided' 
+      });
+    }
+
+    console.log('🔧 Creating Stripe checkout session with params:', {
+      price: actualPriceId,
+      mode: planId === 'og_lifetime' ? 'payment' : 'subscription',
+      success_url: successUrl,
+      cancel_url: cancelUrl
+    });
+
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: [
@@ -88,7 +99,10 @@ export default async function handler(req, res) {
       customer_email: req.headers['customer-email'], // Pass from frontend
     });
 
-    console.log('✅ Stripe checkout session created:', session.id);
+    console.log('✅ Stripe checkout session created successfully:', {
+      sessionId: session.id,
+      url: session.url
+    });
 
     res.status(200).json({
       sessionId: session.id,
