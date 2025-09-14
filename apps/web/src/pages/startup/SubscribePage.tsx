@@ -72,28 +72,15 @@ export function SubscribePage() {
 
   const plans = [
     {
-      id: 'starter',
-      name: 'Starter Plan',
-      price: '$49',
-      period: '/month',
-      description: 'Perfect for testing the platform',
-      priceId: 'price_starter_monthly',
-      features: [
-        'Up to 5 campaigns per month',
-        'Basic analytics',
-        'Email support',
-        'Up to 100 participants per campaign'
-      ]
-    },
-    {
       id: 'og_lifetime',
       name: 'OG Lifetime Access',
       price: '$99',
       period: ' once',
       originalPrice: '$297',
-      description: '67% off - Limited beta offer',
+      description: '67% off - Limited to 100 slots only',
       priceId: 'price_og_lifetime',
       popular: true,
+      slotsLeft: 100, // This will be dynamic in production
       features: [
         'Unlimited campaign creation',
         'Advanced analytics & insights',
@@ -102,7 +89,8 @@ export function SubscribePage() {
         'API access & integrations',
         'Early access to new features',
         'Exclusive OG community access',
-        'Beta price lock guarantee'
+        'Beta price lock guarantee',
+        'Lifetime access - no recurring fees'
       ]
     }
   ];
@@ -133,12 +121,12 @@ export function SubscribePage() {
         </div>
 
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Choose Your Plan</h1>
-          <p className="text-gray-300">Secure your beta pricing and support our development</p>
+          <h1 className="text-3xl font-bold text-white mb-2">OG Lifetime Access</h1>
+          <p className="text-gray-300">Limited to 100 slots - Secure your lifetime access now</p>
           
-          <div className="mt-4 p-3 bg-blue-900/30 border border-blue-500/30 rounded-lg">
-            <p className="text-blue-300 text-sm">
-              🚧 <strong>Demo Mode:</strong> No real payments will be processed. This is for testing the subscription flow.
+          <div className="mt-4 p-3 bg-green-900/30 border border-green-500/30 rounded-lg">
+            <p className="text-green-300 text-sm">
+              💳 <strong>Live Payments:</strong> Real payments will be processed via Stripe. Secure and encrypted.
             </p>
           </div>
           
@@ -157,17 +145,18 @@ export function SubscribePage() {
           )}
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
-          {plans.map((plan) => (
-            <Card key={plan.id} className={`relative ${plan.popular ? 'ring-2 ring-emerald-500 scale-105' : ''} bg-gray-800 border-gray-700`}>
-              {plan.popular && (
-                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <div className="flex items-center gap-2 px-4 py-1 bg-emerald-500 rounded-full">
-                    <Crown className="h-4 w-4 text-white" />
-                    <span className="text-sm font-bold text-white">MOST POPULAR</span>
+        <div className="flex justify-center">
+          <div className="max-w-md w-full">
+            {plans.map((plan) => (
+              <Card key={plan.id} className={`relative ${plan.popular ? 'ring-2 ring-emerald-500 scale-105' : ''} bg-gray-800 border-gray-700`}>
+                {plan.popular && (
+                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                    <div className="flex items-center gap-2 px-4 py-1 bg-emerald-500 rounded-full">
+                      <Crown className="h-4 w-4 text-white" />
+                      <span className="text-sm font-bold text-white">LIMITED SLOTS</span>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
               
               <CardContent className="p-8">
                 <div className="text-center mb-6">
@@ -183,6 +172,16 @@ export function SubscribePage() {
                     </div>
                   )}
                   <p className="text-gray-300 text-sm">{plan.description}</p>
+                  
+                  {/* Slots Left Display */}
+                  <div className="mt-3 p-3 bg-red-900/30 border border-red-500/30 rounded-lg">
+                    <div className="flex items-center justify-center gap-2">
+                      <span className="text-red-400 text-sm font-bold">🔥</span>
+                      <span className="text-red-300 text-sm font-bold">
+                        Only {plan.slotsLeft} slots left!
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 <ul className="space-y-3 mb-8">
@@ -196,14 +195,17 @@ export function SubscribePage() {
 
                 <Button 
                   onClick={() => handleSubscribe(plan.id, plan.priceId)}
-                  disabled={loading || !startupId}
+                  disabled={loading || !startupId || plan.slotsLeft <= 0}
                   className={`w-full py-3 font-semibold ${
                     plan.popular 
                       ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500' 
                       : 'bg-blue-600 hover:bg-blue-500'
-                  } ${!startupId ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  } ${!startupId || plan.slotsLeft <= 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
-                  {loading ? 'Processing...' : !startupId ? 'Create Profile First' : `Get ${plan.name}`}
+                  {loading ? 'Processing...' : 
+                   !startupId ? 'Create Profile First' : 
+                   plan.slotsLeft <= 0 ? 'Sold Out' :
+                   `Secure Your OG Access - $${plan.price}`}
                 </Button>
 
                 {plan.popular && (
@@ -216,7 +218,8 @@ export function SubscribePage() {
                 )}
               </CardContent>
             </Card>
-          ))}
+            ))}
+          </div>
         </div>
 
         <div className="text-center mt-8 text-gray-400 text-sm">

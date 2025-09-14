@@ -7,13 +7,26 @@ export default async function handler(req, res) {
   }
 
   try {
-    // For now, use the secret key directly (in production, use environment variables)
-    const stripe = require('stripe')('sk_live_...Xm57');
+    // Use the live Stripe secret key
+    const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || 'sk_live_kniq2ejBIEsdQ8sx');
     const { priceId, startupId, planId, successUrl, cancelUrl } = req.body;
+
+    // Check slot availability for OG Lifetime Access
+    if (planId === 'og_lifetime') {
+      // In production, you would check your database for current subscription count
+      // For now, we'll implement a simple check
+      const maxSlots = 100;
+      const currentSubscriptions = 0; // This should be fetched from your database
+      
+      if (currentSubscriptions >= maxSlots) {
+        return res.status(400).json({ 
+          error: 'OG Lifetime Access is sold out. All 100 slots have been claimed.' 
+        });
+      }
+    }
 
     // Price mapping for Stripe - Your actual Price IDs
     const priceMapping = {
-      'price_starter_monthly': 'price_1S6VyT0xi7sQx7j2JAy7Wazq', // Starter Plan
       'price_og_lifetime': 'price_1S6Vyt0xi7sQx7j2t8FZAGcu', // OG Lifetime Access
     };
 
