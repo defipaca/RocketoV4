@@ -549,7 +549,15 @@ Top submissions earn bonus points and recognition!`,
                           <div className="flex-1">
                             <p className="text-sm text-gray-300 flex items-center gap-2">
                               <Trophy className="h-4 w-4 text-yellow-400" />
-                              by {getProjectName(campaign.startupId)}
+                              by <button 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  navigate(`/community/project/${campaign.startupId}`);
+                                }}
+                                className="text-blue-400 hover:text-blue-300 underline hover:no-underline transition-colors"
+                              >
+                                {getProjectName(campaign.startupId)}
+                              </button>
                             </p>
                             <p className="text-xs text-gray-400">
                               {getProjectDescription(campaign.startupId)}
