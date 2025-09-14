@@ -158,8 +158,6 @@ function App() {
         signUpUrl="https://www.rocketo.co/auth/signup"
         signInFallbackRedirectUrl="https://www.rocketo.co/app-dashboard"
         signUpFallbackRedirectUrl="https://www.rocketo.co/app-dashboard"
-        domain="rocketo.co"
-        isSatellite={true}
       >
         <AuthProvider>
           <Router>
