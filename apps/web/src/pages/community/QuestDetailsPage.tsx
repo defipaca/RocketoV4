@@ -457,7 +457,7 @@ export function QuestDetailsPage() {
                     )}
                   </div>
                   <a
-                    href={`/startup/${startup.id}`}
+                    href={`/community/project/${startup.id}`}
                     className="text-blue-400 hover:text-blue-300 text-sm transition-colors"
                     onClick={(e) => e.stopPropagation()}
                   >

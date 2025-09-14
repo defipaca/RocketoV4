@@ -316,7 +316,7 @@ console.log("🔍 Role switching debug:", {
                   <div className="ml-3">
                     <WalletBadge
                       wallet={wallet}
-                      onClick={() => navigate("/community/wallet")}
+                      onClick={() => navigate("/rewards")}
                     />
                   </div>
                 )}
@@ -478,7 +478,7 @@ console.log("🔍 Role switching debug:", {
                       <WalletBadge
                         wallet={wallet}
                         onClick={() => {
-                          navigate("/community/wallet");
+                          navigate("/rewards");
                           setMobileMenuOpen(false);
                         }}
                       />

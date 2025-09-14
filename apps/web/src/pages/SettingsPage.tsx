@@ -194,7 +194,7 @@ export function SettingsPage() {
                   <span>Edit Profile</span>
                 </Link>
                 <button
-                  onClick={() => navigate("/community/wallet")}
+                  onClick={() => navigate("/rewards")}
                   className="flex items-center gap-3 p-3 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors w-full text-left"
                 >
                   <span>💰</span>

@@ -48,18 +48,10 @@ export function BrowseQuestsPage() {
         sort: sortBy === "new" ? "new" : sortBy === "reward" ? "reward" : "new",
       });
       
-      // If we have real campaigns, use them
-      if (data && data.length > 0) {
-        setCampaigns(data);
-      } else {
-        // Only show demo data if no real campaigns exist (for beta experience)
-        console.log("No real campaigns found, showing demo data for beta experience");
-        setCampaigns(getDemoCampaigns());
-      }
+      setCampaigns(data || []);
     } catch (err) {
       console.error("Failed to load campaigns:", err);
-      // Fallback to demo data only if there's an error
-      setCampaigns(getDemoCampaigns());
+      setCampaigns([]);
     } finally {
       setLoading(false);
     }
@@ -89,201 +81,13 @@ export function BrowseQuestsPage() {
       setProjects(filteredData);
     } catch (error) {
       console.error("Failed to load projects:", error);
-      // Fallback to demo data
-      setProjects(getDemoProjects());
+      setProjects([]);
     } finally {
       setProjectsLoading(false);
     }
   };
 
-  const getDemoProjects = (): StartupProfile[] => [
-    {
-      id: "demo-startup-1",
-      name: "Acme",
-      description: "Revolutionary productivity app that helps teams collaborate seamlessly across all platforms",
-      website: "https://acme.com",
-      logoUrl: "https://via.placeholder.com/100x100/3B82F6/FFFFFF?text=A",
-      status: "verified",
-      ownerUserId: "demo-user-1",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: "demo-startup-2",
-      name: "FinanceFlow",
-      description: "AI-powered personal finance management platform that helps users save money and invest wisely",
-      website: "https://financeflow.app",
-      logoUrl: "https://via.placeholder.com/100x100/10B981/FFFFFF?text=F",
-      status: "verified",
-      ownerUserId: "demo-user-2",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: "demo-startup-3",
-      name: "GameForge",
-      description: "Next-generation multiplayer gaming platform with cutting-edge technology and immersive experiences",
-      website: "https://gameforge.io",
-      logoUrl: "https://via.placeholder.com/100x100/8B5CF6/FFFFFF?text=G",
-      status: "verified",
-      ownerUserId: "demo-user-3",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: "demo-startup-4",
-      name: "DesignStudio",
-      description: "Creative design platform that empowers designers to create amazing user interfaces and experiences",
-      website: "https://designstudio.co",
-      logoUrl: "https://via.placeholder.com/100x100/F59E0B/FFFFFF?text=D",
-      status: "verified",
-      ownerUserId: "demo-user-4",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: "demo-startup-5",
-      name: "MarketInsight",
-      description: "Advanced market research platform that provides real-time insights and analytics for businesses",
-      website: "https://marketinsight.ai",
-      logoUrl: "https://via.placeholder.com/100x100/EF4444/FFFFFF?text=M",
-      status: "verified",
-      ownerUserId: "demo-user-5",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: "demo-startup-6",
-      name: "ContentCraft",
-      description: "AI-powered content creation platform that helps creators produce engaging and viral content",
-      website: "https://contentcraft.io",
-      logoUrl: "https://via.placeholder.com/100x100/06B6D4/FFFFFF?text=C",
-      status: "verified",
-      ownerUserId: "demo-user-6",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-  ];
 
-  // TODO: Remove demo data when real campaigns are available
-  // This is temporary for beta experience only
-  const getDemoCampaigns = (): Campaign[] => [
-    {
-      id: "demo-1",
-      title: "🚀 Acme Launch — Follow & Join",
-      summary: "Help us launch Acme by following our social accounts and joining our community! Complete these simple social tasks to earn points and rewards.",
-      status: "published",
-      budgetPoints: 1000,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      startupId: "demo-startup-acme",
-      detailsMd: `We're launching Acme and need your help to build our community across all platforms. Complete these simple social tasks to earn points and rewards!
-
-## What you'll do:
-- Follow our Twitter account
-- Retweet our launch announcement  
-- Follow us on Instagram
-- Join our Discord community
-- Star our GitHub repository
-
-All tasks are API-verified where possible for instant rewards!`,
-    },
-    {
-      id: "demo-2", 
-      title: "📱 Beta Test Mobile Finance App",
-      summary: "Help us improve our personal finance tracking app by testing key features and providing detailed feedback.",
-      status: "published",
-      budgetPoints: 1500,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      startupId: "demo-startup-2",
-      detailsMd: `Test our revolutionary personal finance app and help us improve the user experience. Your feedback is crucial for our launch!
-
-## What you'll do:
-- Download and test the app
-- Complete key user flows
-- Provide detailed feedback
-- Report any bugs you find
-
-Earn points for each completed task and bonus points for detailed feedback!`,
-    },
-    {
-      id: "demo-3",
-      title: "🎮 Gaming Community Feedback",
-      summary: "Share your thoughts on our new multiplayer features and help shape the future of our gaming platform.",
-      status: "published", 
-      budgetPoints: 5000,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      startupId: "demo-startup-3",
-      detailsMd: `We're building the next generation of multiplayer gaming and need your input! Help us create amazing experiences.
-
-## What you'll do:
-- Play our beta multiplayer modes
-- Test new features and mechanics
-- Provide gameplay feedback
-- Participate in community discussions
-
-High-value rewards for detailed feedback and bug reports!`,
-    },
-    {
-      id: "demo-4",
-      title: "💡 Product Design Challenge",
-      summary: "Participate in our design thinking workshop and help us create the next generation of user interfaces.",
-      status: "published",
-      budgetPoints: 3200,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      startupId: "demo-startup-4",
-      detailsMd: `Join our design thinking workshop and help shape the future of user interfaces. Your creativity matters!
-
-## What you'll do:
-- Participate in design workshops
-- Create mockups and prototypes
-- Provide design feedback
-- Collaborate with our team
-
-Creative contributions earn bonus points!`,
-    },
-    {
-      id: "demo-5",
-      title: "🔍 Market Research Survey",
-      summary: "Complete our comprehensive market research survey and help us understand our target audience better.",
-      status: "published",
-      budgetPoints: 800,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      startupId: "demo-startup-5",
-      detailsMd: `Help us understand our market better by completing our comprehensive research survey. Your insights are valuable!
-
-## What you'll do:
-- Complete detailed survey questions
-- Share your preferences and opinions
-- Provide demographic information
-- Help us understand user behavior
-
-Quick and easy way to earn points!`,
-    },
-    {
-      id: "demo-6",
-      title: "🎨 Creative Content Contest",
-      summary: "Show off your creativity! Create engaging content about our platform and win bonus rewards.",
-      status: "published",
-      budgetPoints: 4000,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      startupId: "demo-startup-6",
-      detailsMd: `Unleash your creativity and create amazing content about our platform! The best submissions win bonus rewards.
-
-## What you'll do:
-- Create social media content
-- Design graphics and visuals
-- Write blog posts or articles
-- Produce video content
-
-Top submissions earn bonus points and recognition!`,
-    }
-  ];
 
   const filteredCampaigns = campaigns.filter(campaign => {
     if (filterBy === "all") return true;
@@ -297,54 +101,21 @@ Top submissions earn bonus points and recognition!`,
   });
 
   const handleQuestClick = (questId: string) => {
-    navigate(`/community/project/${questId}`);
+    if (user) {
+      navigate(`/community/quest/${questId}`);
+    } else {
+      navigate(`/browse/quest/${questId}`);
+    }
   };
 
   const getProjectName = (startupId: string): string => {
-    console.log("🔍 getProjectName called with startupId:", startupId);
-    console.log("🔍 Available projects:", projects.map(p => ({ id: p.id, name: p.name })));
-    
-    // First check if we have real project data
-    const realProject = projects.find(p => p.id === startupId);
-    if (realProject) {
-      console.log("✅ Found real project:", realProject.name);
-      return realProject.name;
-    }
-    
-    // Fallback to demo data mapping
-    const demoMapping: Record<string, string> = {
-      "demo-startup-acme": "Acme",
-      "demo-startup-2": "FinanceFlow", 
-      "demo-startup-3": "GameForge",
-      "demo-startup-4": "DesignStudio",
-      "demo-startup-5": "MarketInsight",
-      "demo-startup-6": "ContentCraft"
-    };
-    
-    return demoMapping[startupId] || "Unknown Project";
+    const project = projects.find(p => p.id === startupId);
+    return project?.name || "Unknown Project";
   };
 
   const getProjectDescription = (startupId: string): string => {
-    console.log("🔍 getProjectDescription called with startupId:", startupId);
-    
-    // First check if we have real project data
-    const realProject = projects.find(p => p.id === startupId);
-    if (realProject && realProject.description) {
-      console.log("✅ Found real project description:", realProject.description);
-      return realProject.description;
-    }
-    
-    // Fallback to demo data mapping
-    const demoMapping: Record<string, string> = {
-      "demo-startup-acme": "Revolutionary productivity app",
-      "demo-startup-2": "AI-powered finance platform",
-      "demo-startup-3": "Next-gen gaming platform", 
-      "demo-startup-4": "Creative design platform",
-      "demo-startup-5": "Market research platform",
-      "demo-startup-6": "AI content creation platform"
-    };
-    
-    return demoMapping[startupId] || "Amazing project";
+    const project = projects.find(p => p.id === startupId);
+    return project?.description || "Amazing project";
   };
 
 

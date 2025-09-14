@@ -189,8 +189,8 @@ export function CommunityDashboardNew() {
                   key={campaign.id}
                   className="cursor-pointer group"
                   onClick={() => {
-                    console.log(`🎯 Quest card clicked: ${campaign.title}, navigating to /community/project/${campaign.id}`);
-                    navigate(`/community/project/${campaign.id}`);
+                    console.log(`🎯 Quest card clicked: ${campaign.title}, navigating to /community/quest/${campaign.id}`);
+                    navigate(`/community/quest/${campaign.id}`);
                   }}
                 >
                   <Card className="bg-gradient-to-br from-gray-800/40 to-gray-700/40 backdrop-blur-sm border border-gray-600/30 hover:border-emerald-500/50 transition-all group-hover:scale-105">
