@@ -160,7 +160,7 @@ function App() {
         signUpFallbackRedirectUrl="https://www.rocketo.co/app-dashboard"
         domain="rocketo.co"
         isSatellite={true}
-        link_domain="www.rocketo.co"
+        linkDomain="www.rocketo.co"
       >
         <AuthProvider>
           <Router>
