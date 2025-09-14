@@ -53,7 +53,13 @@ export class SupabaseSubscriptions implements Subscriptions {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to create checkout session');
+        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+        console.error('❌ Stripe API error response:', {
+          status: response.status,
+          statusText: response.statusText,
+          error: errorData
+        });
+        throw new Error(`Stripe API error (${response.status}): ${errorData.error || response.statusText}`);
       }
 
       const { url } = await response.json();
