@@ -149,6 +149,12 @@ function App() {
   }
 
   console.log("🔍 Rendering ClerkProvider with key:", clerkPubKey?.substring(0, 20) + "...");
+  console.log("🔍 ClerkProvider URLs:", {
+    signInUrl: "/auth/signin",
+    signUpUrl: "/auth/signup",
+    signInFallbackRedirectUrl: "/app-dashboard",
+    signUpFallbackRedirectUrl: "/app-dashboard"
+  });
   
   return (
     <ErrorBoundary>
