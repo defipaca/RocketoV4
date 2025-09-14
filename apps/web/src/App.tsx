@@ -152,9 +152,16 @@ function App() {
   console.log("🔍 ClerkProvider URLs:", {
     signInUrl: "/auth/signin",
     signUpUrl: "/auth/signup",
+    afterSignInUrl: "/app-dashboard",
+    afterSignUpUrl: "/app-dashboard",
     signInFallbackRedirectUrl: "/app-dashboard",
     signUpFallbackRedirectUrl: "/app-dashboard"
   });
+  
+  // Add error boundary for Clerk
+  const handleClerkError = (error: any) => {
+    console.error("🚨 Clerk Error:", error);
+  };
   
   return (
     <ErrorBoundary>
@@ -162,6 +169,8 @@ function App() {
         publishableKey={clerkPubKey}
         signInUrl="/auth/signin"
         signUpUrl="/auth/signup"
+        afterSignInUrl="/app-dashboard"
+        afterSignUpUrl="/app-dashboard"
         signInFallbackRedirectUrl="/app-dashboard"
         signUpFallbackRedirectUrl="/app-dashboard"
       >
