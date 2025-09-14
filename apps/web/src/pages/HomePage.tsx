@@ -324,9 +324,15 @@ export function HomePage() {
         break;
       case 'og_lifetime':
         if (user) {
-          navigate("/startup/subscribe?plan=og_lifetime");
+          // Check if user has startup role, if not redirect to signup with proper redirect
+          if (user.role === "startup_unverified" || user.role === "startup_verified") {
+            navigate("/startup/subscribe?plan=og_lifetime");
+          } else {
+            // User is logged in but not a startup, redirect to signup with proper redirect
+            navigate("/auth/signup?redirect=/startup/subscribe?plan=og_lifetime");
+          }
         } else {
-          navigate("/auth/signup?redirect=og_lifetime");
+          navigate("/auth/signup?redirect=/startup/subscribe?plan=og_lifetime");
         }
         break;
       case 'waitlist':

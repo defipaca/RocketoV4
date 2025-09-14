@@ -1,7 +1,7 @@
 import { SignUp, useAuth as useClerkAuth } from "@clerk/clerk-react";
 import { Building, Rocket, User, AlertCircle } from "lucide-react";
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useAnalytics } from "@rocketo/data";
 
@@ -14,11 +14,15 @@ export function SignUpPage() {
   const { user } = useAuth();
   const { isSignedIn } = useClerkAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { trackConversion, trackUserJourney } = useAnalytics();
+  
+  // Get redirect URL from query params
+  const redirectUrl = searchParams.get('redirect');
 
   // Check if user is already signed up and redirect them
   useEffect(() => {
-    console.log("🔍 SignUpPage - isSignedIn:", isSignedIn, "user:", user);
+    console.log("🔍 SignUpPage - isSignedIn:", isSignedIn, "user:", user, "redirectUrl:", redirectUrl);
     if (isSignedIn && user) {
       console.log("🔍 User already signed up, redirecting based on role");
       setShowAlreadySignedUpAlert(true);
@@ -31,18 +35,16 @@ export function SignUpPage() {
       
       trackUserJourney('registration_complete', {
         user_role: user.clerkRole,
-        redirect_path: user.clerkRole === "startup_unverified" || user.clerkRole === "startup_verified" ? "/startup" : "/community"
+        redirect_path: redirectUrl || (user.clerkRole === "startup_unverified" || user.clerkRole === "startup_verified" ? "/startup" : "/community")
       });
       
-      // Redirect based on user's role
-      const redirectPath = user.clerkRole === "startup_unverified" || user.clerkRole === "startup_verified" 
-        ? "/startup" 
-        : "/community";
+      // Use redirect URL if provided, otherwise redirect based on user's role
+      const finalRedirectPath = redirectUrl || "/app-dashboard";
       setTimeout(() => {
-        navigate("/app-dashboard");
+        navigate(finalRedirectPath);
       }, 3000);
     }
-  }, [isSignedIn, user, navigate, trackConversion, trackUserJourney]);
+  }, [isSignedIn, user, navigate, trackConversion, trackUserJourney, redirectUrl]);
 
   // Store the selected role in localStorage so it can be used during auth sync
   const handleRoleChange = (role: "community" | "startup_unverified") => {
@@ -146,7 +148,7 @@ export function SignUpPage() {
                 headerSubtitle: "hidden",
               },
             }}
-            fallbackRedirectUrl="/app-dashboard"
+            fallbackRedirectUrl={redirectUrl || "/app-dashboard"}
             signInUrl="/app-dashboard"
           />
         </div>

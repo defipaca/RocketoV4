@@ -1,7 +1,7 @@
 import { SignIn, useAuth as useClerkAuth } from "@clerk/clerk-react";
 import { Building, Rocket, User, AlertCircle } from "lucide-react";
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
 export function SignInPage() {
@@ -13,20 +13,22 @@ export function SignInPage() {
   const { user } = useAuth();
   const { isSignedIn } = useClerkAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  
+  // Get redirect URL from query params
+  const redirectUrl = searchParams.get('redirect');
 
   // Check if user is already signed in and redirect them
   useEffect(() => {
     if (isSignedIn && user) {
       setShowAlreadySignedInAlert(true);
-      // Redirect based on user's role
-      const redirectPath = user.clerkRole === "startup_unverified" || user.clerkRole === "startup_verified" 
-        ? "/startup" 
-        : "/community";
+      // Use redirect URL if provided, otherwise redirect based on user's role
+      const finalRedirectPath = redirectUrl || "/app-dashboard";
       setTimeout(() => {
-        navigate("/app-dashboard");
+        navigate(finalRedirectPath);
       }, 3000);
     }
-  }, [isSignedIn, user, navigate]);
+  }, [isSignedIn, user, navigate, redirectUrl]);
 
   // Store the selected role in localStorage so it can be used during auth sync
   const handleRoleChange = (role: "community" | "startup_unverified") => {
@@ -117,7 +119,7 @@ export function SignInPage() {
           <SignIn
             routing="path"
             path="/auth/signin"
-            fallbackRedirectUrl="/app-dashboard"
+            fallbackRedirectUrl={redirectUrl || "/app-dashboard"}
             signUpUrl="/auth/signup"
             appearance={{
               elements: {
