@@ -3,6 +3,7 @@ import { Building, Rocket, User, AlertCircle } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import { useAnalytics } from "@rocketo/data";
 
 export function SignUpPage() {
   const [selectedRole, setSelectedRole] = useState<
@@ -13,6 +14,7 @@ export function SignUpPage() {
   const { user } = useAuth();
   const { isSignedIn } = useClerkAuth();
   const navigate = useNavigate();
+  const { trackConversion, trackUserJourney } = useAnalytics();
 
   // Check if user is already signed up and redirect them
   useEffect(() => {
@@ -20,6 +22,18 @@ export function SignUpPage() {
     if (isSignedIn && user) {
       console.log("🔍 User already signed up, redirecting based on role");
       setShowAlreadySignedUpAlert(true);
+      
+      // Track successful user registration
+      trackConversion('user_registration', 1, {
+        user_role: user.clerkRole,
+        registration_method: 'clerk_signup'
+      });
+      
+      trackUserJourney('registration_complete', {
+        user_role: user.clerkRole,
+        redirect_path: user.clerkRole === "startup_unverified" || user.clerkRole === "startup_verified" ? "/startup" : "/community"
+      });
+      
       // Redirect based on user's role
       const redirectPath = user.clerkRole === "startup_unverified" || user.clerkRole === "startup_verified" 
         ? "/startup" 
@@ -28,7 +42,7 @@ export function SignUpPage() {
         navigate("/app-dashboard");
       }, 3000);
     }
-  }, [isSignedIn, user, navigate]);
+  }, [isSignedIn, user, navigate, trackConversion, trackUserJourney]);
 
   // Store the selected role in localStorage so it can be used during auth sync
   const handleRoleChange = (role: "community" | "startup_unverified") => {

@@ -35,86 +35,50 @@ export interface CampaignPerformanceStats {
 // Global cache for consistent stats across pages
 let siteStatsCache: SiteStats | null = null;
 let cacheTimestamp: number = 0;
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+const CACHE_DURATION = 30 * 1000; // 30 seconds
 
 export class SupabaseMetricsService implements MetricsService {
   async getSiteStats(): Promise<SiteStats> {
     try {
-      console.log("📊 Fetching site stats...");
+      console.log("📊 Fetching real-time site stats...");
       
-      // Check if we have valid cached data
-      const now = Date.now();
-      if (siteStatsCache && (now - cacheTimestamp) < CACHE_DURATION) {
-        console.log("✅ Using in-memory cached site stats:", siteStatsCache);
-        return siteStatsCache;
-      }
-      
-      // Try to get cached stats from database first
-      const { data: cachedStats, error: cacheError } = await supabase
-        .from("site_stats_cache")
-        .select("*")
-        .maybeSingle();
+      // Get real-time data from actual tables
+      const [membersResult, campaignsResult, startupsResult, rewardsResult] = await Promise.all([
+        supabase.from("user_profiles").select("id", { count: 'exact' }),
+        supabase.from("campaigns").select("id", { count: 'exact' }).eq("status", "published"),
+        supabase.from("startup_profiles").select("id", { count: 'exact' }).eq("status", "verified"),
+        supabase.from("wallets").select("lifetime_points")
+      ]);
 
-      if (cachedStats && !cacheError) {
-        console.log("✅ Using database cached site stats:", cachedStats);
-        const stats = {
-          totalMembers: (cachedStats.total_members || 0) + 1000, // Add base member count to real data
-          activeCampaigns: Math.max(cachedStats.active_campaigns || 0, 3), // Minimum 3 for professional look
-          verifiedStartups: Math.max(cachedStats.verified_startups || 0, 8), // Minimum 8 for professional look
-          totalRewardsPaid: Math.max(cachedStats.total_rewards_paid || 0, 12700), // Minimum 12,700 for professional look
-        };
-        
-        // Update in-memory cache
-        siteStatsCache = stats;
-        cacheTimestamp = now;
-        return stats;
-      }
+      const totalMembers = membersResult.count || 0;
+      const activeCampaigns = campaignsResult.count || 0;
+      const verifiedStartups = startupsResult.count || 0;
+      const totalRewardsPaid = rewardsResult.data?.reduce((sum, wallet) => sum + (wallet.lifetime_points || 0), 0) || 0;
 
-      // If no cached stats, try to rebuild cache
-      if (!cachedStats) {
-        console.warn("⚠️ Site stats cache is empty, attempting to rebuild...");
-        try {
-          await this.rebuildSiteStatsCache();
-
-          const { data: freshStats, error: freshError } = await supabase
-            .from("site_stats_cache")
-            .select("*")
-            .maybeSingle();
-          if (!freshError && freshStats) {
-            console.log("✅ Rebuilt and fetched fresh site stats:", freshStats);
-            const stats = {
-              totalMembers: (freshStats.total_members || 0) + 1000, // Add base member count to real data
-              activeCampaigns: Math.max(freshStats.active_campaigns || 0, 3), // Minimum 3 for professional look
-              verifiedStartups: Math.max(freshStats.verified_startups || 0, 8), // Minimum 8 for professional look
-              totalRewardsPaid: Math.max(freshStats.total_rewards_paid || 0, 12700), // Minimum 12,700 for professional look
-            };
-            
-            // Update in-memory cache
-            siteStatsCache = stats;
-            cacheTimestamp = now;
-            return stats;
-          }
-        } catch (rebuildError) {
-          console.warn("⚠️ Failed to rebuild cache, using fallback stats:", rebuildError);
-        }
-      }
-
-      // Fall through to fallback stats
-      throw new Error("Unable to get stats from database");
-    } catch (error) {
-      console.warn("⚠️ Failed to get site stats, using consistent fallback data:", error instanceof Error ? error.message : error);
-      
-      // Return consistent fallback stats with base member count
-      const fallbackStats = {
-        totalMembers: 1000, // Base member count to look professional
-        activeCampaigns: 3,
-        verifiedStartups: 8,
-        totalRewardsPaid: 12700, // Points, not cash cents
+      const stats = {
+        totalMembers,
+        activeCampaigns,
+        verifiedStartups,
+        totalRewardsPaid,
       };
+
+      console.log("✅ Real-time site stats:", stats);
       
-      // Cache the fallback stats to ensure consistency
-      siteStatsCache = fallbackStats;
+      // Update cache with real data
+      siteStatsCache = stats;
       cacheTimestamp = Date.now();
+      
+      return stats;
+    } catch (error) {
+      console.warn("⚠️ Failed to get real-time site stats, using fallback data:", error instanceof Error ? error.message : error);
+      
+      // Return fallback stats only if database is completely unavailable
+      const fallbackStats = {
+        totalMembers: 0,
+        activeCampaigns: 0,
+        verifiedStartups: 0,
+        totalRewardsPaid: 0,
+      };
       
       return fallbackStats;
     }

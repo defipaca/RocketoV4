@@ -1,4 +1,4 @@
-import { campaignsService, submissionsService, profilesService } from "@rocketo/data";
+import { campaignsService, submissionsService, profilesService, useAnalytics } from "@rocketo/data";
 import type { Campaign, Submission, Task, StartupProfile } from "@rocketo/domain";
 import { features } from "@rocketo/config";
 import {
@@ -122,6 +122,7 @@ export function QuestDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { trackConversion, trackUserJourney } = useAnalytics();
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [startup, setStartup] = useState<StartupProfile | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -238,6 +239,22 @@ export function QuestDetailsPage() {
       );
       setSubmissions((prev) => ({ ...prev, [selectedTask.id]: submission }));
       setSelectedTask(null);
+      
+      // Track quest submission analytics
+      trackConversion('quest_submission', selectedTask.rewardPoints, {
+        quest_id: id,
+        task_id: selectedTask.id,
+        task_title: selectedTask.title,
+        reward_points: selectedTask.rewardPoints,
+        submission_method: 'proof_upload'
+      });
+      
+      trackUserJourney('quest_submission_created', {
+        quest_id: id,
+        task_id: selectedTask.id,
+        task_title: selectedTask.title,
+        reward_points: selectedTask.rewardPoints
+      });
     } catch (error: any) {
       console.error("Failed to submit proof:", error);
       alert(error.message);
@@ -272,6 +289,25 @@ export function QuestDetailsPage() {
       }
       
       console.log("🎉 Quick verify successful for task:", taskId);
+      
+      // Track quest completion analytics
+      const task = tasks.find(t => t.id === taskId);
+      if (task) {
+        trackConversion('quest_completion', task.rewardPoints, {
+          quest_id: id,
+          task_id: taskId,
+          task_title: task.title,
+          reward_points: task.rewardPoints,
+          completion_method: 'quick_verify'
+        });
+        
+        trackUserJourney('quest_task_completed', {
+          quest_id: id,
+          task_id: taskId,
+          task_title: task.title,
+          reward_points: task.rewardPoints
+        });
+      }
       
       // Show success notification
       const notification = document.createElement('div');
