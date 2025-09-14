@@ -152,8 +152,6 @@ function App() {
   console.log("🔍 ClerkProvider URLs:", {
     signInUrl: "/auth/signin",
     signUpUrl: "/auth/signup",
-    afterSignInUrl: "/app-dashboard",
-    afterSignUpUrl: "/app-dashboard",
     signInFallbackRedirectUrl: "/app-dashboard",
     signUpFallbackRedirectUrl: "/app-dashboard"
   });
@@ -169,8 +167,6 @@ function App() {
         publishableKey={clerkPubKey}
         signInUrl="/auth/signin"
         signUpUrl="/auth/signup"
-        afterSignInUrl="/app-dashboard"
-        afterSignUpUrl="/app-dashboard"
         signInFallbackRedirectUrl="/app-dashboard"
         signUpFallbackRedirectUrl="/app-dashboard"
       >
