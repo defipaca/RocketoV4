@@ -50,6 +50,13 @@ export class SupabaseMetricsService implements MetricsService {
         supabase.from("wallets").select("lifetime_points")
       ]);
 
+      console.log("📊 Database query results:", {
+        membersResult,
+        campaignsResult,
+        startupsResult,
+        rewardsResult
+      });
+
       const totalMembers = membersResult.count || 0;
       const activeCampaigns = campaignsResult.count || 0;
       const verifiedStartups = startupsResult.count || 0;
@@ -63,6 +70,7 @@ export class SupabaseMetricsService implements MetricsService {
       };
 
       console.log("✅ Real-time site stats:", stats);
+      console.log("📊 Raw member count from DB:", totalMembers);
       
       // Update cache with real data
       siteStatsCache = stats;
@@ -70,7 +78,8 @@ export class SupabaseMetricsService implements MetricsService {
       
       return stats;
     } catch (error) {
-      console.warn("⚠️ Failed to get real-time site stats, using fallback data:", error instanceof Error ? error.message : error);
+      console.error("❌ Failed to get real-time site stats:", error);
+      console.error("❌ Error details:", error instanceof Error ? error.message : error);
       
       // Return fallback stats only if database is completely unavailable
       const fallbackStats = {
@@ -80,6 +89,7 @@ export class SupabaseMetricsService implements MetricsService {
         totalRewardsPaid: 0,
       };
       
+      console.log("⚠️ Using fallback stats:", fallbackStats);
       return fallbackStats;
     }
   }
