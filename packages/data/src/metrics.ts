@@ -1,5 +1,5 @@
 import type { MetricsService, SiteStats } from "@rocketo/domain";
-import { supabase } from "./client";
+import { supabase, createServiceRoleClient } from "./client";
 
 export interface QuestCompletionStats {
   totalQuests: number;
@@ -42,12 +42,15 @@ export class SupabaseMetricsService implements MetricsService {
     try {
       console.log("📊 Fetching real-time site stats...");
       
+      // Use service role client to bypass RLS for accurate counts
+      const serviceClient = createServiceRoleClient();
+      
       // Get real-time data from actual tables
       const [membersResult, campaignsResult, startupsResult, rewardsResult] = await Promise.all([
-        supabase.from("user_profiles").select("id", { count: 'exact' }),
-        supabase.from("campaigns").select("id", { count: 'exact' }).eq("status", "published"),
-        supabase.from("startup_profiles").select("id", { count: 'exact' }).eq("status", "verified"),
-        supabase.from("wallets").select("lifetime_points")
+        serviceClient.from("user_profiles").select("id", { count: 'exact' }),
+        serviceClient.from("campaigns").select("id", { count: 'exact' }).eq("status", "published"),
+        serviceClient.from("startup_profiles").select("id", { count: 'exact' }).eq("status", "verified"),
+        serviceClient.from("wallets").select("lifetime_points")
       ]);
 
       console.log("📊 Database query results:", {
@@ -71,6 +74,7 @@ export class SupabaseMetricsService implements MetricsService {
 
       console.log("✅ Real-time site stats:", stats);
       console.log("📊 Raw member count from DB:", totalMembers);
+      console.log("📊 Total members (with base):", stats.totalMembers);
       
       // Update cache with real data
       siteStatsCache = stats;

@@ -2,7 +2,7 @@ import { useAuth as useClerkAuth, useUser } from "@clerk/clerk-react";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { emailService } from "@rocketo/services";
 import { features } from "@rocketo/config";
-import { profilesService } from "@rocketo/data";
+import { profilesService, metricsService } from "@rocketo/data";
 
 interface User {
   id: string;
@@ -205,6 +205,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 username: authUser.email.split('@')[0]
               });
               console.log("✅ User profile created in database");
+              
+              // Force refresh site stats cache after creating new user profile
+              try {
+                console.log("🔄 Refreshing site stats cache after new user creation...");
+                await metricsService.rebuildSiteStatsCache();
+                console.log("✅ Site stats cache refreshed");
+              } catch (cacheError) {
+                console.warn("⚠️ Failed to refresh site stats cache:", cacheError);
+              }
             }
           } catch (error) {
             console.error("❌ Failed to create/update user profile:", error);
