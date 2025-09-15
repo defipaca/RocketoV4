@@ -12,8 +12,8 @@ import {
   Globe,
   Gamepad2
 } from "lucide-react";
-import { profilesService, campaignsService } from "@rocketo/data";
-import type { StartupProfile, Campaign } from "@rocketo/domain";
+import { profilesService, campaignsService, submissionsService } from "@rocketo/data";
+import type { StartupProfile, Campaign, Submission } from "@rocketo/domain";
 
 console.log("📁 ProjectPage.tsx file loaded");
 
@@ -24,7 +24,9 @@ export function ProjectPage() {
   const navigate = useNavigate();
   const [project, setProject] = useState<StartupProfile | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showSubmissions, setShowSubmissions] = useState(false);
 
   console.log("🚀 ProjectPage component rendered with id:", id);
 
@@ -50,6 +52,9 @@ export function ProjectPage() {
         const campaignData = await campaignsService.listByStartup(projectData.id);
         console.log("📊 Campaigns loaded:", campaignData);
         setCampaigns(campaignData);
+
+        // Load submissions for all campaigns
+        await loadSubmissions(campaignData);
       } else {
         console.log("⚠️ No project data found, using fallback");
         setProject(getDemoProject(id!));
@@ -62,6 +67,27 @@ export function ProjectPage() {
       setCampaigns(getDemoCampaigns(id!));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadSubmissions = async (campaigns: Campaign[]) => {
+    try {
+      console.log("📊 Loading submissions for campaigns:", campaigns.map(c => c.id));
+      
+      // Load submissions for all campaigns
+      const allSubmissions: Submission[] = [];
+      for (const campaign of campaigns) {
+        const campaignSubmissions = await submissionsService.listSubmissions({
+          campaignId: campaign.id
+        });
+        allSubmissions.push(...campaignSubmissions);
+      }
+      
+      console.log("📊 Total submissions loaded:", allSubmissions.length);
+      setSubmissions(allSubmissions);
+    } catch (error) {
+      console.error("❌ Failed to load submissions:", error);
+      setSubmissions([]);
     }
   };
 
@@ -357,9 +383,9 @@ export function ProjectPage() {
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-blue-400 mb-1">
-                  {project.status === 'verified' ? '✓' : '⏳'}
+                  {submissions.length}
                 </div>
-                <div className="text-sm text-gray-400">Status</div>
+                <div className="text-sm text-gray-400">Total Submissions</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-purple-400 mb-1">
@@ -376,6 +402,105 @@ export function ProjectPage() {
             </div>
           </CardContent>
         </Card>
+
+        {/* User Submissions & Feedback */}
+        {submissions.length > 0 && (
+          <Card className="bg-gray-800/40 backdrop-blur-sm border border-gray-700 mt-8">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                  <Users className="h-6 w-6 text-emerald-400" />
+                  <h3 className="text-xl font-bold text-white">User Submissions & Feedback</h3>
+                  <span className="px-2 py-1 bg-emerald-500/20 text-emerald-300 rounded-full text-sm font-bold border border-emerald-500/50">
+                    {submissions.length}
+                  </span>
+                </div>
+                <Button
+                  onClick={() => setShowSubmissions(!showSubmissions)}
+                  variant="outline"
+                  className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                >
+                  {showSubmissions ? 'Hide' : 'Show'} Submissions
+                </Button>
+              </div>
+
+              {showSubmissions && (
+                <div className="space-y-4">
+                  {submissions.map((submission) => (
+                    <div
+                      key={submission.id}
+                      className="bg-gray-700/50 rounded-lg p-4 border border-gray-600/30"
+                    >
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                            <span className="text-white text-sm font-bold">
+                              {submission.userId?.charAt(0).toUpperCase() || 'U'}
+                            </span>
+                          </div>
+                          <div>
+                            <p className="text-white font-medium">User {submission.userId?.slice(-6) || 'Unknown'}</p>
+                            <p className="text-gray-400 text-sm">
+                              {new Date(submission.createdAt).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+                        <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                          submission.status === 'approved' 
+                            ? 'bg-green-500/20 text-green-300 border border-green-500/50'
+                            : submission.status === 'rejected'
+                            ? 'bg-red-500/20 text-red-300 border border-red-500/50'
+                            : 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/50'
+                        }`}>
+                          {submission.status}
+                        </span>
+                      </div>
+
+                      {submission.proofText && (
+                        <div className="mb-3">
+                          <p className="text-gray-300 text-sm mb-1 font-medium">Feedback:</p>
+                          <p className="text-gray-400 bg-gray-800/50 rounded p-3 text-sm">
+                            {submission.proofText}
+                          </p>
+                        </div>
+                      )}
+
+                      {submission.proofUrl && (
+                        <div className="mb-3">
+                          <p className="text-gray-300 text-sm mb-1 font-medium">Proof Link:</p>
+                          <a
+                            href={submission.proofUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-400 hover:text-blue-300 text-sm break-all"
+                          >
+                            {submission.proofUrl}
+                          </a>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4 text-sm text-gray-400">
+                          <span>Task: {submission.taskId?.slice(-6) || 'Unknown'}</span>
+                          {submission.rewardPoints && (
+                            <span className="text-emerald-400 font-medium">
+                              {submission.rewardPoints} points
+                            </span>
+                          )}
+                        </div>
+                        {submission.reviewNote && (
+                          <p className="text-gray-400 text-sm italic">
+                            Note: {submission.reviewNote}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

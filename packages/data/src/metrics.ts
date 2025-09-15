@@ -56,7 +56,7 @@ export class SupabaseMetricsService implements MetricsService {
       const totalRewardsPaid = rewardsResult.data?.reduce((sum, wallet) => sum + (wallet.lifetime_points || 0), 0) || 0;
 
       const stats = {
-        totalMembers: totalMembers + 1000, // Base 1000 members + organic growth
+        totalMembers: totalMembers, // Use real count from database
         activeCampaigns,
         verifiedStartups,
         totalRewardsPaid,
@@ -74,7 +74,7 @@ export class SupabaseMetricsService implements MetricsService {
       
       // Return fallback stats only if database is completely unavailable
       const fallbackStats = {
-        totalMembers: 1000, // Base 1000 members even in fallback
+        totalMembers: 0, // Show 0 if database is unavailable
         activeCampaigns: 0,
         verifiedStartups: 0,
         totalRewardsPaid: 0,
