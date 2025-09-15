@@ -262,37 +262,22 @@ export class EmailService {
   // Send welcome email
   async sendWelcomeEmail(data: WelcomeEmailData): Promise<boolean> {
     try {
-      const template = this.generateWelcomeEmail(data);
-      
-      console.log('📧 Sending Welcome Email via SendGrid:', {
+      console.log('📧 Sending Welcome Email via API:', {
         to: data.recipient.email,
-        subject: template.subject,
         role: data.userRole
       });
 
-      // Check if SendGrid API key is configured
-      if (!this.apiKey) {
-        console.warn('⚠️ SendGrid API key not configured, email will not be sent');
-        return false;
-      }
-
-      // Send email via SendGrid
-      const response = await fetch('https://api.sendgrid.com/v3/mail/send', {
+      // Send email via our server-side API
+      const response = await fetch('/api/send-email', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          personalizations: [{
-            to: [{ email: data.recipient.email, name: data.recipient.name || data.recipient.email.split('@')[0] }],
-            subject: template.subject,
-          }],
-          from: { email: this.fromEmail, name: 'Rocketo Team' },
-          content: [
-            { type: 'text/plain', value: template.text },
-            { type: 'text/html', value: template.html },
-          ],
+          type: 'welcome',
+          recipient: data.recipient,
+          userRole: data.userRole,
+          firstName: data.firstName,
         }),
       });
 
@@ -300,8 +285,8 @@ export class EmailService {
         console.log('✅ Welcome email sent successfully to:', data.recipient.email);
         return true;
       } else {
-        const errorText = await response.text();
-        console.error('❌ SendGrid API error:', response.status, errorText);
+        const errorData = await response.json();
+        console.error('❌ Email API error:', response.status, errorData);
         return false;
       }
     } catch (error) {
@@ -313,35 +298,23 @@ export class EmailService {
   // Send notification email
   async sendNotificationEmail(recipient: EmailRecipient, subject: string, message: string): Promise<boolean> {
     try {
-      console.log('📧 Sending Notification Email via SendGrid:', {
+      console.log('📧 Sending Notification Email via API:', {
         to: recipient.email,
         subject,
         message: message.substring(0, 100) + '...'
       });
 
-      // Check if SendGrid API key is configured
-      if (!this.apiKey) {
-        console.warn('⚠️ SendGrid API key not configured, email will not be sent');
-        return false;
-      }
-
-      // Send email via SendGrid
-      const response = await fetch('https://api.sendgrid.com/v3/mail/send', {
+      // Send email via our server-side API
+      const response = await fetch('/api/send-email', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          personalizations: [{
-            to: [{ email: recipient.email, name: recipient.name || recipient.email.split('@')[0] }],
-            subject: subject,
-          }],
-          from: { email: this.fromEmail, name: 'Rocketo Team' },
-          content: [
-            { type: 'text/plain', value: message },
-            { type: 'text/html', value: `<p>${message.replace(/\n/g, '<br>')}</p>` },
-          ],
+          type: 'notification',
+          recipient: recipient,
+          subject: subject,
+          message: message,
         }),
       });
 
@@ -349,8 +322,8 @@ export class EmailService {
         console.log('✅ Notification email sent successfully to:', recipient.email);
         return true;
       } else {
-        const errorText = await response.text();
-        console.error('❌ SendGrid API error:', response.status, errorText);
+        const errorData = await response.json();
+        console.error('❌ Email API error:', response.status, errorData);
         return false;
       }
     } catch (error) {
