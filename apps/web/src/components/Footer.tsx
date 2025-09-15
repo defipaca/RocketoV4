@@ -90,7 +90,9 @@ export function Footer() {
               </p>
               <div className="flex space-x-4">
                 <a
-                  href="#"
+                  href="https://x.com/rocketoco"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-10 h-10 bg-gray-800 hover:bg-blue-600 rounded-lg flex items-center justify-center transition-colors duration-200 group"
                 >
                   <Twitter className="h-5 w-5 text-gray-400 group-hover:text-white" />
