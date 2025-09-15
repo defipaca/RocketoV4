@@ -25,6 +25,7 @@ import {
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { emailService } from "@rocketo/services";
 
 interface QuestData {
   id: string;
@@ -48,6 +49,51 @@ export function HomePage() {
   const [, setLoading] = useState(true);
   
   const { trackClick, trackPageView, trackConversion, trackUserJourney } = useAnalytics();
+  
+  // Temporary email test function
+  const testEmails = async () => {
+    const testEmail = 'yunhanwongg@gmail.com';
+    console.log('🧪 Testing all email templates...');
+    
+    try {
+      // Test Community Email
+      console.log('📧 Sending Community email...');
+      await emailService.sendWelcomeEmail({
+        recipient: { email: testEmail, name: 'Yunhan' },
+        userRole: 'community',
+        firstName: 'Yunhan'
+      });
+      
+      // Wait 2 seconds
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Test Startup Email
+      console.log('📧 Sending Startup email...');
+      await emailService.sendWelcomeEmail({
+        recipient: { email: testEmail, name: 'Yunhan' },
+        userRole: 'startup_verified',
+        firstName: 'Yunhan'
+      });
+      
+      // Wait 2 seconds
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Test Notification Email
+      console.log('📧 Sending Notification email...');
+      await emailService.sendNotificationEmail(
+        { email: testEmail, name: 'Yunhan' },
+        '🎉 Test Notification from Rocketo',
+        'This is a test notification email to show you how our notification system works. You can reply to this email with any feedback!'
+      );
+      
+      console.log('✅ All test emails sent! Check yunhanwongg@gmail.com');
+      alert('✅ All test emails sent! Check yunhanwongg@gmail.com');
+      
+    } catch (error) {
+      console.error('❌ Error sending test emails:', error);
+      alert('❌ Error sending test emails: ' + error.message);
+    }
+  };
 
   useEffect(() => {
     // Track page view with marketing attribution
@@ -446,6 +492,20 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* TEMPORARY EMAIL TEST BUTTON - FOR PRODUCTION TESTING */}
+      {user && (
+        <section className="py-4 bg-red-900/20 border border-red-500/30">
+          <div className="container mx-auto px-4 text-center">
+            <p className="text-red-300 text-sm mb-2">🧪 TEMPORARY TEST BUTTON - PRODUCTION</p>
+            <Button 
+              onClick={testEmails}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              📧 Test All Email Templates
+            </Button>
+          </div>
+        </section>
+      )}
 
       {/* Live Campaigns Section */}
       <section className="relative overflow-hidden py-8 lg:py-12 transition-all duration-700 ease-in-out">

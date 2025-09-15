@@ -80,9 +80,15 @@ export class EmailService {
                   <a href="${window.location.origin}/community" class="button">Start Your First Quest</a>
                 </div>
                 
+                <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 20px; margin: 20px 0; text-align: center;">
+                  <h3 style="color: #92400e; margin: 0 0 10px 0;">🎉 You're a Beta Pioneer!</h3>
+                  <p style="color: #92400e; margin: 0;"><strong>Thank you for your early support!</strong> You're among the first to experience Rocketo. Stay tuned for our full launch with even more exciting features!</p>
+                </div>
+                
                 <p><strong>Beta Launch Special:</strong> All features are currently free during our beta testing phase!</p>
               </div>
               <div class="footer">
+                <p><strong>We'd love your feedback!</strong> Reply to this email with any thoughts, suggestions, or issues you encounter.</p>
                 <p>Questions? Reply to this email or visit our help center.</p>
                 <p>© 2024 Rocketo. All rights reserved.</p>
               </div>
@@ -103,7 +109,12 @@ export class EmailService {
           
           Start your first quest: ${window.location.origin}/community
           
+          🎉 You're a Beta Pioneer!
+          Thank you for your early support! You're among the first to experience Rocketo. Stay tuned for our full launch with even more exciting features!
+          
           Beta Launch Special: All features are currently free during our beta testing phase!
+          
+          We'd love your feedback! Reply to this email with any thoughts, suggestions, or issues you encounter.
           
           Questions? Reply to this email.
           
@@ -159,9 +170,15 @@ export class EmailService {
                   <a href="${window.location.origin}/startup" class="button">Create Your First Campaign</a>
                 </div>
                 
+                <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 20px; margin: 20px 0; text-align: center;">
+                  <h3 style="color: #92400e; margin: 0 0 10px 0;">🎉 You're a Beta Pioneer!</h3>
+                  <p style="color: #92400e; margin: 0;"><strong>Thank you for your early support!</strong> You're among the first to experience Rocketo. Stay tuned for our full launch with even more exciting features!</p>
+                </div>
+                
                 <p><strong>Beta Launch Special:</strong> All features are currently available to everyone during our beta testing phase!</p>
               </div>
               <div class="footer">
+                <p><strong>We'd love your feedback!</strong> Reply to this email with any thoughts, suggestions, or issues you encounter.</p>
                 <p>Questions? Reply to this email or visit our help center.</p>
                 <p>© 2024 Rocketo. All rights reserved.</p>
               </div>
@@ -182,7 +199,12 @@ export class EmailService {
           
           Create your first campaign: ${window.location.origin}/startup
           
+          🎉 You're a Beta Pioneer!
+          Thank you for your early support! You're among the first to experience Rocketo. Stay tuned for our full launch with even more exciting features!
+          
           Beta Launch Special: All features are currently available during our beta testing phase!
+          
+          We'd love your feedback! Reply to this email with any thoughts, suggestions, or issues you encounter.
           
           Questions? Reply to this email.
           
@@ -207,7 +229,12 @@ export class EmailService {
             <h1>🚀 Welcome to Rocketo!</h1>
             <p>Hi ${name},</p>
             <p>Welcome to the future of community-led growth!</p>
+            <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 20px; margin: 20px 0; text-align: center;">
+              <h3 style="color: #92400e; margin: 0 0 10px 0;">🎉 You're a Beta Pioneer!</h3>
+              <p style="color: #92400e; margin: 0;"><strong>Thank you for your early support!</strong> You're among the first to experience Rocketo. Stay tuned for our full launch with even more exciting features!</p>
+            </div>
             <p>Get started: <a href="${window.location.origin}">${window.location.origin}</a></p>
+            <p><strong>We'd love your feedback!</strong> Reply to this email with any thoughts, suggestions, or issues you encounter.</p>
             <p>© 2024 Rocketo. All rights reserved.</p>
           </div>
         </body>
@@ -220,7 +247,12 @@ export class EmailService {
         
         Welcome to the future of community-led growth!
         
+        🎉 You're a Beta Pioneer!
+        Thank you for your early support! You're among the first to experience Rocketo. Stay tuned for our full launch with even more exciting features!
+        
         Get started: ${window.location.origin}
+        
+        We'd love your feedback! Reply to this email with any thoughts, suggestions, or issues you encounter.
         
         © 2024 Rocketo. All rights reserved.
       `

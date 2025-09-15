@@ -64,15 +64,19 @@ export function QuestDetailsPage() {
           setIsOwner(user.role === "startup_verified" || user.role === "startup_unverified");
         }
 
-        // Load user submissions for each task
-        if (user && !isOwner) {
+        // Load user submissions for tasks in THIS quest only
+        if (user && !isOwner && tasksData && tasksData.length > 0) {
+          const taskIds = tasksData.map(task => task.id);
           const userSubmissions = await submissionsService.listSubmissions({
             userId: user.id,
           });
 
           const submissionMap: Record<string, Submission> = {};
           userSubmissions.forEach((sub) => {
-            submissionMap[sub.taskId] = sub;
+            // Only include submissions for tasks in this quest
+            if (taskIds.includes(sub.taskId)) {
+              submissionMap[sub.taskId] = sub;
+            }
           });
           setSubmissions(submissionMap);
         }
@@ -227,17 +231,23 @@ export function QuestDetailsPage() {
 
   const getCompletionStats = () => {
     const totalTasks = tasks.length;
-    // Only count actually approved submissions as completed
-    const completedTasks = Object.values(submissions).filter(
-      sub => sub.status === "approved"
-    ).length;
+    
+    // Only count approved submissions for tasks in THIS quest
+    const completedTasks = tasks.filter(task => {
+      const submission = submissions[task.id];
+      return submission && submission.status === "approved";
+    }).length;
+    
     const totalPoints = tasks.reduce((sum, task) => sum + task.rewardPoints, 0);
-    const earnedPoints = Object.entries(submissions)
-      .filter(([_, sub]) => sub.status === "approved")
-      .reduce((sum, [taskId, _]) => {
-        const task = tasks.find(t => t.id === taskId);
-        return sum + (task?.rewardPoints || 0);
-      }, 0);
+    
+    // Only count points from approved submissions for tasks in THIS quest
+    const earnedPoints = tasks.reduce((sum, task) => {
+      const submission = submissions[task.id];
+      if (submission && submission.status === "approved") {
+        return sum + task.rewardPoints;
+      }
+      return sum;
+    }, 0);
 
     return { totalTasks, completedTasks, totalPoints, earnedPoints };
   };
