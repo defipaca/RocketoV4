@@ -1,9 +1,7 @@
 import {
   ArrowRight,
   Award,
-  Github,
   Heart,
-  Linkedin,
   Mail,
   Rocket,
   Shield,
@@ -98,16 +96,10 @@ export function Footer() {
                   <Twitter className="h-5 w-5 text-gray-400 group-hover:text-white" />
                 </a>
                 <a
-                  href="#"
+                  href="mailto:rocketogrowth@gmail.com"
                   className="w-10 h-10 bg-gray-800 hover:bg-blue-600 rounded-lg flex items-center justify-center transition-colors duration-200 group"
                 >
-                  <Linkedin className="h-5 w-5 text-gray-400 group-hover:text-white" />
-                </a>
-                <a
-                  href="#"
-                  className="w-10 h-10 bg-gray-800 hover:bg-gray-600 rounded-lg flex items-center justify-center transition-colors duration-200 group"
-                >
-                  <Github className="h-5 w-5 text-gray-400 group-hover:text-white" />
+                  <Mail className="h-5 w-5 text-gray-400 group-hover:text-white" />
                 </a>
               </div>
             </div>
