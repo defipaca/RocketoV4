@@ -215,6 +215,52 @@ export class SupabaseProfiles implements Profiles {
     }
   }
 
+  async createUserProfile(input: {
+    userId: string;
+    role: string;
+    email: string;
+    username?: string;
+  }): Promise<UserProfile> {
+    try {
+      console.log("📝 Creating user profile:", input);
+      
+      const { data, error } = await supabase
+        .from("user_profiles")
+        .insert({
+          user_id: input.userId,
+          role: input.role,
+          username: input.username || input.email.split('@')[0],
+          avatar_url: null,
+          og_badge: false,
+          verified_socials: {}
+        })
+        .select()
+        .single();
+
+      if (error) {
+        console.error("❌ Error creating user profile:", error);
+        throw error;
+      }
+
+      console.log("✅ User profile created:", data);
+
+      return {
+        id: data.id,
+        userId: data.user_id,
+        role: data.role,
+        username: data.username,
+        avatarUrl: data.avatar_url,
+        ogBadge: data.og_badge || false,
+        verifiedSocials: data.verified_socials,
+        createdAt: new Date(data.created_at),
+        updatedAt: new Date(data.updated_at),
+      };
+    } catch (error) {
+      console.error("❌ Failed to create user profile:", error);
+      throw error;
+    }
+  }
+
   async updateUserProfile(
     userId: string,
     updates: Partial<UserProfile>

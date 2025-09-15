@@ -2,6 +2,7 @@ import { useAuth as useClerkAuth, useUser } from "@clerk/clerk-react";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { emailService } from "@rocketo/services";
 import { features } from "@rocketo/config";
+import { profilesService } from "@rocketo/data";
 
 interface User {
   id: string;
@@ -179,6 +180,40 @@ export function AuthProvider({ children }: AuthProviderProps) {
           role: authUser.clerkRole,
           isAdmin
         });
+
+        // Create user profile in database if it doesn't exist
+        const createUserProfile = async () => {
+          try {
+            console.log("📝 Checking if user profile exists in database...");
+            
+            // First check if profile already exists
+            const existingProfile = await profilesService.getUserProfile(authUser.id);
+            
+            if (existingProfile) {
+              console.log("✅ User profile already exists, updating role if needed");
+              // Update role if it changed
+              if (existingProfile.role !== finalRole) {
+                await profilesService.updateUserProfile(authUser.id, { role: finalRole as any });
+                console.log("✅ User profile role updated");
+              }
+            } else {
+              console.log("📝 Creating new user profile in database...");
+              await profilesService.createUserProfile({
+                userId: authUser.id,
+                role: finalRole as any,
+                email: authUser.email,
+                username: authUser.email.split('@')[0]
+              });
+              console.log("✅ User profile created in database");
+            }
+          } catch (error) {
+            console.error("❌ Failed to create/update user profile:", error);
+            // Don't throw error - let user continue even if profile creation fails
+          }
+        };
+
+        // Create user profile in database
+        createUserProfile();
 
         // Send welcome email for new users
         const isNewUser = !localStorage.getItem(`user_${authUser.id}_welcome_sent`);
