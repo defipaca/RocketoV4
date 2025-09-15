@@ -6,7 +6,7 @@ import type {
   UserProfile,
 } from "@rocketo/domain";
 import { eventEmitter } from "@rocketo/services";
-import { supabase } from "./client";
+import { supabase, createAuthenticatedSupabaseClient } from "./client";
 
 export class SupabaseProfiles implements Profiles {
   async requestStartupVerification(
@@ -186,14 +186,17 @@ export class SupabaseProfiles implements Profiles {
 
   async getUserProfile(userId: string): Promise<UserProfile | null> {
     try {
-      const { data, error } = await supabase
+      // Use authenticated client to bypass RLS
+      const authenticatedClient = createAuthenticatedSupabaseClient(userId);
+      
+      const { data, error } = await authenticatedClient
         .from("user_profiles")
         .select("*")
         .eq("user_id", userId)
         .single();
 
       if (error) {
-      console.error("Error fetching startup:", error);
+      console.error("Error fetching user profile:", error);
       return null;
     }
 
@@ -224,7 +227,10 @@ export class SupabaseProfiles implements Profiles {
     try {
       console.log("📝 Creating user profile:", input);
       
-      const { data, error } = await supabase
+      // Use authenticated client to bypass RLS
+      const authenticatedClient = createAuthenticatedSupabaseClient(input.userId);
+      
+      const { data, error } = await authenticatedClient
         .from("user_profiles")
         .insert({
           user_id: input.userId,
