@@ -129,6 +129,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         
         const isAdmin = userEmail === "admin@rocketo.com" || 
                        userEmail === "rocketoco@gmail.com" || // Your admin email
+                       userEmail === "rocketogrowth@gmail.com" || // Growth admin email
                        userEmail?.includes("rocketoco") || // Any email with "rocketoco"
                        clerkUser.id === "user_2abc123" || // Replace with your admin user ID
                        userEmail?.includes("admin") || // Any email with "admin"
