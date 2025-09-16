@@ -35,19 +35,30 @@ export function EditCampaignPage() {
   const [taskForms, setTaskForms] = useState<TaskForm[]>([]);
 
   useEffect(() => {
+    console.log("🔍 EditCampaignPage useEffect triggered with ID:", id);
     if (id) {
       loadCampaignData();
+    } else {
+      console.log("❌ No campaign ID in useEffect");
     }
   }, [id]);
 
   const loadCampaignData = async () => {
-    if (!id) return;
+    if (!id) {
+      console.log("❌ No campaign ID provided");
+      return;
+    }
+
+    console.log("🔍 Loading campaign data for ID:", id);
 
     try {
       const [campaignData, tasksData] = await Promise.all([
         campaignsService.getCampaign(id),
         campaignsService.getCampaignTasks(id),
       ]);
+
+      console.log("🔍 Campaign data loaded:", campaignData);
+      console.log("🔍 Tasks data loaded:", tasksData);
 
       if (!campaignData) {
         navigate("/startup");
@@ -65,7 +76,11 @@ export function EditCampaignPage() {
       setTitle(campaignData.title);
       setSummary(campaignData.summary);
       setDetailsMd(campaignData.detailsMd);
-      setBudgetPoints(campaignData.budgetPoints);
+      
+      // Ensure budget points is set correctly - use fallback if needed
+      const budgetPointsValue = campaignData.budgetPoints || 500;
+      console.log("  - Setting budget points to:", budgetPointsValue);
+      setBudgetPoints(budgetPointsValue);
 
       // Convert tasks to form format
       const taskForms = tasksData?.map(task => ({
