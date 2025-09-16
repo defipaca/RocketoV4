@@ -70,8 +70,8 @@ export function QuestDetailsPage() {
         }
         
         // Check if user is the owner of this campaign
-        if (user && campaignData) {
-          const ownerCheck = user.id === campaignData.startupId;
+        if (user && campaignData && startup) {
+          const ownerCheck = startup.ownerUserId === user.id;
           setIsOwner(ownerCheck);
           
           // Load submissions based on user role

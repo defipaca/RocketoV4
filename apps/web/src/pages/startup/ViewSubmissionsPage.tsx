@@ -39,13 +39,15 @@ export function ViewSubmissionsPage() {
 
       // Check if user is the owner of this campaign
       if (campaignData && user) {
-        setIsOwner(user.id === campaignData.startupId);
+        // First, get the startup profile to check ownership
+        const startupProfile = await profilesService.getStartup(campaignData.startupId);
+        setStartup(startupProfile);
         
-        // Only load data if user is the owner
-        if (user.id === campaignData.startupId) {
-          const startupProfile = await profilesService.getStartup(campaignData.startupId);
-          setStartup(startupProfile);
-        } else {
+        // Check if the current user is the owner of the startup that owns this campaign
+        const isOwnerCheck = startupProfile && startupProfile.ownerUserId === user.id;
+        setIsOwner(isOwnerCheck);
+        
+        if (!isOwnerCheck) {
           // User is not the owner, redirect them
           console.warn("User is not the owner of this campaign, redirecting...");
           navigate("/startup");
@@ -54,7 +56,7 @@ export function ViewSubmissionsPage() {
       }
 
       // Load tasks and submissions only if user is owner
-      if (campaignData && isOwner) {
+      if (campaignData && startupProfile && startupProfile.ownerUserId === user.id) {
         // Load tasks for this campaign
         const tasksData = await campaignsService.getCampaignTasks(campaignData.id);
         setTasks(tasksData);
