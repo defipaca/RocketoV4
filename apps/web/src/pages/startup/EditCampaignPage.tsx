@@ -78,7 +78,14 @@ export function EditCampaignPage() {
       setDetailsMd(campaignData.detailsMd);
       
       // Ensure budget points is set correctly - use fallback if needed
-      const budgetPointsValue = campaignData.budgetPoints || 500;
+      let budgetPointsValue = campaignData.budgetPoints || 500;
+      
+      // If budget points is unreasonably low, set to a reasonable default
+      if (budgetPointsValue < 100) {
+        console.log("  - Budget points too low, setting to 500");
+        budgetPointsValue = 500;
+      }
+      
       console.log("  - Setting budget points to:", budgetPointsValue);
       setBudgetPoints(budgetPointsValue);
 

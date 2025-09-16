@@ -466,6 +466,9 @@ async deleteTask(taskId: string): Promise<void> {
       console.log("  - Raw data from DB:", data);
       console.log("  - budget_points from DB:", data.budget_points);
       console.log("  - budget_points type:", typeof data.budget_points);
+      console.log("  - Campaign title:", data.title);
+      console.log("  - Campaign ID:", data.id);
+      console.log("  - All campaign fields:", Object.keys(data));
 
       return {
         id: data.id,
