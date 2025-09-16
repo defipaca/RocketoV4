@@ -86,10 +86,47 @@ export function EditCampaignPage() {
   const handleSaveCampaign = async () => {
     if (!campaign || !user) return;
 
+    // Validate form data
+    if (!title.trim()) {
+      alert("Please enter a campaign title.");
+      return;
+    }
+
+    if (!summary.trim()) {
+      alert("Please enter a campaign summary.");
+      return;
+    }
+
+    if (budgetPoints < 100 || budgetPoints > 5000) {
+      alert("Budget must be between 100 and 5000 points.");
+      return;
+    }
+
+    // Validate tasks
+    for (let i = 0; i < taskForms.length; i++) {
+      const task = taskForms[i];
+      if (!task.title.trim()) {
+        alert(`Please enter a title for Task ${i + 1}.`);
+        return;
+      }
+      if (!task.instructionsMd.trim()) {
+        alert(`Please enter instructions for Task ${i + 1}.`);
+        return;
+      }
+      if (task.rewardPoints < 10 || task.rewardPoints > 500) {
+        alert(`Task ${i + 1} reward points must be between 10 and 500.`);
+        return;
+      }
+      if (task.maxCompletions < 1) {
+        alert(`Task ${i + 1} max completions must be at least 1.`);
+        return;
+      }
+    }
+
     // Validate that total task points don't exceed budget
     const totalAllocatedPoints = taskForms.reduce((sum, task) => sum + (task.rewardPoints * task.maxCompletions), 0);
     if (totalAllocatedPoints > budgetPoints) {
-      alert(`Cannot save: Total task points (${totalAllocatedPoints}) exceed your budget (${budgetPoints} points). Please reduce task points or increase your budget.`);
+      alert(`Cannot save: Total task points (${totalAllocatedPoints.toLocaleString()}) exceed your budget (${budgetPoints.toLocaleString()} points). Please reduce task points or increase your budget.`);
       return;
     }
 
@@ -301,8 +338,15 @@ export function EditCampaignPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Follow us on X for exclusive updates"
-                className="bg-gray-700/80 border-purple-500/50 text-white placeholder-gray-400 focus:border-purple-400 transition-all duration-300"
+                className={`bg-gray-700/80 border-purple-500/50 text-white placeholder-gray-400 focus:border-purple-400 transition-all duration-300 ${
+                  !title.trim() ? "border-red-500/50 focus:border-red-400" : ""
+                }`}
               />
+              {!title.trim() && (
+                <p className="text-red-400 text-xs mt-1">
+                  Campaign title is required
+                </p>
+              )}
             </div>
 
             <div className="md:col-span-2">
@@ -314,8 +358,15 @@ export function EditCampaignPage() {
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder="Brief, engaging description that attracts community members..."
                 rows={2}
-                className="bg-gray-700/80 border-cyan-500/50 text-white placeholder-gray-400 focus:border-cyan-400 transition-all duration-300"
+                className={`bg-gray-700/80 border-cyan-500/50 text-white placeholder-gray-400 focus:border-cyan-400 transition-all duration-300 ${
+                  !summary.trim() ? "border-red-500/50 focus:border-red-400" : ""
+                }`}
               />
+              {!summary.trim() && (
+                <p className="text-red-400 text-xs mt-1">
+                  Campaign summary is required
+                </p>
+              )}
             </div>
 
             <div className="md:col-span-2">
@@ -351,25 +402,64 @@ export function EditCampaignPage() {
                   const totalAllocatedPoints = taskForms.reduce((sum, task) => sum + (task.rewardPoints * task.maxCompletions), 0);
                   const remainingPoints = budgetPoints - totalAllocatedPoints;
                   const isOverBudget = totalAllocatedPoints > budgetPoints;
+                  const usagePercentage = budgetPoints > 0 ? (totalAllocatedPoints / budgetPoints) * 100 : 0;
                   
                   return (
                     <div className="mt-2">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-gray-300">Allocated:</span>
-                        <span className={isOverBudget ? "text-red-400 font-bold" : "text-green-400"}>
-                          {totalAllocatedPoints.toLocaleString()} points
-                        </span>
+                      {/* Progress Bar */}
+                      <div className="mb-2">
+                        <div className="flex justify-between text-xs mb-1">
+                          <span className="text-gray-300">Budget Usage</span>
+                          <span className={isOverBudget ? "text-red-400 font-bold" : "text-green-400"}>
+                            {usagePercentage.toFixed(1)}%
+                          </span>
+                        </div>
+                        <div className="w-full bg-gray-700 rounded-full h-2">
+                          <div 
+                            className={`h-2 rounded-full transition-all duration-300 ${
+                              isOverBudget 
+                                ? "bg-gradient-to-r from-red-500 to-red-600" 
+                                : usagePercentage > 80 
+                                  ? "bg-gradient-to-r from-yellow-500 to-orange-500"
+                                  : "bg-gradient-to-r from-green-500 to-emerald-500"
+                            }`}
+                            style={{ width: `${Math.min(usagePercentage, 100)}%` }}
+                          ></div>
+                        </div>
                       </div>
-                      <div className="flex justify-between text-xs">
-                        <span className="text-gray-300">Remaining:</span>
-                        <span className={remainingPoints < 0 ? "text-red-400 font-bold" : "text-blue-400"}>
-                          {remainingPoints.toLocaleString()} points
-                        </span>
+                      
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div className="flex justify-between">
+                          <span className="text-gray-300">Allocated:</span>
+                          <span className={isOverBudget ? "text-red-400 font-bold" : "text-green-400"}>
+                            {totalAllocatedPoints.toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-300">Remaining:</span>
+                          <span className={remainingPoints < 0 ? "text-red-400 font-bold" : "text-blue-400"}>
+                            {remainingPoints.toLocaleString()}
+                          </span>
+                        </div>
                       </div>
+                      
                       {isOverBudget && (
-                        <p className="text-red-400 text-xs font-bold mt-1">
-                          ⚠️ Over budget by {Math.abs(remainingPoints).toLocaleString()} points!
-                        </p>
+                        <div className="mt-2 p-2 bg-red-900/30 border border-red-500/50 rounded text-xs">
+                          <p className="text-red-400 font-bold">
+                            ⚠️ Over budget by {Math.abs(remainingPoints).toLocaleString()} points!
+                          </p>
+                          <p className="text-red-300 mt-1">
+                            Reduce task points or increase budget to save.
+                          </p>
+                        </div>
+                      )}
+                      
+                      {!isOverBudget && remainingPoints === 0 && (
+                        <div className="mt-2 p-2 bg-yellow-900/30 border border-yellow-500/50 rounded text-xs">
+                          <p className="text-yellow-400 font-bold">
+                            💡 Budget fully allocated
+                          </p>
+                        </div>
                       )}
                     </div>
                   );
@@ -401,6 +491,13 @@ export function EditCampaignPage() {
                 return totalAllocatedPoints >= budgetPoints;
               })()}
               className="text-blue-400 border-blue-600 hover:bg-blue-900/20 disabled:text-gray-500 disabled:border-gray-600 disabled:cursor-not-allowed"
+              title={(() => {
+                const totalAllocatedPoints = taskForms.reduce((sum, task) => sum + (task.rewardPoints * task.maxCompletions), 0);
+                if (totalAllocatedPoints >= budgetPoints) {
+                  return "Cannot add more tasks - budget fully allocated";
+                }
+                return "Add a new task to your campaign";
+              })()}
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Task
@@ -494,8 +591,18 @@ export function EditCampaignPage() {
                           onChange={(e) => updateTask(index, { rewardPoints: parseInt(e.target.value) || 0 })}
                           min={10}
                           max={500}
-                          className="bg-gray-600 border-gray-500 text-white"
+                          className={`bg-gray-600 border-gray-500 text-white ${
+                            task.rewardPoints < 10 || task.rewardPoints > 500 
+                              ? "border-red-500 focus:border-red-400" 
+                              : "focus:border-blue-400"
+                          }`}
+                          placeholder="10-500 points"
                         />
+                        {(task.rewardPoints < 10 || task.rewardPoints > 500) && (
+                          <p className="text-red-400 text-xs mt-1">
+                            Points must be between 10 and 500
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -507,8 +614,18 @@ export function EditCampaignPage() {
                           value={task.maxCompletions}
                           onChange={(e) => updateTask(index, { maxCompletions: parseInt(e.target.value) || 1 })}
                           min={1}
-                          className="bg-gray-600 border-gray-500 text-white"
+                          className={`bg-gray-600 border-gray-500 text-white ${
+                            task.maxCompletions < 1 
+                              ? "border-red-500 focus:border-red-400" 
+                              : "focus:border-blue-400"
+                          }`}
+                          placeholder="1+ completions"
                         />
+                        {task.maxCompletions < 1 && (
+                          <p className="text-red-400 text-xs mt-1">
+                            Must allow at least 1 completion
+                          </p>
+                        )}
                       </div>
 
                       <div className="md:col-span-2">
