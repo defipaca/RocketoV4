@@ -56,6 +56,11 @@ export function EditCampaignPage() {
 
       setCampaign(campaignData);
 
+      console.log("🔍 Debug campaign data loading:");
+      console.log("  - Campaign data:", campaignData);
+      console.log("  - Budget points from campaign:", campaignData.budgetPoints);
+      console.log("  - Budget points type:", typeof campaignData.budgetPoints);
+
       // Set form values
       setTitle(campaignData.title);
       setSummary(campaignData.summary);

@@ -462,6 +462,11 @@ async deleteTask(taskId: string): Promise<void> {
         return null;
       }
 
+      console.log("🔍 Debug getCampaign database response:");
+      console.log("  - Raw data from DB:", data);
+      console.log("  - budget_points from DB:", data.budget_points);
+      console.log("  - budget_points type:", typeof data.budget_points);
+
       return {
         id: data.id,
         startupId: data.startup_id,
