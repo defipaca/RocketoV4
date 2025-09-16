@@ -255,6 +255,10 @@ CREATE POLICY "Admins can read all profiles" ON user_profiles
   FOR SELECT TO public
   USING (is_admin());
 
+CREATE POLICY "Everyone can read user profiles for counting" ON user_profiles
+  FOR SELECT TO public
+  USING (true);
+
 -- Startup profiles
 CREATE POLICY "Owners can manage own startup" ON startup_profiles
   FOR ALL TO public
