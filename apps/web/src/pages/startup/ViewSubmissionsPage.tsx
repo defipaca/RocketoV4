@@ -43,9 +43,17 @@ export function ViewSubmissionsPage() {
         const startupProfile = await profilesService.getStartup(campaignData.startupId);
         setStartup(startupProfile);
         
+        console.log("🔍 Debug ownership check:");
+        console.log("  - User ID:", user.id);
+        console.log("  - Campaign startupId:", campaignData.startupId);
+        console.log("  - Startup profile:", startupProfile);
+        console.log("  - Startup ownerUserId:", startupProfile?.ownerUserId);
+        
         // Check if the current user is the owner of the startup that owns this campaign
         const isOwnerCheck = startupProfile && startupProfile.ownerUserId === user.id;
         setIsOwner(isOwnerCheck);
+        
+        console.log("  - Is owner check result:", isOwnerCheck);
         
         if (!isOwnerCheck) {
           // User is not the owner, redirect them
@@ -53,16 +61,16 @@ export function ViewSubmissionsPage() {
           navigate("/startup");
           return;
         }
-      }
 
-      // Load tasks and submissions only if user is owner
-      if (campaignData && startupProfile && startupProfile.ownerUserId === user.id) {
-        // Load tasks for this campaign
-        const tasksData = await campaignsService.getCampaignTasks(campaignData.id);
-        setTasks(tasksData);
+        // Load tasks and submissions only if user is owner
+        if (isOwnerCheck) {
+          // Load tasks for this campaign
+          const tasksData = await campaignsService.getCampaignTasks(campaignData.id);
+          setTasks(tasksData);
 
-        // Load all submissions for this campaign
-        await loadSubmissions(tasksData);
+          // Load all submissions for this campaign
+          await loadSubmissions(tasksData);
+        }
       }
     } catch (error) {
       console.error("Failed to load campaign data:", error);
