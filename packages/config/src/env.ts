@@ -1,7 +1,7 @@
-import { 
-  VITE_SUPABASE_URL, 
-  VITE_SUPABASE_ANON_KEY 
-} from '../../../apps/web/src/env';
+import {
+  VITE_SUPABASE_ANON_KEY,
+  VITE_SUPABASE_URL,
+} from "../../../apps/web/src/env";
 
 export interface Environment {
   SUPABASE_URL: string;
@@ -15,8 +15,11 @@ export interface Environment {
 export const env: Environment = {
   SUPABASE_URL: VITE_SUPABASE_URL,
   SUPABASE_ANON_KEY: VITE_SUPABASE_ANON_KEY,
-  SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
-  SITE_NAME: 'Rocketo',
+  SUPABASE_SERVICE_ROLE_KEY:
+    typeof process !== "undefined"
+      ? process.env.SUPABASE_SERVICE_ROLE_KEY
+      : undefined,
+  SITE_NAME: "Rocketo",
   REVIEW_MAX_UPLOAD_MB: 5,
   SUBMISSION_RATE_LIMIT_PER_MINUTE: 6,
 };

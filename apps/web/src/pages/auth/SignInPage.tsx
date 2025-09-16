@@ -1,6 +1,6 @@
 import { SignIn, useAuth as useClerkAuth } from "@clerk/clerk-react";
-import { Building, Rocket, User, AlertCircle } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import { AlertCircle, Building, Rocket, User } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
@@ -8,15 +8,16 @@ export function SignInPage() {
   const [selectedRole, setSelectedRole] = useState<
     "community" | "startup_unverified"
   >("community");
-  const [showAlreadySignedInAlert, setShowAlreadySignedInAlert] = useState(false);
-  
+  const [showAlreadySignedInAlert, setShowAlreadySignedInAlert] =
+    useState(false);
+
   const { user } = useAuth();
   const { isSignedIn } = useClerkAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  
+
   // Get redirect URL from query params
-  const redirectUrl = searchParams.get('redirect');
+  const redirectUrl = searchParams.get("redirect");
 
   // Check if user is already signed in and redirect them
   useEffect(() => {
@@ -45,7 +46,6 @@ export function SignInPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-
       {/* Already Signed In Alert */}
       {showAlreadySignedInAlert && (
         <div className="fixed top-4 right-4 z-50 max-w-md">
@@ -53,7 +53,9 @@ export function SignInPage() {
             <div className="flex items-center gap-3">
               <AlertCircle className="h-5 w-5 text-amber-400 flex-shrink-0" />
               <div>
-                <h4 className="text-amber-200 font-medium">Already Signed In!</h4>
+                <h4 className="text-amber-200 font-medium">
+                  Already Signed In!
+                </h4>
                 <p className="text-amber-300 text-sm mt-1">
                   You're already signed in. Redirecting you to your dashboard...
                 </p>
@@ -62,7 +64,7 @@ export function SignInPage() {
           </div>
         </div>
       )}
-      
+
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
           <Link
@@ -92,8 +94,22 @@ export function SignInPage() {
                     : "border-gray-600 hover:border-gray-500 bg-gray-700/50"
                 }`}
               >
-                <User className="h-6 w-6 mx-auto mb-2" />
-                <div className="font-medium">Community Member</div>
+                <User
+                  className={`h-6 w-6 mx-auto mb-2 ${
+                    selectedRole === "community"
+                      ? "text-emerald-300"
+                      : "text-white"
+                  }`}
+                />
+                <div
+                  className={`font-medium ${
+                    selectedRole === "community"
+                      ? "text-emerald-300"
+                      : "text-white"
+                  }`}
+                >
+                  Community Member
+                </div>
                 <div className="text-sm text-gray-400">
                   Complete quests & earn rewards
                 </div>
@@ -107,8 +123,22 @@ export function SignInPage() {
                     : "border-gray-600 hover:border-gray-500 bg-gray-700/50"
                 }`}
               >
-                <Building className="h-6 w-6 mx-auto mb-2" />
-                <div className="font-medium">Startup</div>
+                <Building
+                  className={`h-6 w-6 mx-auto mb-2 ${
+                    selectedRole === "startup_unverified"
+                      ? "text-blue-300"
+                      : "text-white"
+                  }`}
+                />
+                <div
+                  className={`font-medium ${
+                    selectedRole === "startup_unverified"
+                      ? "text-blue-300"
+                      : "text-white"
+                  }`}
+                >
+                  Startup
+                </div>
                 <div className="text-sm text-gray-400">
                   Launch growth campaigns
                 </div>
