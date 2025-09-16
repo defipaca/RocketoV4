@@ -45,15 +45,25 @@ export function ViewSubmissionsPage() {
         
         console.log("🔍 Debug ownership check:");
         console.log("  - User ID:", user.id);
+        console.log("  - User ID type:", typeof user.id);
         console.log("  - Campaign startupId:", campaignData.startupId);
+        console.log("  - Campaign startupId type:", typeof campaignData.startupId);
         console.log("  - Startup profile:", startupProfile);
         console.log("  - Startup ownerUserId:", startupProfile?.ownerUserId);
+        console.log("  - Startup ownerUserId type:", typeof startupProfile?.ownerUserId);
+        console.log("  - Are they equal?", startupProfile?.ownerUserId === user.id);
+        console.log("  - String comparison:", String(startupProfile?.ownerUserId) === String(user.id));
         
         // Check if the current user is the owner of the startup that owns this campaign
-        const isOwnerCheck = startupProfile && startupProfile.ownerUserId === user.id;
+        // Use both strict equality and string comparison as fallback
+        const isOwnerCheck = startupProfile && (
+          startupProfile.ownerUserId === user.id || 
+          String(startupProfile.ownerUserId) === String(user.id)
+        );
         setIsOwner(isOwnerCheck);
         
         console.log("  - Is owner check result:", isOwnerCheck);
+        console.log("  - Will redirect?", !isOwnerCheck);
         
         if (!isOwnerCheck) {
           // User is not the owner, redirect them

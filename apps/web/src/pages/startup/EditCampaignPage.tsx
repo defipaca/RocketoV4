@@ -181,16 +181,7 @@ export function EditCampaignPage() {
     const updatedTasks = [...taskForms];
     updatedTasks[index] = { ...updatedTasks[index], ...updates };
     
-    // Validate points budget if rewardPoints or maxCompletions are being updated
-    if (updates.rewardPoints !== undefined || updates.maxCompletions !== undefined) {
-      const totalAllocatedPoints = updatedTasks.reduce((sum, task) => sum + (task.rewardPoints * task.maxCompletions), 0);
-      
-      if (totalAllocatedPoints > budgetPoints) {
-        alert(`Cannot allocate ${totalAllocatedPoints} points. Your budget is only ${budgetPoints} points. Please reduce the reward points or max completions.`);
-        return; // Don't update if it exceeds budget
-      }
-    }
-    
+    // Always update the form state - we'll validate on save instead of blocking input
     setTaskForms(updatedTasks);
   };
 
