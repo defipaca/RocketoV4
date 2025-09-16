@@ -14,14 +14,8 @@ export class SupabaseProfiles implements Profiles {
     userId: string
   ): Promise<StartupProfile> {
     console.log("Creating startup profile with input:", { input, userId });
-    console.log("Full parameters being sent to RPC:", {
-      p_owner_user_id: userId,
-      p_name: input.name,
-      p_logo_url: input.logoUrl || '',
-      p_website: input.website || '',
-      p_description: input.description || '',
-    });
     
+    // Use the original create_startup_profile function (without industry parameter)
     const { data, error } = await supabase.rpc("create_startup_profile", {
       p_owner_user_id: userId,
       p_name: input.name,
@@ -33,16 +27,36 @@ export class SupabaseProfiles implements Profiles {
     console.log("Database response:", { data, error });
     if (error) {
       console.error("Full error details:", JSON.stringify(error, null, 2));
-    }
-
-    if (error) {
-      console.error("Database error:", error);
       throw new Error(error.message);
     }
     if (!data || data.length === 0) throw new Error("Failed to create startup profile");
 
     const result = data[0];
     console.log("Parsed result:", result);
+
+    // If industry was provided, update the profile to include it
+    if (input.industry) {
+      try {
+        console.log("Updating profile with industry:", input.industry);
+        const { data: updatedData, error: updateError } = await supabase
+          .from("startup_profiles")
+          .update({ industry: input.industry })
+          .eq("id", result.id)
+          .select()
+          .single();
+
+        if (updateError) {
+          console.warn("Failed to update industry (column may not exist):", updateError.message);
+          // Continue without industry - the profile was still created successfully
+        } else {
+          console.log("Industry updated successfully:", updatedData);
+          result.industry = updatedData.industry;
+        }
+      } catch (updateError) {
+        console.warn("Error updating industry:", updateError);
+        // Continue without industry - the profile was still created successfully
+      }
+    }
 
     return {
       id: result.id,
@@ -51,6 +65,7 @@ export class SupabaseProfiles implements Profiles {
       logoUrl: result.logo_url,
       website: result.website,
       description: result.description,
+      industry: result.industry || input.industry || null,
       status: result.status,
       createdAt: new Date(result.created_at),
       updatedAt: new Date(result.updated_at),
@@ -94,7 +109,9 @@ export class SupabaseProfiles implements Profiles {
       logoUrl: data.logo_url,
       website: data.website,
       description: data.description,
+      industry: data.industry,
       status: data.status,
+      ownerEmail: data.owner_email,
       createdAt: new Date(data.created_at),
       updatedAt: new Date(data.updated_at),
     };
@@ -121,7 +138,9 @@ export class SupabaseProfiles implements Profiles {
       logoUrl: data.logo_url,
       website: data.website,
       description: data.description,
+      industry: data.industry,
       status: data.status,
+      ownerEmail: data.owner_email,
       createdAt: new Date(data.created_at),
       updatedAt: new Date(data.updated_at),
     };
@@ -156,7 +175,9 @@ export class SupabaseProfiles implements Profiles {
       logoUrl: data.logo_url,
       website: data.website,
       description: data.description,
+      industry: data.industry,
       status: data.status,
+      ownerEmail: data.owner_email,
       createdAt: new Date(data.created_at),
       updatedAt: new Date(data.updated_at),
     };
@@ -178,6 +199,7 @@ export class SupabaseProfiles implements Profiles {
       logoUrl: item.logo_url,
       website: item.website,
       description: item.description,
+      industry: item.industry,
       status: item.status,
       createdAt: new Date(item.created_at),
       updatedAt: new Date(item.updated_at),
@@ -210,6 +232,8 @@ export class SupabaseProfiles implements Profiles {
         avatarUrl: data.avatar_url,
         ogBadge: data.og_badge || false,
         verifiedSocials: data.verified_socials,
+        email: data.email,
+        displayName: data.display_name,
         createdAt: new Date(data.created_at),
         updatedAt: new Date(data.updated_at),
       };
@@ -258,6 +282,8 @@ export class SupabaseProfiles implements Profiles {
         avatarUrl: data.avatar_url,
         ogBadge: data.og_badge || false,
         verifiedSocials: data.verified_socials,
+        email: data.email,
+        displayName: data.display_name,
         createdAt: new Date(data.created_at),
         updatedAt: new Date(data.updated_at),
       };
@@ -335,10 +361,49 @@ export class SupabaseProfiles implements Profiles {
       logoUrl: row.logo_url,
       website: row.website,
       description: row.description,
+      industry: row.industry,
       status: row.status,
       createdAt: new Date(row.created_at),
       updatedAt: new Date(row.updated_at),
     }));
+  }
+
+  async updateUserEmail(userId: string, email: string, displayName?: string): Promise<void> {
+    try {
+      const { error } = await supabase.rpc('update_user_email', {
+        user_clerk_id: userId,
+        user_email: email,
+        user_display_name: displayName
+      });
+
+      if (error) {
+        console.error('Failed to update user email:', error);
+        throw new Error(`Failed to update user email: ${error.message}`);
+      }
+
+      console.log('✅ User email updated successfully');
+    } catch (error) {
+      console.error('❌ Error updating user email:', error);
+      throw error;
+    }
+  }
+
+  async getUserEmailByClerkId(userId: string): Promise<string | null> {
+    try {
+      const { data, error } = await supabase.rpc('get_user_email_by_clerk_id', {
+        user_clerk_id: userId
+      });
+
+      if (error) {
+        console.error('Failed to get user email:', error);
+        return null;
+      }
+
+      return data;
+    } catch (error) {
+      console.error('❌ Error getting user email:', error);
+      return null;
+    }
   }
 }
 

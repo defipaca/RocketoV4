@@ -41,6 +41,10 @@ export class SupabaseCampaigns implements Campaigns {
         details_md: input.detailsMd,
         budget_points: input.budgetPoints,
         status: "draft",
+        custom_reward_title: input.customRewardTitle,
+        custom_reward_description: input.customRewardDescription,
+        collect_emails: input.collectEmails || false,
+        email_collection_purpose: input.emailCollectionPurpose,
       })
       .select()
       .single();
@@ -63,6 +67,10 @@ export class SupabaseCampaigns implements Campaigns {
       updatedAt: new Date(data.updated_at),
       publishedAt: data.published_at ? new Date(data.published_at) : undefined,
       closedAt: data.closed_at ? new Date(data.closed_at) : undefined,
+      customRewardTitle: data.custom_reward_title,
+      customRewardDescription: data.custom_reward_description,
+      collectEmails: data.collect_emails || false,
+      emailCollectionPurpose: data.email_collection_purpose,
     };
 
 } catch (error) {
@@ -140,6 +148,10 @@ export class SupabaseCampaigns implements Campaigns {
       updatedAt: new Date(data.updated_at),
       publishedAt: data.published_at ? new Date(data.published_at) : undefined,
       closedAt: data.closed_at ? new Date(data.closed_at) : undefined,
+      customRewardTitle: data.custom_reward_title,
+      customRewardDescription: data.custom_reward_description,
+      collectEmails: data.collect_emails || false,
+      emailCollectionPurpose: data.email_collection_purpose,
     };
   }
 
@@ -174,6 +186,10 @@ export class SupabaseCampaigns implements Campaigns {
       updatedAt: new Date(data.updated_at),
       publishedAt: data.published_at ? new Date(data.published_at) : undefined,
       closedAt: data.closed_at ? new Date(data.closed_at) : undefined,
+      customRewardTitle: data.custom_reward_title,
+      customRewardDescription: data.custom_reward_description,
+      collectEmails: data.collect_emails || false,
+      emailCollectionPurpose: data.email_collection_purpose,
     };
   }
   // Add these functions to the SupabaseCampaigns class
@@ -303,12 +319,7 @@ async deleteTask(taskId: string): Promise<void> {
         .order("created_at", { ascending: false });
 
       // Apply filters if provided
-      if (params?.status) {
-        query = query.eq("status", params.status);
-      }
-      if (params?.startupId) {
-        query = query.eq("startup_id", params.startupId);
-      }
+      // Note: status and startupId filtering not supported in current interface
       if (params?.limit) {
         query = query.limit(params.limit);
       }
@@ -344,6 +355,11 @@ async deleteTask(taskId: string): Promise<void> {
 
       if (params?.sort === "reward") {
         query = query.order("budget_points", { ascending: false });
+      } else if (params?.sort === "new") {
+        query = query.order("published_at", { ascending: false });
+      } else if (params?.sort === "trending") {
+        // For trending, we'll use published_at for now (can be enhanced with engagement metrics later)
+        query = query.order("published_at", { ascending: false });
       } else {
         query = query.order("published_at", { ascending: false });
       }
@@ -381,6 +397,10 @@ async deleteTask(taskId: string): Promise<void> {
           ? new Date(item.published_at)
           : undefined,
         closedAt: item.closed_at ? new Date(item.closed_at) : undefined,
+        customRewardTitle: item.custom_reward_title,
+        customRewardDescription: item.custom_reward_description,
+        collectEmails: item.collect_emails || false,
+        emailCollectionPurpose: item.email_collection_purpose,
       }));
     } catch (error) {
       console.warn(
@@ -417,6 +437,10 @@ async deleteTask(taskId: string): Promise<void> {
         updatedAt: new Date(item.updated_at),
         publishedAt: item.published_at ? new Date(item.published_at) : undefined,
         closedAt: item.closed_at ? new Date(item.closed_at) : undefined,
+        customRewardTitle: item.custom_reward_title,
+        customRewardDescription: item.custom_reward_description,
+        collectEmails: item.collect_emails || false,
+        emailCollectionPurpose: item.email_collection_purpose,
       }));
     } catch (error) {
       console.warn("Database connection failed for campaigns fetch");
@@ -452,6 +476,10 @@ async deleteTask(taskId: string): Promise<void> {
           ? new Date(data.published_at)
           : undefined,
         closedAt: data.closed_at ? new Date(data.closed_at) : undefined,
+        customRewardTitle: data.custom_reward_title,
+        customRewardDescription: data.custom_reward_description,
+        collectEmails: data.collect_emails || false,
+        emailCollectionPurpose: data.email_collection_purpose,
       };
     } catch (error) {
       console.warn("Database connection failed for campaign fetch");
@@ -526,6 +554,10 @@ async deleteTask(taskId: string): Promise<void> {
       updatedAt: new Date(data.updated_at),
       publishedAt: data.published_at ? new Date(data.published_at) : undefined,
       closedAt: data.closed_at ? new Date(data.closed_at) : undefined,
+      customRewardTitle: data.custom_reward_title,
+      customRewardDescription: data.custom_reward_description,
+      collectEmails: data.collect_emails || false,
+      emailCollectionPurpose: data.email_collection_purpose,
     };
   }
 
@@ -534,6 +566,56 @@ async deleteTask(taskId: string): Promise<void> {
     console.log("🔧 Beta mode: Using regular supabase client for campaign deletion (RLS disabled)");
 
     const { error } = await supabase.from("campaigns").delete().eq("id", id);
+
+    if (error) throw new Error(error.message);
+  }
+
+  async listAllCampaigns(): Promise<Campaign[]> {
+    // Beta mode: Use regular supabase client since RLS is disabled
+    console.log("🔧 Beta mode: Using regular supabase client for listing all campaigns (RLS disabled)");
+
+    const { data, error } = await supabase
+      .from("campaigns")
+      .select(`
+        *,
+        startup_profiles!inner(
+          id,
+          name,
+          logo_url,
+          industry
+        )
+      `)
+      .order("created_at", { ascending: false });
+
+    if (error) throw new Error(error.message);
+
+    return data.map((campaign: any) => ({
+      id: campaign.id,
+      startupId: campaign.startup_id,
+      title: campaign.title,
+      summary: campaign.summary,
+      detailsMd: campaign.details_md,
+      budgetPoints: campaign.budget_points,
+      status: campaign.status,
+      createdAt: new Date(campaign.created_at),
+      updatedAt: new Date(campaign.updated_at),
+      publishedAt: campaign.published_at ? new Date(campaign.published_at) : undefined,
+      closedAt: campaign.closed_at ? new Date(campaign.closed_at) : undefined,
+      customRewardTitle: campaign.custom_reward_title,
+      customRewardDescription: campaign.custom_reward_description,
+      collectEmails: campaign.collect_emails || false,
+      emailCollectionPurpose: campaign.email_collection_purpose,
+    }));
+  }
+
+  async unpublishCampaign(id: string): Promise<void> {
+    // Beta mode: Use regular supabase client since RLS is disabled
+    console.log("🔧 Beta mode: Using regular supabase client for unpublishing campaign (RLS disabled)");
+
+    const { error } = await supabase
+      .from("campaigns")
+      .update({ status: "draft" })
+      .eq("id", id);
 
     if (error) throw new Error(error.message);
   }

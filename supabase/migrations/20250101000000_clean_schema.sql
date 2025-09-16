@@ -61,6 +61,7 @@ CREATE TABLE startup_profiles (
   logo_url text,
   website text,
   description text,
+  industry text, -- Industry category for filtering
   status startup_status NOT NULL DEFAULT 'pending',
   reviewed_by text, -- Clerk user ID
   review_note text,
@@ -529,7 +530,8 @@ CREATE OR REPLACE FUNCTION create_startup_profile(
   p_name text,
   p_logo_url text,
   p_website text,
-  p_description text
+  p_description text,
+  p_industry text DEFAULT NULL
 )
 RETURNS TABLE (
   id uuid,
@@ -538,6 +540,7 @@ RETURNS TABLE (
   logo_url text,
   website text,
   description text,
+  industry text,
   status text,
   created_at timestamptz,
   updated_at timestamptz
@@ -546,9 +549,9 @@ BEGIN
   -- Create startup profile
   RETURN QUERY
   INSERT INTO startup_profiles (
-    owner_user_id, name, logo_url, website, description, status
+    owner_user_id, name, logo_url, website, description, industry, status
   ) VALUES (
-    p_owner_user_id, p_name, p_logo_url, p_website, p_description, 'verified'
+    p_owner_user_id, p_name, p_logo_url, p_website, p_description, p_industry, 'verified'
   )
   RETURNING
     startup_profiles.id,
@@ -557,6 +560,7 @@ BEGIN
     startup_profiles.logo_url,
     startup_profiles.website,
     startup_profiles.description,
+    startup_profiles.industry,
     startup_profiles.status::text,
     startup_profiles.created_at,
     startup_profiles.updated_at;
@@ -578,7 +582,7 @@ GRANT EXECUTE ON FUNCTION credit_points_safe(text, integer, text, jsonb) TO publ
 GRANT EXECUTE ON FUNCTION debit_points_safe(text, integer, text) TO public;
 GRANT EXECUTE ON FUNCTION get_user_profile(text) TO public;
 GRANT EXECUTE ON FUNCTION get_startup_by_owner(text) TO public;
-GRANT EXECUTE ON FUNCTION create_startup_profile(text, text, text, text, text) TO public;
+GRANT EXECUTE ON FUNCTION create_startup_profile(text, text, text, text, text, text) TO public;
 
 -- Notify PostgREST to reload schema
 NOTIFY pgrst, 'reload schema';

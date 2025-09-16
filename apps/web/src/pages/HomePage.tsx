@@ -7,6 +7,7 @@ import {
 } from "@rocketo/data";
 import type { Campaign, SiteStats, StartupProfile } from "@rocketo/domain";
 import { Button } from "@rocketo/ui";
+import { SEOHead, SEOConfigs } from "../components/SEOHead";
 import {
   ArrowRight,
   Award,
@@ -90,25 +91,25 @@ export function HomePage() {
         setStats(statsData);
         setProjects(projectsData);
       } else {
-        // Use demo data when Supabase is not configured
+        // Database not configured - show empty state
         setCampaigns([]);
         setStats({
-          totalMembers: Math.floor(Math.random() * 500) + 2800, // Live-ish counter
-          activeCampaigns: Math.floor(Math.random() * 15) + 35,
-          verifiedStartups: Math.floor(Math.random() * 20) + 120,
-          totalRewardsPaid: Math.floor(Math.random() * 50000) + 450000,
+          totalMembers: 0,
+          activeCampaigns: 0,
+          verifiedStartups: 0,
+          totalRewardsPaid: 0,
         });
       }
     } catch (error) {
       console.error("Failed to load landing data:", error);
-      // Fallback to demo data on any error
-        setCampaigns([]);
-        setStats({
-          totalMembers: Math.floor(Math.random() * 500) + 2800,
-          activeCampaigns: Math.floor(Math.random() * 15) + 35,
-          verifiedStartups: Math.floor(Math.random() * 20) + 120,
-          totalRewardsPaid: Math.floor(Math.random() * 50000) + 450000,
-        });
+      // Show empty state on error instead of fake data
+      setCampaigns([]);
+      setStats({
+        totalMembers: 0,
+        activeCampaigns: 0,
+        verifiedStartups: 0,
+        totalRewardsPaid: 0,
+      });
     } finally {
       setLoading(false);
     }
@@ -347,7 +348,9 @@ export function HomePage() {
 
 
   return (
-    <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-black transition-all duration-500">
+    <>
+      <SEOHead {...SEOConfigs.home} />
+      <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-black transition-all duration-500">
 
       {/* Streamlined Hero Section */}
       <section className="relative overflow-hidden py-12 lg:py-20">
@@ -379,17 +382,17 @@ export function HomePage() {
             </div>
 
             {/* Clean Community-Focused Branding */}
-            <h1 className="text-4xl lg:text-7xl font-black text-white mb-4 leading-tight">
+            <h1 className="text-3xl sm:text-4xl lg:text-7xl font-black text-white mb-4 leading-tight">
               <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent relative">
                 GROW WITH COMMUNITY
-                <div className="absolute -top-4 -right-4 text-2xl animate-pulse">🤝</div>
+                <div className="absolute -top-2 sm:-top-4 -right-2 sm:-right-4 text-lg sm:text-2xl animate-pulse">🤝</div>
               </span>
             </h1>
             
-            <p className="text-lg lg:text-xl text-gray-300 max-w-3xl mx-auto mb-6 leading-relaxed">
-              The platform where <span className="font-bold text-emerald-400">communities discover</span> amazing projects and <span className="font-bold text-cyan-400">founders build</span> with real users.
+            <p className="text-base sm:text-lg lg:text-xl text-gray-300 max-w-3xl mx-auto mb-6 leading-relaxed px-4">
+              The platform where <span className="font-bold text-emerald-400">communities discover</span> amazing projects, earn rewards & <span className="font-bold text-cyan-400">founders build</span> with real users.
               <br />
-              <span className="text-sm text-emerald-400 mt-2 block font-medium">💎 Earn points • Build products • Create impact</span>
+              <span className="text-sm text-emerald-400 mt-2 block font-medium">💎 Discover Projects • Earn Rewards • Grow Together </span>
             </p>
 
             {/* Streamlined Action Buttons */}
@@ -473,7 +476,7 @@ export function HomePage() {
                 <span className="text-xs font-bold text-orange-300">🚀 BETA: Some features still in development</span>
               </div>
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-600/20 rounded-full border border-emerald-500/50">
-                <span className="text-xs font-bold text-emerald-300">💎 Points can potentially be redeemed for cash & rewards (post-beta)</span>
+                <span className="text-xs font-bold text-emerald-300">💎 Points can be redeemed for real rewards (post-beta)</span>
               </div>
             </div>
 
@@ -746,7 +749,7 @@ export function HomePage() {
                 icon: Monitor,
                 title: "Multi-Platform Support",
                 description:
-                  "Launch campaigns across web, mobile, social media, and more platforms",
+                  "Launch quests across web, mobile, social media, and more platforms",
                 color: "indigo",
               },
             ].map((feature, index) => (
@@ -972,6 +975,7 @@ export function HomePage() {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </>
   );
 }

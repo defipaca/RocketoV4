@@ -55,7 +55,7 @@ export function CommunityDashboard() {
     } catch (error) {
       console.error("Failed to load data:", error);
       setError(error instanceof Error ? error.message : "Failed to load data");
-      setCampaigns(getDemoCampaigns());
+      setCampaigns([]); // Show empty state instead of demo data
     } finally {
       setLoading(false);
     }
@@ -194,7 +194,7 @@ export function CommunityDashboard() {
           </p>
           <div className="flex gap-3">
             <Button onClick={() => navigate("/auth/signup")}>Join the Community</Button>
-            <Button variant="outline" onClick={() => navigate("/rewards")}>
+            <Button variant="outline" onClick={() => navigate("/rewards")} className="text-white font-semibold">
               View Rewards
             </Button>
           </div>

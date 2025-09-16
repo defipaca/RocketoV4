@@ -90,7 +90,7 @@ export class EmailService {
               <div class="footer">
                 <p><strong>We'd love your feedback!</strong> Reply to this email with any thoughts, suggestions, or issues you encounter.</p>
                 <p>Questions? Reply to this email or visit our help center.</p>
-                <p>© 2024 Rocketo. All rights reserved.</p>
+                <p>© 2025 Rocketo. All rights reserved.</p>
               </div>
             </div>
           </body>
@@ -118,7 +118,7 @@ export class EmailService {
           
           Questions? Reply to this email.
           
-          © 2024 Rocketo. All rights reserved.
+          © 2025 Rocketo. All rights reserved.
         `
       };
     } else if (userRole === 'startup_unverified' || userRole === 'startup_verified') {
@@ -180,7 +180,7 @@ export class EmailService {
               <div class="footer">
                 <p><strong>We'd love your feedback!</strong> Reply to this email with any thoughts, suggestions, or issues you encounter.</p>
                 <p>Questions? Reply to this email or visit our help center.</p>
-                <p>© 2024 Rocketo. All rights reserved.</p>
+                <p>© 2025 Rocketo. All rights reserved.</p>
               </div>
             </div>
           </body>
@@ -208,7 +208,7 @@ export class EmailService {
           
           Questions? Reply to this email.
           
-          © 2024 Rocketo. All rights reserved.
+          © 2025 Rocketo. All rights reserved.
         `
       };
     }
@@ -235,7 +235,7 @@ export class EmailService {
             </div>
             <p>Get started: <a href="${window.location.origin}">${window.location.origin}</a></p>
             <p><strong>We'd love your feedback!</strong> Reply to this email with any thoughts, suggestions, or issues you encounter.</p>
-            <p>© 2024 Rocketo. All rights reserved.</p>
+            <p>© 2025 Rocketo. All rights reserved.</p>
           </div>
         </body>
         </html>
@@ -254,7 +254,7 @@ export class EmailService {
         
         We'd love your feedback! Reply to this email with any thoughts, suggestions, or issues you encounter.
         
-        © 2024 Rocketo. All rights reserved.
+        © 2025 Rocketo. All rights reserved.
       `
     };
   }

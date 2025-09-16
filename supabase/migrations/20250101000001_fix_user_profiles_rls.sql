@@ -4,3 +4,4 @@
 CREATE POLICY "Everyone can read user profiles for counting" ON user_profiles
   FOR SELECT TO public
   USING (true);
+

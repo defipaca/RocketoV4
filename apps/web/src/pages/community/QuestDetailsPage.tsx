@@ -9,6 +9,7 @@ import {
   TaskItem,
   MarkdownText,
 } from "@rocketo/ui";
+import { SEOHead, SEOConfigs } from "../../components/SEOHead";
 import { ArrowLeft, Award, Edit, Building } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -29,6 +30,15 @@ export function QuestDetailsPage() {
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [loading, setLoading] = useState(true);
   const [isOwner, setIsOwner] = useState(false);
+  const [allSubmissions, setAllSubmissions] = useState<Submission[]>([]);
+  const [submissionStats, setSubmissionStats] = useState({
+    totalSubmissions: 0,
+    approvedSubmissions: 0,
+    pendingSubmissions: 0,
+    rejectedSubmissions: 0,
+    totalParticipants: 0,
+    totalPointsDistributed: 0
+  });
 
   useEffect(() => {
     if (id) {
@@ -60,25 +70,33 @@ export function QuestDetailsPage() {
         }
         
         // Check if user is the owner of this campaign
-        if (user) {
-          setIsOwner(user.role === "startup_verified" || user.role === "startup_unverified");
-        }
+        if (user && campaignData) {
+          const ownerCheck = user.id === campaignData.startupId;
+          setIsOwner(ownerCheck);
+          
+          // Load submissions based on user role
+          if (tasksData && tasksData.length > 0) {
+            const taskIds = tasksData.map(task => task.id);
+            
+            if (ownerCheck) {
+              // For project owners, load ALL submissions for this quest
+              await loadAllSubmissionsForQuest(taskIds, tasksData);
+            } else {
+              // For regular users, load only their own submissions
+              const userSubmissions = await submissionsService.listSubmissions({
+                userId: user.id,
+              });
 
-        // Load user submissions for tasks in THIS quest only
-        if (user && !isOwner && tasksData && tasksData.length > 0) {
-          const taskIds = tasksData.map(task => task.id);
-          const userSubmissions = await submissionsService.listSubmissions({
-            userId: user.id,
-          });
-
-          const submissionMap: Record<string, Submission> = {};
-          userSubmissions.forEach((sub) => {
-            // Only include submissions for tasks in this quest
-            if (taskIds.includes(sub.taskId)) {
-              submissionMap[sub.taskId] = sub;
+              const submissionMap: Record<string, Submission> = {};
+              userSubmissions.forEach((sub) => {
+                // Only include submissions for tasks in this quest
+                if (taskIds.includes(sub.taskId)) {
+                  submissionMap[sub.taskId] = sub;
+                }
+              });
+              setSubmissions(submissionMap);
             }
-          });
-          setSubmissions(submissionMap);
+          }
         }
       }
     } catch (error) {
@@ -88,7 +106,56 @@ export function QuestDetailsPage() {
     }
   };
 
-  const handleSubmitProof = async (proof: { url?: string; text?: string }) => {
+  const loadAllSubmissionsForQuest = async (taskIds: string[], tasksData: Task[]) => {
+    try {
+      console.log("📊 Loading all submissions for quest tasks:", taskIds);
+      
+      const allSubmissions: Submission[] = [];
+      const uniqueParticipants = new Set<string>();
+      let totalPointsDistributed = 0;
+      
+      // Load submissions for each task
+      for (const taskId of taskIds) {
+        const taskSubmissions = await submissionsService.listSubmissions({
+          taskId: taskId,
+          limit: 1000
+        });
+        
+        allSubmissions.push(...taskSubmissions);
+        
+        // Count unique participants and calculate points
+        taskSubmissions.forEach(sub => {
+          uniqueParticipants.add(sub.userId);
+          if (sub.status === 'approved') {
+            const task = tasksData.find(t => t.id === taskId);
+            if (task) {
+              totalPointsDistributed += task.rewardPoints;
+            }
+          }
+        });
+      }
+      
+      setAllSubmissions(allSubmissions);
+      
+      // Calculate statistics
+      const stats = {
+        totalSubmissions: allSubmissions.length,
+        approvedSubmissions: allSubmissions.filter(s => s.status === 'approved').length,
+        pendingSubmissions: allSubmissions.filter(s => s.status === 'pending').length,
+        rejectedSubmissions: allSubmissions.filter(s => s.status === 'rejected').length,
+        totalParticipants: uniqueParticipants.size,
+        totalPointsDistributed
+      };
+      
+      setSubmissionStats(stats);
+      console.log("📊 Quest submission stats:", stats);
+      
+    } catch (error) {
+      console.error("❌ Failed to load all submissions for quest:", error);
+    }
+  };
+
+  const handleSubmitProof = async (proof: { url?: string; text?: string; email?: string }) => {
     if (!selectedTask || !user) return;
 
     try {
@@ -127,7 +194,8 @@ export function QuestDetailsPage() {
       
       // Submit with quick verification (auto-approved in beta)
       const submission = await submissionsService.submitProof(taskId, {
-        text: "Quick verification - task completed via beta mode"
+        text: "Quick verification - task completed via beta mode",
+        email: campaign?.collectEmails ? undefined : undefined // Quick verify doesn't collect email
       });
       
       console.log("📝 Submission created:", submission.id, "Status:", submission.status);
@@ -276,7 +344,9 @@ export function QuestDetailsPage() {
   const stats = getCompletionStats();
 
   return (
-    <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gradient-to-br from-gray-900 via-gray-800 to-black min-h-screen">
+    <>
+      <SEOHead {...SEOConfigs.quest(campaign.title, id || '')} />
+      <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gradient-to-br from-gray-900 via-gray-800 to-black min-h-screen">
       {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-full blur-3xl animate-pulse"></div>
@@ -319,8 +389,8 @@ export function QuestDetailsPage() {
               </p>
             </div>
             <div className="flex gap-3">
-              <Button onClick={() => navigate("/auth/signup")}>Join Now</Button>
-              <Button variant="outline" onClick={() => navigate("/rewards")}>
+              <Button onClick={() => navigate("/auth/signup")} className="text-white font-semibold">Join Now</Button>
+              <Button variant="outline" onClick={() => navigate("/rewards")} className="text-white font-semibold">
                 View Rewards
               </Button>
             </div>
@@ -383,34 +453,34 @@ export function QuestDetailsPage() {
               </div>
               
               {/* Gaming Stats Bar */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                 <div className="text-center p-3 bg-emerald-900/30 rounded-lg border border-emerald-500/30">
-                  <div className="text-2xl mb-1">💎</div>
-                  <div className="text-lg font-bold text-emerald-400">
+                  <div className="text-xl md:text-2xl mb-1">💎</div>
+                  <div className="text-base md:text-lg font-bold text-emerald-400">
                     {campaign.budgetPoints.toLocaleString()}
                   </div>
                   <div className="text-xs text-emerald-300">Total Points</div>
                 </div>
                 
                 <div className="text-center p-3 bg-cyan-900/30 rounded-lg border border-cyan-500/30">
-                  <div className="text-2xl mb-1">🎯</div>
-                  <div className="text-lg font-bold text-cyan-400">
+                  <div className="text-xl md:text-2xl mb-1">🎯</div>
+                  <div className="text-base md:text-lg font-bold text-cyan-400">
                     {tasks.length}
                   </div>
                   <div className="text-xs text-cyan-300">Missions</div>
                 </div>
                 
                 <div className="text-center p-3 bg-purple-900/30 rounded-lg border border-purple-500/30">
-                  <div className="text-2xl mb-1">⭐</div>
-                  <div className="text-lg font-bold text-purple-400">
+                  <div className="text-xl md:text-2xl mb-1">⭐</div>
+                  <div className="text-base md:text-lg font-bold text-purple-400">
                     {Math.max(1, Math.floor(campaign.budgetPoints / 200))}
                   </div>
                   <div className="text-xs text-purple-300">Difficulty</div>
                 </div>
                 
                 <div className="text-center p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
-                  <div className="text-2xl mb-1">🚀</div>
-                  <div className="text-lg font-bold text-blue-400">
+                  <div className="text-xl md:text-2xl mb-1">🚀</div>
+                  <div className="text-base md:text-lg font-bold text-blue-400">
                     LIVE
                   </div>
                   <div className="text-xs text-blue-300">Status</div>
@@ -420,6 +490,151 @@ export function QuestDetailsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Project Owner Dashboard - Live Submission Stats */}
+      {user && isOwner && (
+        <Card className="mb-8 bg-gradient-to-r from-blue-900/40 to-purple-900/40 border-blue-500/50 shadow-lg hover:shadow-blue-500/25 transition-all duration-300">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center">
+                  <span className="text-2xl">📊</span>
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-white">Quest Analytics</h3>
+                  <p className="text-blue-300 text-sm">Live submission statistics</p>
+                </div>
+              </div>
+              <Button
+                onClick={() => navigate(`/startup/campaigns/${id}/submissions`)}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+              >
+                View All Submissions
+              </Button>
+            </div>
+
+            {/* Live Stats Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="text-center p-4 bg-blue-900/30 rounded-lg border border-blue-500/30">
+                <div className="text-2xl mb-2">📝</div>
+                <div className="text-2xl font-bold text-blue-400">
+                  {submissionStats.totalSubmissions}
+                </div>
+                <div className="text-xs text-blue-300">Total Submissions</div>
+              </div>
+              
+              <div className="text-center p-4 bg-green-900/30 rounded-lg border border-green-500/30">
+                <div className="text-2xl mb-2">✅</div>
+                <div className="text-2xl font-bold text-green-400">
+                  {submissionStats.approvedSubmissions}
+                </div>
+                <div className="text-xs text-green-300">Approved</div>
+              </div>
+              
+              <div className="text-center p-4 bg-yellow-900/30 rounded-lg border border-yellow-500/30">
+                <div className="text-2xl mb-2">⏳</div>
+                <div className="text-2xl font-bold text-yellow-400">
+                  {submissionStats.pendingSubmissions}
+                </div>
+                <div className="text-xs text-yellow-300">Pending Review</div>
+              </div>
+              
+              <div className="text-center p-4 bg-purple-900/30 rounded-lg border border-purple-500/30">
+                <div className="text-2xl mb-2">👥</div>
+                <div className="text-2xl font-bold text-purple-400">
+                  {submissionStats.totalParticipants}
+                </div>
+                <div className="text-xs text-purple-300">Participants</div>
+              </div>
+            </div>
+
+            {/* Additional Stats */}
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 bg-gray-800/50 rounded-lg border border-gray-600/30">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-sm text-gray-400">Points Distributed</div>
+                    <div className="text-xl font-bold text-emerald-400">
+                      {submissionStats.totalPointsDistributed.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="text-2xl">💰</div>
+                </div>
+              </div>
+              
+              <div className="p-4 bg-gray-800/50 rounded-lg border border-gray-600/30">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-sm text-gray-400">Approval Rate</div>
+                    <div className="text-xl font-bold text-cyan-400">
+                      {submissionStats.totalSubmissions > 0 
+                        ? Math.round((submissionStats.approvedSubmissions / submissionStats.totalSubmissions) * 100)
+                        : 0}%
+                    </div>
+                  </div>
+                  <div className="text-2xl">📈</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Recent Submissions Preview */}
+            {allSubmissions.length > 0 && (
+              <div className="mt-6">
+                <h4 className="text-lg font-semibold text-white mb-4">Recent Submissions</h4>
+                <div className="space-y-2">
+                  {allSubmissions.slice(0, 3).map((submission) => {
+                    const task = tasks.find(t => t.id === submission.taskId);
+                    return (
+                      <div key={submission.id} className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg border border-gray-600/30">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                            <span className="text-white text-sm font-bold">
+                              {submission.userId.charAt(0).toUpperCase()}
+                            </span>
+                          </div>
+                          <div>
+                            <div className="text-white font-medium">
+                              {task?.title || 'Unknown Task'}
+                            </div>
+                            <div className="text-gray-400 text-sm">
+                              User {submission.userId.slice(-6)} • {submission.createdAt.toLocaleDateString()}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                            submission.status === 'approved' 
+                              ? 'bg-green-500/20 text-green-300 border border-green-500/50'
+                              : submission.status === 'rejected'
+                              ? 'bg-red-500/20 text-red-300 border border-red-500/50'
+                              : 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/50'
+                          }`}>
+                            {submission.status}
+                          </span>
+                          <span className="text-emerald-400 font-medium">
+                            {task?.rewardPoints || 0} pts
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {allSubmissions.length > 3 && (
+                  <div className="text-center mt-4">
+                    <Button
+                      onClick={() => navigate(`/startup/campaigns/${id}/submissions`)}
+                      variant="outline"
+                      className="text-blue-400 border-blue-400 hover:bg-blue-400/10"
+                    >
+                      View All {allSubmissions.length} Submissions
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Epic Progress Tracker */}
       {user && !isOwner && (
@@ -528,7 +743,7 @@ export function QuestDetailsPage() {
                 <p>This quest doesn't have any tasks yet. Check back later!</p>
               </div>
               {isOwner && (
-                <Button onClick={handleEditQuest} className="mt-4">
+                <Button onClick={handleEditQuest} className="mt-4 text-white font-semibold">
                   Add Tasks
                 </Button>
               )}
@@ -602,10 +817,10 @@ export function QuestDetailsPage() {
               Amazing work! Your points have been added to your wallet.
             </p>
             <div className="flex gap-4 justify-center">
-              <Button size="lg" onClick={() => navigate("/community")} className="bg-emerald-600 hover:bg-emerald-700">
+              <Button size="lg" onClick={() => navigate("/community")} className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
                 🎯 Find More Quests
               </Button>
-              <Button size="lg" variant="outline" onClick={() => navigate("/rewards")} className="border-emerald-600 text-emerald-300 hover:bg-emerald-900/20">
+              <Button size="lg" variant="outline" onClick={() => navigate("/rewards")} className="border-emerald-600 text-white hover:bg-emerald-900/20 font-semibold">
                 💰 View My Wallet
               </Button>
             </div>
@@ -621,9 +836,12 @@ export function QuestDetailsPage() {
           onSubmit={handleSubmitProof}
           proofType={selectedTask.proofType}
           taskTitle={selectedTask.title}
+          collectEmail={campaign?.collectEmails || false}
+          emailPurpose={campaign?.emailCollectionPurpose}
         />
       )}
       </div>
-    </div>
+      </div>
+    </>
   );
 }

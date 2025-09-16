@@ -25,9 +25,9 @@ export function Button({
     secondary:
       "bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500 disabled:bg-emerald-300",
     outline:
-      "border border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-blue-500 disabled:bg-gray-100",
+      "border border-gray-400 text-white hover:bg-gray-700 focus:ring-blue-500 disabled:bg-gray-600 disabled:text-gray-400",
     ghost:
-      "text-gray-700 hover:bg-gray-100 focus:ring-blue-500 disabled:text-gray-400",
+      "text-white hover:bg-gray-700 focus:ring-blue-500 disabled:text-gray-400",
   };
 
   const sizeClasses = {

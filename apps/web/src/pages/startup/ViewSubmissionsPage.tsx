@@ -1,7 +1,7 @@
 import { campaignsService, submissionsService, profilesService } from "@rocketo/data";
 import type { Campaign, Submission, Task, StartupProfile } from "@rocketo/domain";
-import { Badge, Button, Card, CardContent, CardHeader, SubmissionsTable } from "@rocketo/ui";
-import { ArrowLeft, Eye, Users, Award, Calendar } from "lucide-react";
+import { Badge, Button, Card, CardContent, CardHeader } from "@rocketo/ui";
+import { ArrowLeft, Eye, Users, Award, Calendar, Download, ExternalLink, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -16,6 +16,9 @@ export function ViewSubmissionsPage() {
   const [startup, setStartup] = useState<StartupProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedTask, setSelectedTask] = useState<string | null>(null);
+  const [isOwner, setIsOwner] = useState(false);
+  const [selectedSubmission, setSelectedSubmission] = useState<Submission | null>(null);
+  const [showSubmissionModal, setShowSubmissionModal] = useState(false);
 
   useEffect(() => {
     if (campaignId && user) {
@@ -34,17 +37,30 @@ export function ViewSubmissionsPage() {
       const campaignData = await campaignsService.getCampaign(campaignId);
       setCampaign(campaignData);
 
-      // Load startup profile
-      if (campaignData) {
-        const startupProfile = await profilesService.getStartup(campaignData.startupId);
-        setStartup(startupProfile);
+      // Check if user is the owner of this campaign
+      if (campaignData && user) {
+        setIsOwner(user.id === campaignData.startupId);
+        
+        // Only load data if user is the owner
+        if (user.id === campaignData.startupId) {
+          const startupProfile = await profilesService.getStartup(campaignData.startupId);
+          setStartup(startupProfile);
+        } else {
+          // User is not the owner, redirect them
+          console.warn("User is not the owner of this campaign, redirecting...");
+          navigate("/startup");
+          return;
+        }
+      }
 
+      // Load tasks and submissions only if user is owner
+      if (campaignData && isOwner) {
         // Load tasks for this campaign
-        const tasksData = await campaignsService.listTasks(campaignData.id);
+        const tasksData = await campaignsService.getCampaignTasks(campaignData.id);
         setTasks(tasksData);
 
         // Load all submissions for this campaign
-        await loadSubmissions();
+        await loadSubmissions(tasksData);
       }
     } catch (error) {
       console.error("Failed to load campaign data:", error);
@@ -53,14 +69,14 @@ export function ViewSubmissionsPage() {
     }
   };
 
-  const loadSubmissions = async () => {
+  const loadSubmissions = async (tasksData: Task[]) => {
     if (!campaignId) return;
 
     try {
       // Get all submissions for all tasks in this campaign
       const allSubmissions: Submission[] = [];
       
-      for (const task of tasks) {
+      for (const task of tasksData) {
         const taskSubmissions = await submissionsService.listSubmissions({
           taskId: task.id,
           limit: 100
@@ -76,19 +92,75 @@ export function ViewSubmissionsPage() {
   };
 
   const handleViewProof = (submission: Submission) => {
-    if (submission.proofUrl) {
-      window.open(submission.proofUrl, '_blank');
-    } else {
-      // Show text proof in a modal or alert
-      alert(`Text Proof:\n\n${submission.proofText}`);
+    setSelectedSubmission(submission);
+    setShowSubmissionModal(true);
+  };
+
+  const handleDownloadCSV = () => {
+    if (submissions.length === 0) {
+      alert('No submissions to export');
+      return;
     }
+
+    // Create CSV headers
+    const headers = [
+      'Submission ID',
+      'Task Title',
+      'Task Points',
+      'User ID',
+      'Participant Email',
+      'Proof Type',
+      'Proof Content',
+      'Proof URL',
+      'Status',
+      'Review Note',
+      'Submitted Date',
+      'Reviewed Date',
+      'Reviewed By'
+    ];
+
+    // Create CSV rows
+    const rows = filteredSubmissions.map(submission => {
+      const task = tasks.find(t => t.id === submission.taskId);
+      return [
+        submission.id,
+        task?.title || 'Unknown Task',
+        task?.rewardPoints || 0,
+        submission.userId,
+        submission.participantEmail || '',
+        submission.proofUrl ? 'URL' : 'Text',
+        submission.proofText || '',
+        submission.proofUrl || '',
+        submission.status,
+        submission.reviewNote || '',
+        submission.createdAt.toISOString(),
+        submission.reviewedAt?.toISOString() || '',
+        submission.reviewedBy || ''
+      ];
+    });
+
+    // Combine headers and rows
+    const csvContent = [headers, ...rows]
+      .map(row => row.map(field => `"${String(field).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+
+    // Create and download file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `quest_submissions_${campaign?.title?.replace(/[^a-z0-9]/gi, '_') || 'campaign'}_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const handleReview = async (submissionId: string, decision: "approve" | "reject", note?: string) => {
     try {
       await submissionsService.reviewSubmission(submissionId, decision, note);
       // Reload submissions
-      await loadSubmissions();
+      await loadSubmissions(tasks);
     } catch (error) {
       console.error("Failed to review submission:", error);
       alert("Failed to review submission");
@@ -171,6 +243,16 @@ export function ViewSubmissionsPage() {
                 {submissions.length}
               </div>
               <div className="text-sm text-gray-400">Total Submissions</div>
+              {submissions.length > 0 && (
+                <Button
+                  onClick={handleDownloadCSV}
+                  className="mt-3 bg-blue-600 hover:bg-blue-700 text-white"
+                  size="sm"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Download CSV
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -241,7 +323,7 @@ export function ViewSubmissionsPage() {
             <CardContent>
               <div className="flex flex-wrap gap-2">
                 <Button
-                  variant={selectedTask === null ? "default" : "outline"}
+                  variant={selectedTask === null ? "primary" : "outline"}
                   size="sm"
                   onClick={() => setSelectedTask(null)}
                   className={selectedTask === null ? "bg-emerald-500" : "text-gray-300 border-gray-600"}
@@ -253,7 +335,7 @@ export function ViewSubmissionsPage() {
                   return (
                     <Button
                       key={task.id}
-                      variant={selectedTask === task.id ? "default" : "outline"}
+                      variant={selectedTask === task.id ? "primary" : "outline"}
                       size="sm"
                       onClick={() => setSelectedTask(task.id)}
                       className={selectedTask === task.id ? "bg-emerald-500" : "text-gray-300 border-gray-600"}
@@ -289,6 +371,7 @@ export function ViewSubmissionsPage() {
                   <thead>
                     <tr className="border-b border-gray-700">
                       <th className="text-left py-3 px-4 text-gray-300">Task</th>
+                      <th className="text-left py-3 px-4 text-gray-300">User ID</th>
                       <th className="text-left py-3 px-4 text-gray-300">Proof</th>
                       <th className="text-left py-3 px-4 text-gray-300">Status</th>
                       <th className="text-left py-3 px-4 text-gray-300">Submitted</th>
@@ -307,6 +390,16 @@ export function ViewSubmissionsPage() {
                             <div className="text-gray-400 text-xs">
                               {task?.rewardPoints} points
                             </div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="text-gray-300 text-sm">
+                              {submission.userId}
+                            </div>
+                            {submission.participantEmail && (
+                              <div className="text-blue-400 text-xs">
+                                {submission.participantEmail}
+                              </div>
+                            )}
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2">
@@ -370,6 +463,159 @@ export function ViewSubmissionsPage() {
             )}
           </CardContent>
         </Card>
+
+        {/* Detailed Submission Modal */}
+        {showSubmissionModal && selectedSubmission && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="bg-gray-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-bold text-white">Submission Details</h3>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setShowSubmissionModal(false);
+                      setSelectedSubmission(null);
+                    }}
+                    className="text-gray-400 border-gray-600 hover:bg-gray-700"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                <div className="space-y-6">
+                  {/* Basic Info */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-sm text-gray-400">Submission ID</label>
+                      <p className="text-white font-mono text-sm">{selectedSubmission.id}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-400">User ID</label>
+                      <p className="text-white font-mono text-sm">{selectedSubmission.userId}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-400">Status</label>
+                      <Badge 
+                        variant={
+                          selectedSubmission.status === 'approved' ? 'success' :
+                          selectedSubmission.status === 'rejected' ? 'error' : 'warning'
+                        }
+                      >
+                        {selectedSubmission.status}
+                      </Badge>
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-400">Submitted</label>
+                      <p className="text-white text-sm">{selectedSubmission.createdAt.toLocaleString()}</p>
+                    </div>
+                  </div>
+
+                  {/* Email */}
+                  {selectedSubmission.participantEmail && (
+                    <div>
+                      <label className="text-sm text-gray-400">Participant Email</label>
+                      <p className="text-blue-400 text-sm">{selectedSubmission.participantEmail}</p>
+                    </div>
+                  )}
+
+                  {/* Task Info */}
+                  {(() => {
+                    const task = tasks.find(t => t.id === selectedSubmission.taskId);
+                    return task ? (
+                      <div>
+                        <label className="text-sm text-gray-400">Task</label>
+                        <div className="bg-gray-700 p-3 rounded">
+                          <p className="text-white font-medium">{task.title}</p>
+                          <p className="text-gray-300 text-sm mt-1">{task.instructionsMd}</p>
+                          <p className="text-emerald-400 text-sm mt-2">{task.rewardPoints} points</p>
+                        </div>
+                      </div>
+                    ) : null;
+                  })()}
+
+                  {/* Proof */}
+                  <div>
+                    <label className="text-sm text-gray-400">Proof</label>
+                    <div className="bg-gray-700 p-4 rounded">
+                      {selectedSubmission.proofUrl ? (
+                        <div>
+                          <p className="text-white mb-2">Link Proof:</p>
+                          <a 
+                            href={selectedSubmission.proofUrl} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-blue-400 hover:text-blue-300 break-all flex items-center gap-2"
+                          >
+                            <ExternalLink className="h-4 w-4" />
+                            {selectedSubmission.proofUrl}
+                          </a>
+                        </div>
+                      ) : selectedSubmission.proofText ? (
+                        <div>
+                          <p className="text-white mb-2">Text Proof:</p>
+                          <p className="text-gray-300 whitespace-pre-wrap">{selectedSubmission.proofText}</p>
+                        </div>
+                      ) : (
+                        <p className="text-gray-400">No proof provided</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Review Info */}
+                  {selectedSubmission.reviewedBy && (
+                    <div>
+                      <label className="text-sm text-gray-400">Review Details</label>
+                      <div className="bg-gray-700 p-3 rounded">
+                        <p className="text-white text-sm">
+                          <span className="text-gray-400">Reviewed by:</span> {selectedSubmission.reviewedBy}
+                        </p>
+                        {selectedSubmission.reviewedAt && (
+                          <p className="text-white text-sm">
+                            <span className="text-gray-400">Reviewed at:</span> {selectedSubmission.reviewedAt.toLocaleString()}
+                          </p>
+                        )}
+                        {selectedSubmission.reviewNote && (
+                          <p className="text-white text-sm mt-2">
+                            <span className="text-gray-400">Note:</span> {selectedSubmission.reviewNote}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Actions */}
+                  {selectedSubmission.status === 'pending' && (
+                    <div className="flex gap-3 pt-4 border-t border-gray-700">
+                      <Button
+                        onClick={() => {
+                          handleReview(selectedSubmission.id, 'approve', 'Approved by project owner');
+                          setShowSubmissionModal(false);
+                          setSelectedSubmission(null);
+                        }}
+                        className="bg-green-600 hover:bg-green-700 text-white"
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          handleReview(selectedSubmission.id, 'reject', 'Rejected by project owner');
+                          setShowSubmissionModal(false);
+                          setSelectedSubmission(null);
+                        }}
+                        className="text-red-400 border-red-400 hover:bg-red-400/10"
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

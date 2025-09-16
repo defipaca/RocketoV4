@@ -11,11 +11,22 @@ export interface Submission {
   reviewNote?: string;
   createdAt: Date;
   reviewedAt?: Date;
+  participantEmail?: string;
 }
 
 export interface SubmitProofInput {
   url?: string;
   text?: string;
+  email?: string;
+}
+
+export interface CampaignEmailCollection {
+  id: string;
+  campaignId: string;
+  userId: string;
+  email: string;
+  submissionId: string;
+  collectedAt: Date;
 }
 
 export interface Submissions {
@@ -30,4 +41,5 @@ export interface Submissions {
     offset?: number;
   }): Promise<Submission[]>;
   getUserSubmissionForTask(userId: string, taskId: string): Promise<Submission | null>;
+  getCollectedEmailsForCampaign(campaignId: string): Promise<CampaignEmailCollection[]>;
 }

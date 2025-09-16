@@ -111,7 +111,7 @@ export function CreateCampaignPage() {
   const [questData, setQuestData] = useState({
     title: "",
     description: "",
-    rewardType: "points" as "points" | "cash",
+    rewardType: "points" as "points" | "cash" | "custom" | "both",
     rewardAmount: 50,
     cashAmount: 5, // $5 default
     distributionMethod: "fcfs" as "fcfs" | "lottery" | "equal",
@@ -124,7 +124,14 @@ export function CreateCampaignPage() {
     twitterHandle: "",
     discordInvite: "",
     newsletterUrl: "",
-    customInstructions: ""
+    customInstructions: "",
+    // Custom rewards
+    customRewardTitle: "",
+    customRewardDescription: "",
+    collectEmail: false,
+    // Dual rewards
+    enablePoints: true,
+    enableCustomReward: false
   });
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,14 +140,27 @@ export function CreateCampaignPage() {
       return;
     }
 
-    if (questData.rewardAmount < 1) {
-      alert("Please enter a valid reward amount (minimum 1 point)");
-      return;
+    if (questData.rewardType === 'custom' || questData.rewardType === 'both') {
+      if (!questData.customRewardTitle.trim()) {
+        alert("Please enter a custom reward title");
+        return;
+      }
+      if (!questData.customRewardDescription.trim()) {
+        alert("Please enter a custom reward description");
+        return;
+      }
     }
+    
+    if (questData.rewardType === 'points' || questData.rewardType === 'both') {
+      if (questData.rewardAmount < 1) {
+        alert("Please enter a valid reward amount (minimum 1 point)");
+        return;
+      }
 
-    if (questData.maxParticipants < 1) {
-      alert("Please enter a valid number of participants (minimum 1)");
-      return;
+      if (questData.maxParticipants < 1) {
+        alert("Please enter a valid number of participants (minimum 1)");
+        return;
+      }
     }
   
     setLoading(true);
@@ -179,6 +199,10 @@ export function CreateCampaignPage() {
         summary: enhancedDescription,
         detailsMd: `${enhancedDescription}\n\n**Reward:** ${questData.rewardAmount} points per person\n**Distribution:** First Come First Serve\n**Max Participants:** ${questData.maxParticipants}`,
         budgetPoints: questData.rewardAmount, // Use individual reward amount, not total budget
+        customRewardTitle: questData.customRewardTitle || undefined,
+        customRewardDescription: questData.customRewardDescription || undefined,
+        collectEmails: questData.collectEmail || false,
+        emailCollectionPurpose: questData.collectEmail ? "Deliver custom reward to participants" : undefined,
       });
 
       // Create the quest task
@@ -489,82 +513,211 @@ export function CreateCampaignPage() {
                   {/* Reward Type */}
                   <div className="mb-4">
                     <label className="block text-sm font-medium text-gray-300 mb-3">Reward Type</label>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       <button
                         type="button"
-                        onClick={() => updateQuestData('rewardType', 'points')}
-                        className={`p-3 rounded-lg border text-center transition-all ${
+                        onClick={() => {
+                          updateQuestData('rewardType', 'points');
+                          updateQuestData('enablePoints', true);
+                          updateQuestData('enableCustomReward', false);
+                        }}
+                        className={`p-4 rounded-lg border text-center transition-all touch-manipulation min-h-[80px] ${
                           questData.rewardType === 'points'
                             ? 'border-green-500 bg-green-900/20 text-green-300'
                             : 'border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500'
                         }`}
                       >
-                        <div className="text-2xl mb-1">🎯</div>
-                        <div className="font-medium">Points</div>
+                        <div className="text-2xl mb-2">🎯</div>
+                        <div className="font-medium text-base">Points Only</div>
                         <div className="text-xs text-gray-400">Virtual currency</div>
                       </button>
                       <button
                         type="button"
+                        onClick={() => {
+                          updateQuestData('rewardType', 'custom');
+                          updateQuestData('enablePoints', false);
+                          updateQuestData('enableCustomReward', true);
+                        }}
+                        className={`p-4 rounded-lg border text-center transition-all touch-manipulation min-h-[80px] ${
+                          questData.rewardType === 'custom'
+                            ? 'border-purple-500 bg-purple-900/20 text-purple-300'
+                            : 'border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500'
+                        }`}
+                      >
+                        <div className="text-2xl mb-2">🎁</div>
+                        <div className="font-medium text-base">Custom Only</div>
+                        <div className="text-xs text-gray-400">Your own reward</div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateQuestData('rewardType', 'both');
+                          updateQuestData('enablePoints', true);
+                          updateQuestData('enableCustomReward', true);
+                        }}
+                        className={`p-4 rounded-lg border text-center transition-all touch-manipulation min-h-[80px] ${
+                          questData.rewardType === 'both'
+                            ? 'border-blue-500 bg-blue-900/20 text-blue-300'
+                            : 'border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500'
+                        }`}
+                      >
+                        <div className="text-2xl mb-2">🎯🎁</div>
+                        <div className="font-medium text-base">Both</div>
+                        <div className="text-xs text-gray-400">Points + Custom</div>
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => {/* updateQuestData('rewardType', 'cash') */}}
-                        className="p-3 rounded-lg border text-center transition-all border-gray-600 bg-gray-700/50 text-gray-500 cursor-not-allowed"
+                        className="p-4 rounded-lg border text-center transition-all border-gray-600 bg-gray-700/50 text-gray-500 cursor-not-allowed touch-manipulation min-h-[80px]"
                         disabled
                       >
-                        <div className="text-2xl mb-1">💵</div>
-                        <div className="font-medium">Cash</div>
+                        <div className="text-2xl mb-2">💵</div>
+                        <div className="font-medium text-base">Cash</div>
                         <div className="text-xs text-yellow-400">Coming Soon</div>
                       </button>
                     </div>
                   </div>
 
-                  {/* Reward Amount */}
-                  <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Points per Person
-                      </label>
-                      <Input
-                        type="number"
-                        value={questData.rewardAmount}
-                        onChange={(e) => updateQuestData('rewardAmount', parseInt(e.target.value) || 0)}
-                        min="1"
-                        max="1000"
-                        className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
-                      />
+                  {/* Reward Configuration */}
+                  {(questData.rewardType === 'points' || questData.rewardType === 'both') && (
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Points per Person
+                        </label>
+                        <Input
+                          type="number"
+                          value={questData.rewardAmount}
+                          onChange={(e) => updateQuestData('rewardAmount', parseInt(e.target.value) || 0)}
+                          min="1"
+                          max="1000"
+                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Max Participants
+                        </label>
+                        <Input
+                          type="number"
+                          value={questData.maxParticipants}
+                          onChange={(e) => updateQuestData('maxParticipants', parseInt(e.target.value) || 1)}
+                          min="1"
+                          max="1000"
+                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Max Participants
-                      </label>
-                      <Input
-                        type="number"
-                        value={questData.maxParticipants}
-                        onChange={(e) => updateQuestData('maxParticipants', parseInt(e.target.value) || 1)}
-                        min="1"
-                        max="1000"
-                        className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
-                      />
+                  )}
+
+                  {(questData.rewardType === 'custom' || questData.rewardType === 'both') && (
+                    <div className="space-y-4 mb-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Custom Reward Title
+                        </label>
+                        <Input
+                          type="text"
+                          value={questData.customRewardTitle}
+                          onChange={(e) => updateQuestData('customRewardTitle', e.target.value)}
+                          placeholder="e.g., OG Access, 20% Discount, Free Premium"
+                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Custom Reward Description
+                        </label>
+                        <Textarea
+                          value={questData.customRewardDescription}
+                          onChange={(e) => updateQuestData('customRewardDescription', e.target.value)}
+                          placeholder="Describe what participants will receive..."
+                          rows={3}
+                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                        />
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          id="collectEmail"
+                          checked={questData.collectEmail}
+                          onChange={(e) => updateQuestData('collectEmail', e.target.checked)}
+                          className="w-4 h-4 text-purple-600 bg-gray-700 border-gray-600 rounded focus:ring-purple-500"
+                        />
+                        <label htmlFor="collectEmail" className="text-sm text-gray-300">
+                          Collect participant email for reward delivery
+                        </label>
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   {/* Total Budget Display */}
-                  <div className={`border rounded-lg p-3 mb-4 ${
-                    (questData.rewardAmount * questData.maxParticipants) > 500 
-                      ? 'bg-red-900/20 border-red-500/30' 
-                      : 'bg-blue-900/20 border-blue-500/30'
-                  }`}>
-                    <div className={`text-sm ${
+                  {questData.rewardType === 'points' && (
+                    <div className={`border rounded-lg p-3 mb-4 ${
                       (questData.rewardAmount * questData.maxParticipants) > 500 
-                        ? 'text-red-200' 
-                        : 'text-blue-200'
+                        ? 'bg-red-900/20 border-red-500/30' 
+                        : 'bg-blue-900/20 border-blue-500/30'
                     }`}>
-                      <strong>Total Budget:</strong> {(questData.rewardAmount * questData.maxParticipants).toLocaleString()} points
-                      {(questData.rewardAmount * questData.maxParticipants) > 500 && (
-                        <div className="text-red-300 text-xs mt-1">
-                          ⚠️ Exceeds trial limit of 500 points
-                        </div>
-                      )}
+                      <div className={`text-sm ${
+                        (questData.rewardAmount * questData.maxParticipants) > 500 
+                          ? 'text-red-200' 
+                          : 'text-blue-200'
+                      }`}>
+                        <strong>Total Budget:</strong> {(questData.rewardAmount * questData.maxParticipants).toLocaleString()} points
+                        {(questData.rewardAmount * questData.maxParticipants) > 500 && (
+                          <div className="text-red-300 text-xs mt-1">
+                            ⚠️ Exceeds trial limit of 500 points
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
+                  
+                  {questData.rewardType === 'custom' && (
+                    <div className="border rounded-lg p-3 mb-4 bg-purple-900/20 border-purple-500/30">
+                      <div className="text-sm text-purple-200">
+                        <strong>Custom Reward:</strong> {questData.customRewardTitle || 'Untitled Reward'}
+                        {questData.collectEmail && (
+                          <div className="text-purple-300 text-xs mt-1">
+                            📧 Will collect participant emails for reward delivery
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {questData.rewardType === 'both' && (
+                    <div className="space-y-3 mb-4">
+                      <div className={`border rounded-lg p-3 ${
+                        (questData.rewardAmount * questData.maxParticipants) > 500 
+                          ? 'bg-red-900/20 border-red-500/30' 
+                          : 'bg-blue-900/20 border-blue-500/30'
+                      }`}>
+                        <div className={`text-sm ${
+                          (questData.rewardAmount * questData.maxParticipants) > 500 
+                            ? 'text-red-200' 
+                            : 'text-blue-200'
+                        }`}>
+                          <strong>Points Budget:</strong> {(questData.rewardAmount * questData.maxParticipants).toLocaleString()} points
+                          {(questData.rewardAmount * questData.maxParticipants) > 500 && (
+                            <div className="text-red-300 text-xs mt-1">
+                              ⚠️ Exceeds trial limit of 500 points
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="border rounded-lg p-3 bg-purple-900/20 border-purple-500/30">
+                        <div className="text-sm text-purple-200">
+                          <strong>Custom Reward:</strong> {questData.customRewardTitle || 'Untitled Reward'}
+                          {questData.collectEmail && (
+                            <div className="text-purple-300 text-xs mt-1">
+                              📧 Will collect participant emails for reward delivery
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Distribution Method */}

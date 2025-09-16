@@ -4,6 +4,7 @@ import type {
   Submissions,
   SubmissionStatus,
   SubmitProofInput,
+  CampaignEmailCollection,
 } from "@rocketo/domain";
 import { authService, eventEmitter, integrityService } from "@rocketo/services";
 import { createAuthenticatedSupabaseClient, supabase } from "./client";
@@ -44,12 +45,42 @@ export class SupabaseSubmissions implements Submissions {
         user_id: user.id,
         proof_url: proof.url,
         proof_text: proof.text,
+        participant_email: proof.email,
         status: "pending",
       })
       .select()
       .single();
 
     if (error) throw new Error(error.message);
+
+    // Collect email if campaign requires it and email was provided
+    if (proof.email) {
+      try {
+        // Get campaign info to check if it collects emails
+        const { data: campaignData } = await supabase
+          .from("tasks")
+          .select("campaign_id, campaigns!inner(collect_emails)")
+          .eq("id", taskId)
+          .single();
+
+        if (campaignData?.campaigns?.[0]?.collect_emails) {
+          // Insert email collection record
+          await supabase
+            .from("campaign_email_collections")
+            .insert({
+              campaign_id: campaignData.campaign_id,
+              user_id: user.id,
+              email: proof.email,
+              submission_id: data.id,
+            });
+          
+          console.log("📧 Email collected for campaign:", campaignData.campaign_id, "Email:", proof.email);
+        }
+      } catch (emailError) {
+        console.warn("Failed to collect email:", emailError);
+        // Don't fail the submission if email collection fails
+      }
+    }
 
     // Beta mode: Auto-approve ALL submissions for frictionless experience
     if (features.betaFrictionless) {
@@ -81,6 +112,7 @@ export class SupabaseSubmissions implements Submissions {
       reviewNote: data.review_note,
       createdAt: new Date(data.created_at),
       reviewedAt: data.reviewed_at ? new Date(data.reviewed_at) : undefined,
+      participantEmail: data.participant_email,
     };
   }
 
@@ -132,9 +164,9 @@ export class SupabaseSubmissions implements Submissions {
           .eq("id", data.task_id)
           .single();
   
-        if (campaign?.campaigns?.startup_profiles?.[0]?.owner_user_id) {
+        if (campaign?.campaigns?.[0]?.startup_profiles?.[0]?.owner_user_id) {
           await walletsService.debitPoints(
-            campaign.campaigns.startup_profiles[0].owner_user_id,
+            campaign.campaigns[0].startup_profiles[0].owner_user_id,
             data.tasks.reward_points,
             `Task completion: ${data.task_id}`
           );
@@ -188,6 +220,7 @@ export class SupabaseSubmissions implements Submissions {
       reviewNote: data.review_note,
       createdAt: new Date(data.created_at),
       reviewedAt: data.reviewed_at ? new Date(data.reviewed_at) : undefined,
+      participantEmail: data.participant_email,
     };
   }
 
@@ -211,6 +244,7 @@ export class SupabaseSubmissions implements Submissions {
       reviewNote: data.review_note,
       createdAt: new Date(data.created_at),
       reviewedAt: data.reviewed_at ? new Date(data.reviewed_at) : undefined,
+      participantEmail: data.participant_email,
     };
   }
 
@@ -290,7 +324,27 @@ export class SupabaseSubmissions implements Submissions {
       reviewNote: data.review_note,
       createdAt: new Date(data.created_at),
       reviewedAt: data.reviewed_at ? new Date(data.reviewed_at) : undefined,
+      participantEmail: data.participant_email,
     };
+  }
+
+  async getCollectedEmailsForCampaign(campaignId: string): Promise<CampaignEmailCollection[]> {
+    const { data, error } = await supabase
+      .from("campaign_email_collections")
+      .select("*")
+      .eq("campaign_id", campaignId)
+      .order("collected_at", { ascending: false });
+
+    if (error) throw new Error(error.message);
+
+    return data.map(item => ({
+      id: item.id,
+      campaignId: item.campaign_id,
+      userId: item.user_id,
+      email: item.email,
+      submissionId: item.submission_id,
+      collectedAt: new Date(item.collected_at),
+    }));
   }
 }
 

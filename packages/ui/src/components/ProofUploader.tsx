@@ -8,9 +8,11 @@ import { Upload, Link, Type } from 'lucide-react';
 export interface ProofUploaderProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (proof: { url?: string; text?: string }) => Promise<void>;
+  onSubmit: (proof: { url?: string; text?: string; email?: string }) => Promise<void>;
   proofType?: ProofType;
   taskTitle: string;
+  collectEmail?: boolean;
+  emailPurpose?: string;
 }
 
 export function ProofUploader({ 
@@ -18,10 +20,13 @@ export function ProofUploader({
   onClose, 
   onSubmit, 
   proofType, 
-  taskTitle 
+  taskTitle,
+  collectEmail = false,
+  emailPurpose
 }: ProofUploaderProps) {
   const [proofUrl, setProofUrl] = useState('');
   const [proofText, setProofText] = useState('');
+  const [participantEmail, setParticipantEmail] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -32,9 +37,11 @@ export function ProofUploader({
       await onSubmit({
         url: proofUrl || undefined,
         text: proofText || undefined,
+        email: collectEmail ? participantEmail : undefined,
       });
       setProofUrl('');
       setProofText('');
+      setParticipantEmail('');
       onClose();
     } catch (error) {
       console.error('Failed to submit proof:', error);
@@ -104,6 +111,18 @@ export function ProofUploader({
           />
         )}
 
+        {collectEmail && (
+          <Input
+            label="Email Address"
+            type="email"
+            value={participantEmail}
+            onChange={(e) => setParticipantEmail(e.target.value)}
+            placeholder="your@email.com"
+            helperText={emailPurpose || "We'll use this to deliver your custom reward"}
+            required
+          />
+        )}
+
         <div className="flex gap-3 pt-4">
           <Button type="button" variant="outline" onClick={onClose} className="flex-1">
             Cancel
@@ -111,7 +130,7 @@ export function ProofUploader({
           <Button 
             type="submit" 
             loading={loading}
-            disabled={!proofUrl && !proofText}
+            disabled={(!proofUrl && !proofText) || (collectEmail && !participantEmail)}
             className="flex-1"
           >
             Submit Proof

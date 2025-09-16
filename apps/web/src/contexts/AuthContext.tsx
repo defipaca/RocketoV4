@@ -1,6 +1,6 @@
 import { useAuth as useClerkAuth, useUser } from "@clerk/clerk-react";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { emailService } from "@rocketo/services";
+import { emailService, userEmailSyncService } from "@rocketo/services";
 import { features } from "@rocketo/config";
 import { profilesService, metricsService } from "@rocketo/data";
 
@@ -195,6 +195,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
               if (existingProfile.role !== finalRole) {
                 await profilesService.updateUserProfile(authUser.id, { role: finalRole as any });
                 console.log("✅ User profile role updated");
+              }
+              
+              // Sync email if it's missing or different
+              if (!existingProfile.email || existingProfile.email !== authUser.email) {
+                console.log("📧 Syncing user email to database...");
+                await userEmailSyncService.syncCurrentUserEmail(
+                  authUser.id, 
+                  authUser.email, 
+                  clerkUser.fullName || undefined
+                );
+                console.log("✅ User email synced");
               }
             } else {
               console.log("📝 Creating new user profile in database...");

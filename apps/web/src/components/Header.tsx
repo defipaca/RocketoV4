@@ -2,6 +2,7 @@ import { useAuth as useClerkAuth } from "@clerk/clerk-react";
 import { Button, WalletBadge } from "@rocketo/ui";
 import {
   Bell,
+  Building,
   Home,
   LogOut,
   Menu,
@@ -412,8 +413,9 @@ console.log("🔍 Role switching debug:", {
           </div>
 
           <button
-            className="md:hidden p-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 "
+            className="md:hidden p-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 touch-manipulation"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle mobile menu"
           >
             {mobileMenuOpen ? (
               <X className="h-6 w-6" />
@@ -449,19 +451,19 @@ console.log("🔍 Role switching debug:", {
                   <div className="space-y-3 px-4">
                     <Link
                       to="/browse"
-                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group "
+                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group touch-manipulation min-h-[48px]"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Search className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">🎮 Explore Quests</span>
+                      <span className="font-semibold text-base">🎮 Explore Quests</span>
                     </Link>
                     <Link
                       to="/rewards"
-                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-yellow-500 hover:to-orange-500 rounded-xl transition-all duration-300 group "
+                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-yellow-500 hover:to-orange-500 rounded-xl transition-all duration-300 group touch-manipulation min-h-[48px]"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Trophy className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">🎁 Redeem Rewards</span>
+                      <span className="font-semibold text-base">🎁 Redeem Rewards</span>
                     </Link>
                     <Link
                       to={getDashboardPath()}
@@ -500,19 +502,19 @@ console.log("🔍 Role switching debug:", {
                   <div className="space-y-3 px-4">
                     <Link
                       to="/browse"
-                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group "
+                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group touch-manipulation min-h-[48px]"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Search className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">🎮 Explore Quests</span>
+                      <span className="font-semibold text-base">🎮 Explore Quests</span>
                     </Link>
                     <Link
                       to="/rewards"
-                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-yellow-500 hover:to-orange-500 rounded-xl transition-all duration-300 group "
+                      className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-yellow-500 hover:to-orange-500 rounded-xl transition-all duration-300 group touch-manipulation min-h-[48px]"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Trophy className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold">🎁 Redeem Rewards</span>
+                      <span className="font-semibold text-base">🎁 Redeem Rewards</span>
                     </Link>
                   </div>
 

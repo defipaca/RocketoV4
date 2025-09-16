@@ -13,6 +13,7 @@ import {
   OgBadge,
   RewardRedeemModal,
 } from "@rocketo/ui";
+import { SEOHead, SEOConfigs } from "../../components/SEOHead";
 import { Clock, Gift } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -113,6 +114,7 @@ export function WalletPage() {
     }
   };
 
+  // Removed demo rewards - using real data only
   const getDemoRewards = (): Reward[] => [
     {
       id: "demo-reward-1",
@@ -260,7 +262,7 @@ export function WalletPage() {
               </div>
             ) : (
               <div className="grid md:grid-cols-2 gap-6">
-                {getDemoRewards().map((reward) => (
+                {rewards.map((reward) => (
                   <div
                     key={reward.id}
                     className="border border-gray-700 rounded-lg p-4 hover:shadow-md transition-all duration-200 bg-gray-800"
@@ -296,13 +298,12 @@ export function WalletPage() {
     );
   }
 
-  // Show configuration message if not configured
-  if (!isSupabaseConfigured() && rewards.length === 0) {
-    setRewards(getDemoRewards());
-  }
+  // Don't show demo rewards - show empty state instead
 
   return (
-    <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gray-900 min-h-screen">
+    <>
+      <SEOHead {...SEOConfigs.rewards} />
+      <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-gray-900 min-h-screen">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white">
           {user ? "💎 My Points" : "🏆 Available Rewards"}
@@ -322,7 +323,7 @@ export function WalletPage() {
                 Start Earning Points Today!
               </h3>
               <p className="text-gray-300">
-                Complete missions from verified startups and redeem your points
+                Complete missions from projects and redeem your points
                 for these amazing rewards.
               </p>
             </div>
@@ -330,7 +331,7 @@ export function WalletPage() {
               <Button onClick={() => navigate("/auth/signup")}>
                 Join Community
               </Button>
-              <Button variant="outline" onClick={() => navigate("/browse")}>
+              <Button variant="outline" onClick={() => navigate("/browse")} className="text-white font-semibold">
                 Browse Quests
               </Button>
             </div>
@@ -687,6 +688,7 @@ export function WalletPage() {
           onRedeem={handleRedeemReward}
         />
       )}
-    </div>
+      </div>
+    </>
   );
 }

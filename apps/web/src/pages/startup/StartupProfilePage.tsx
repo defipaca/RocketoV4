@@ -244,7 +244,7 @@ export function StartupProfilePage() {
               </p>
               <div className="flex gap-3 justify-center">
                 <Button onClick={() => navigate("/auth/signup")}>Join Community</Button>
-                <Button variant="outline" onClick={() => navigate("/rewards")}>
+                <Button variant="outline" onClick={() => navigate("/rewards")} className="text-white font-semibold">
                   View Rewards
                 </Button>
               </div>

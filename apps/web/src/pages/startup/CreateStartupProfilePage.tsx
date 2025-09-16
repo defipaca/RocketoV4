@@ -25,6 +25,7 @@ export function CreateStartupProfilePage() {
     logoUrl: "",
     website: "https://www.",
     description: "",
+    industry: "",
   });
   const [errors, setErrors] = useState<Partial<CreateStartupProfileInput>>({});
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -56,6 +57,10 @@ export function CreateStartupProfilePage() {
 
     if (!formData.name.trim()) {
       newErrors.name = "Project name is required";
+    }
+
+    if (!formData.industry) {
+      newErrors.industry = "Please select an industry";
     }
 
     if (formData.website && !isValidUrl(formData.website)) {
@@ -276,6 +281,52 @@ export function CreateStartupProfilePage() {
               )}
               <p className="text-gray-400 text-sm mt-1">
                 Your company website helps us verify your business
+              </p>
+            </div>
+
+            {/* Industry */}
+            <div>
+              <label
+                htmlFor="industry"
+                className="block text-sm font-medium text-white mb-2"
+              >
+                <Building className="h-4 w-4 inline mr-2" />
+                Industry *
+              </label>
+              <select
+                id="industry"
+                value={formData.industry}
+                onChange={(e) => updateFormData("industry", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-600 bg-gray-800 text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                required
+              >
+                <option value="">Select your industry</option>
+                <option value="Technology">Technology</option>
+                <option value="Fintech">Fintech</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Education">Education</option>
+                <option value="E-commerce">E-commerce</option>
+                <option value="SaaS">SaaS</option>
+                <option value="AI/ML">AI/ML</option>
+                <option value="Blockchain/Crypto">Blockchain/Crypto</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Social Media">Social Media</option>
+                <option value="Real Estate">Real Estate</option>
+                <option value="Food & Beverage">Food & Beverage</option>
+                <option value="Fashion">Fashion</option>
+                <option value="Travel">Travel</option>
+                <option value="Transportation">Transportation</option>
+                <option value="Energy">Energy</option>
+                <option value="Manufacturing">Manufacturing</option>
+                <option value="Media & Entertainment">Media & Entertainment</option>
+                <option value="Non-profit">Non-profit</option>
+                <option value="Other">Other</option>
+              </select>
+              {errors.industry && (
+                <p className="text-red-400 text-sm mt-1">{errors.industry}</p>
+              )}
+              <p className="text-gray-400 text-sm mt-1">
+                This helps users discover projects in their area of interest
               </p>
             </div>
 

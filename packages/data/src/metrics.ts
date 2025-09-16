@@ -44,7 +44,7 @@ export class SupabaseMetricsService implements MetricsService {
       
       // Get real-time data from actual tables
       const [membersResult, campaignsResult, startupsResult, rewardsResult] = await Promise.all([
-        supabase.from("user_profiles").select("id", { count: 'exact' }),
+        supabase.from("user_profiles").select("user_id", { count: 'exact' }), // Count users from user_profiles table
         supabase.from("campaigns").select("id", { count: 'exact' }).eq("status", "published"),
         supabase.from("startup_profiles").select("id", { count: 'exact' }).eq("status", "verified"),
         supabase.from("wallets").select("lifetime_points")

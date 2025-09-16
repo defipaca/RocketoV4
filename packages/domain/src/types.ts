@@ -10,6 +10,28 @@ export type SubmissionStatus = 'pending' | 'approved' | 'rejected';
 
 export type StartupStatus = 'pending' | 'verified' | 'rejected';
 
+export interface ProjectFeedback {
+  id: string;
+  projectId: string;
+  userId: string;
+  rating: number;
+  feedbackText?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface FeedbackStats {
+  averageRating: number;
+  totalReviews: number;
+  ratingDistribution: {
+    1: number;
+    2: number;
+    3: number;
+    4: number;
+    5: number;
+  };
+}
+
 export interface User {
   id: string;
   email: string;

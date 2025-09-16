@@ -9,7 +9,9 @@ export interface StartupProfile {
   logoUrl?: string;
   website?: string;
   description?: string;
+  industry?: string;
   status: StartupStatus;
+  ownerEmail?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -22,6 +24,8 @@ export interface UserProfile {
   avatarUrl?: string;
   ogBadge: boolean;
   verifiedSocials?: VerifiedSocials;
+  email?: string;
+  displayName?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -31,6 +35,7 @@ export interface CreateStartupProfileInput {
   logoUrl?: string;
   website?: string;
   description?: string;
+  industry?: string;
 }
 
 export interface Profiles {
@@ -55,4 +60,6 @@ export interface Profiles {
     updates: Partial<UserProfile>
   ): Promise<UserProfile>;
   grantOgBadge(userId: string): Promise<void>;
+  updateUserEmail(userId: string, email: string, displayName?: string): Promise<void>;
+  getUserEmailByClerkId(userId: string): Promise<string | null>;
 }

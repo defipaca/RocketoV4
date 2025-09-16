@@ -1,5 +1,6 @@
 export * from "./campaigns";
 export * from "./client";
+export * from "./feedback";
 export * from "./metrics";
 export * from "./missions";
 export * from "./profiles";
@@ -8,3 +9,5 @@ export * from "./submissions";
 export * from "./wallets";
 export * from "./subscriptions";
 export * from "./analytics";
+export * from "./mailingList";
+export * from "./betaFeedback";

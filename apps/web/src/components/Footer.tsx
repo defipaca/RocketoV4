@@ -8,9 +8,10 @@ import {
   Twitter,
   Users,
   CheckCircle,
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { metricsService } from "@rocketo/data";
+import { metricsService, mailingListService } from "@rocketo/data";
 
 export function Footer() {
   const [stats, setStats] = useState({
@@ -22,6 +23,7 @@ export function Footer() {
   const [email, setEmail] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isSubscribing, setIsSubscribing] = useState(false);
+  const [showModal, setShowModal] = useState<'privacy' | 'terms' | 'cookies' | null>(null);
 
   useEffect(() => {
     const loadStats = async () => {
@@ -49,12 +51,17 @@ export function Footer() {
 
     setIsSubscribing(true);
     try {
-      // For now, just simulate a successful subscription
-      // In a real app, you'd send this to your backend/email service
-      console.log("📧 Subscribing email:", email);
+      // Save to database using the real service
+      await mailingListService.subscribe({
+        email: email,
+        source: 'website',
+        metadata: {
+          page_url: window.location.href,
+          timestamp: new Date().toISOString()
+        }
+      });
       
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      console.log("📧 Successfully subscribed email:", email);
       
       setIsSubscribed(true);
       setEmail("");
@@ -229,33 +236,140 @@ export function Footer() {
         <div className="py-8 border-t border-gray-800">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-gray-400 text-sm">
-              © 2024 Rocketo. All rights reserved. Made with{" "}
+              © 2025 Rocketo. All rights reserved. Made with{" "}
               <Heart className="h-4 w-4 inline text-red-500" /> for the
               community.
             </div>
             <div className="flex items-center gap-6 text-sm">
-              <a
-                href="#"
-                className="text-gray-400 hover:text-white transition-colors duration-200"
+              <button
+                onClick={() => setShowModal('privacy')}
+                className="text-gray-400 hover:text-white transition-colors duration-200 cursor-pointer"
               >
-                Privacy
-              </a>
-              <a
-                href="#"
-                className="text-gray-400 hover:text-white transition-colors duration-200"
+                Privacy Policy
+              </button>
+              <span className="text-gray-500">|</span>
+              <button
+                onClick={() => setShowModal('terms')}
+                className="text-gray-400 hover:text-white transition-colors duration-200 cursor-pointer"
               >
-                Terms
-              </a>
-              <a
-                href="#"
-                className="text-gray-400 hover:text-white transition-colors duration-200"
+                Terms of Service
+              </button>
+              <span className="text-gray-500">|</span>
+              <button
+                onClick={() => setShowModal('cookies')}
+                className="text-gray-400 hover:text-white transition-colors duration-200 cursor-pointer"
               >
-                Cookies
-              </a>
+                Cookie Policy
+              </button>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Legal Modals */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-gray-900 rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto border border-gray-700">
+            <div className="flex items-center justify-between p-6 border-b border-gray-700">
+              <h2 className="text-xl font-bold text-white">
+                {showModal === 'privacy' && 'Privacy Policy'}
+                {showModal === 'terms' && 'Terms of Service'}
+                {showModal === 'cookies' && 'Cookie Policy'}
+              </h2>
+              <button
+                onClick={() => setShowModal(null)}
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                <X className="h-6 w-6" />
+              </button>
+            </div>
+            <div className="p-6 text-gray-300 space-y-4">
+              {showModal === 'privacy' && (
+                <div className="space-y-4">
+                  <p className="text-sm">
+                    <strong className="text-white">Information We Collect</strong><br />
+                    We collect information you provide directly to us, such as when you create an account, participate in quests, or contact us for support.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">How We Use Your Information</strong><br />
+                    We use the information we collect to provide, maintain, and improve our services, process transactions, and communicate with you.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">Information Sharing</strong><br />
+                    We do not sell, trade, or otherwise transfer your personal information to third parties without your consent, except as described in this policy.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">Data Security</strong><br />
+                    We implement appropriate security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">Contact Us</strong><br />
+                    If you have any questions about this Privacy Policy, please contact us at privacy@rocketo.com
+                  </p>
+                </div>
+              )}
+              
+              {showModal === 'terms' && (
+                <div className="space-y-4">
+                  <p className="text-sm">
+                    <strong className="text-white">Acceptance of Terms</strong><br />
+                    By accessing and using Rocketo, you accept and agree to be bound by the terms and provision of this agreement.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">Use License</strong><br />
+                    Permission is granted to temporarily use Rocketo for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">User Accounts</strong><br />
+                    You are responsible for safeguarding the password and for maintaining the confidentiality of your account. You agree to accept responsibility for all activities under your account.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">Prohibited Uses</strong><br />
+                    You may not use our service for any unlawful purpose or to solicit others to perform unlawful acts, or to violate any international, federal, provincial, or state regulations, rules, laws, or local ordinances.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">Termination</strong><br />
+                    We may terminate or suspend your account and bar access to the service immediately, without prior notice or liability, under our sole discretion, for any reason whatsoever.
+                  </p>
+                </div>
+              )}
+              
+              {showModal === 'cookies' && (
+                <div className="space-y-4">
+                  <p className="text-sm">
+                    <strong className="text-white">What Are Cookies</strong><br />
+                    Cookies are small text files that are placed on your computer or mobile device when you visit our website. They help us provide you with a better experience.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">How We Use Cookies</strong><br />
+                    We use cookies to remember your preferences, keep you logged in, analyze how our site is used, and improve our services.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">Types of Cookies</strong><br />
+                    Essential cookies are necessary for the website to function properly. Analytics cookies help us understand how visitors interact with our website. Preference cookies remember your choices and settings.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">Managing Cookies</strong><br />
+                    You can control and/or delete cookies as you wish. You can delete all cookies that are already on your computer and set most browsers to prevent them from being placed.
+                  </p>
+                  <p className="text-sm">
+                    <strong className="text-white">Third-Party Cookies</strong><br />
+                    Some cookies on our site are set by third-party services that appear on our pages. We do not control these cookies and you should check the third-party websites for more information.
+                  </p>
+                </div>
+              )}
+            </div>
+            <div className="p-6 border-t border-gray-700">
+              <button
+                onClick={() => setShowModal(null)}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </footer>
   );
 }

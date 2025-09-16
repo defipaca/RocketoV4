@@ -1,10 +1,167 @@
-import { campaignsService, profilesService, subscriptionsService } from "@rocketo/data";
-import type { Campaign, StartupProfile } from "@rocketo/domain";
+import { campaignsService, profilesService, subscriptionsService, submissionsService } from "@rocketo/data";
+import type { Campaign, StartupProfile, Submission } from "@rocketo/domain";
 import { Badge, Button, Card, CardContent, CardHeader } from "@rocketo/ui";
-import { Building, DollarSign, Plus, TrendingUp, Users, Edit, Eye } from "lucide-react";
+import { Building, DollarSign, Plus, TrendingUp, Users, Edit, Eye, Award, CheckCircle, Calendar, Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+
+interface CampaignCardProps {
+  campaign: Campaign;
+  onEdit: () => void;
+  onViewSubmissions: () => void;
+  onPublish: () => void;
+  collectedEmails?: string[];
+  onDownloadEmails?: () => void;
+}
+
+function CampaignCard({ campaign, onEdit, onViewSubmissions, onPublish, collectedEmails, onDownloadEmails }: CampaignCardProps) {
+  const [campaignStats, setCampaignStats] = useState({
+    totalSubmissions: 0,
+    approvedSubmissions: 0,
+    pendingSubmissions: 0,
+    totalParticipants: 0
+  });
+  const [loadingStats, setLoadingStats] = useState(true);
+
+  useEffect(() => {
+    loadCampaignStats();
+  }, [campaign.id]);
+
+  const loadCampaignStats = async () => {
+    try {
+      setLoadingStats(true);
+      const tasks = await campaignsService.getCampaignTasks(campaign.id);
+      const allSubmissions: Submission[] = [];
+      const uniqueParticipants = new Set<string>();
+
+      for (const task of tasks) {
+        const taskSubmissions = await submissionsService.listSubmissions({
+          taskId: task.id,
+          limit: 1000
+        });
+        allSubmissions.push(...taskSubmissions);
+        taskSubmissions.forEach(sub => uniqueParticipants.add(sub.userId));
+      }
+
+      setCampaignStats({
+        totalSubmissions: allSubmissions.length,
+        approvedSubmissions: allSubmissions.filter(s => s.status === 'approved').length,
+        pendingSubmissions: allSubmissions.filter(s => s.status === 'pending').length,
+        totalParticipants: uniqueParticipants.size
+      });
+    } catch (error) {
+      console.warn(`Failed to load stats for campaign ${campaign.id}:`, error);
+    } finally {
+      setLoadingStats(false);
+    }
+  };
+
+  return (
+    <div className="border border-gray-700 rounded-lg p-4 bg-gray-800 hover:bg-gray-750 transition-colors">
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <div className="flex items-center gap-3 mb-2">
+            <h3 className="font-semibold text-white text-lg">
+              {campaign.title}
+            </h3>
+            <Badge 
+              variant={campaign.status === "published" ? "success" : "warning"}
+              className="text-xs"
+            >
+              {campaign.status}
+            </Badge>
+          </div>
+          
+          <p className="text-gray-300 text-sm mb-3">
+            {campaign.summary}
+          </p>
+          
+          <div className="flex items-center gap-6 text-sm text-gray-400 mb-3">
+            <span className="flex items-center gap-1">
+              <DollarSign className="h-4 w-4" />
+              {campaign.budgetPoints.toLocaleString()} pts budget
+            </span>
+            <span className="flex items-center gap-1">
+              <Calendar className="h-4 w-4" />
+              {campaign.publishedAt?.toLocaleDateString() || "Not published"}
+            </span>
+          </div>
+
+          {/* Campaign Statistics */}
+          {campaign.status === "published" && (
+            <div className="flex items-center gap-4 text-sm">
+              <div className="flex items-center gap-1 text-blue-400">
+                <Users className="h-4 w-4" />
+                {loadingStats ? "..." : campaignStats.totalParticipants} participants
+              </div>
+              <div className="flex items-center gap-1 text-purple-400">
+                <Award className="h-4 w-4" />
+                {loadingStats ? "..." : campaignStats.totalSubmissions} submissions
+              </div>
+              <div className="flex items-center gap-1 text-green-400">
+                <CheckCircle className="h-4 w-4" />
+                {loadingStats ? "..." : campaignStats.approvedSubmissions} approved
+              </div>
+              {campaignStats.pendingSubmissions > 0 && (
+                <div className="flex items-center gap-1 text-yellow-400">
+                  <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
+                  {loadingStats ? "..." : campaignStats.pendingSubmissions} pending
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        
+        <div className="flex items-center gap-2 ml-4">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={onEdit}
+            className="text-gray-300 hover:text-white border-gray-600"
+          >
+            <Edit className="h-4 w-4 mr-1" />
+            Edit
+          </Button>
+          
+          {campaign.status === "published" && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onViewSubmissions}
+              className="text-blue-300 hover:text-blue-200 border-blue-500/50"
+            >
+              <Eye className="h-4 w-4 mr-1" />
+              View Submissions
+            </Button>
+          )}
+          
+          {campaign.status === "published" && collectedEmails && collectedEmails.length > 0 && onDownloadEmails && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onDownloadEmails}
+              className="text-purple-300 hover:text-purple-200 border-purple-500/50"
+            >
+              <Download className="h-4 w-4 mr-1" />
+              Download Emails ({collectedEmails.length})
+            </Button>
+          )}
+          
+          {campaign.status === "draft" && (
+            <Button
+              size="sm"
+              onClick={onPublish}
+              className="bg-emerald-500 hover:bg-emerald-600 text-white"
+            >
+              Publish
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function StartupDashboard() {
   const { user } = useAuth();
@@ -15,6 +172,14 @@ export function StartupDashboard() {
   const [loading, setLoading] = useState(true);
   const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+  const [statistics, setStatistics] = useState({
+    totalParticipants: 0,
+    totalPointsDistributed: 0,
+    totalSubmissions: 0,
+    approvedSubmissions: 0,
+    pendingSubmissions: 0
+  });
+  const [collectedEmails, setCollectedEmails] = useState<Record<string, string[]>>({});
 
   useEffect(() => {
     if (user) {
@@ -57,6 +222,12 @@ export function StartupDashboard() {
         } catch (e) {
           console.warn("Failed to load subscription status", e);
         }
+
+        // Load statistics for all campaigns
+        await loadCampaignStatistics(campaignList);
+        
+        // Load collected emails for campaigns with email collection
+        await loadCollectedEmails(campaignList);
       }
     } catch (error) {
       console.error("Failed to load dashboard data:", error);
@@ -65,6 +236,119 @@ export function StartupDashboard() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const loadCampaignStatistics = async (campaigns: Campaign[]) => {
+    try {
+      let totalParticipants = 0;
+      let totalPointsDistributed = 0;
+      let totalSubmissions = 0;
+      let approvedSubmissions = 0;
+      let pendingSubmissions = 0;
+
+      // Get unique participants and calculate statistics for each campaign
+      const allSubmissions: Submission[] = [];
+      const uniqueParticipants = new Set<string>();
+
+      for (const campaign of campaigns) {
+        try {
+          // Get all tasks for this campaign
+          const tasks = await campaignsService.getCampaignTasks(campaign.id);
+          
+          for (const task of tasks) {
+            // Get submissions for this task
+            const taskSubmissions = await submissionsService.listSubmissions({
+              taskId: task.id,
+              limit: 1000
+            });
+            
+            allSubmissions.push(...taskSubmissions);
+            
+            // Count unique participants
+            taskSubmissions.forEach(sub => uniqueParticipants.add(sub.userId));
+            
+            // Count approved submissions and calculate points distributed
+            taskSubmissions.forEach(sub => {
+              if (sub.status === 'approved') {
+                totalPointsDistributed += task.rewardPoints;
+              }
+            });
+          }
+        } catch (error) {
+          console.warn(`Failed to load statistics for campaign ${campaign.id}:`, error);
+        }
+      }
+
+      // Calculate final statistics
+      totalParticipants = uniqueParticipants.size;
+      totalSubmissions = allSubmissions.length;
+      approvedSubmissions = allSubmissions.filter(s => s.status === 'approved').length;
+      pendingSubmissions = allSubmissions.filter(s => s.status === 'pending').length;
+
+      setStatistics({
+        totalParticipants,
+        totalPointsDistributed,
+        totalSubmissions,
+        approvedSubmissions,
+        pendingSubmissions
+      });
+
+      console.log("📊 Campaign statistics loaded:", {
+        totalParticipants,
+        totalPointsDistributed,
+        totalSubmissions,
+        approvedSubmissions,
+        pendingSubmissions
+      });
+    } catch (error) {
+      console.error("Failed to load campaign statistics:", error);
+    }
+  };
+
+  const loadCollectedEmails = async (campaignList: Campaign[]) => {
+    try {
+      const emailData: Record<string, string[]> = {};
+      
+      for (const campaign of campaignList) {
+        // Check if campaign has email collection enabled
+        if (campaign.collectEmails) {
+          try {
+            // Get collected emails from the campaign_email_collections table
+            const collectedEmails = await submissionsService.getCollectedEmailsForCampaign(campaign.id);
+            const emails = collectedEmails.map(collection => collection.email);
+            
+            if (emails.length > 0) {
+              emailData[campaign.id] = emails;
+            }
+          } catch (error) {
+            console.warn(`Failed to load emails for campaign ${campaign.id}:`, error);
+          }
+        }
+      }
+      
+      setCollectedEmails(emailData);
+    } catch (error) {
+      console.error("Failed to load collected emails:", error);
+    }
+  };
+
+  const downloadEmails = (campaignId: string, campaignTitle: string) => {
+    const emails = collectedEmails[campaignId] || [];
+    if (emails.length === 0) {
+      alert("No emails collected for this campaign yet.");
+      return;
+    }
+
+    const csvContent = `Email Address,Campaign,Collected Date\n${emails.map(email => `${email},"${campaignTitle}",${new Date().toISOString().split('T')[0]}`).join('\n')}`;
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${campaignTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_emails.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
   };
 
   const handlePublishCampaign = async (campaignId: string) => {
@@ -286,7 +570,7 @@ export function StartupDashboard() {
                     Trial active: You can publish 1 quest (500 pts budget). Subscribe to unlock multiple live quests and higher budgets.
                   </p>
                 </div>
-                <Button variant="outline" onClick={() => navigate("/startup/subscribe")}>Subscribe</Button>
+                <Button variant="outline" onClick={() => navigate("/startup/subscribe")} className="text-white font-semibold">Subscribe</Button>
               </div>
             </div>
           )}
@@ -319,64 +603,15 @@ export function StartupDashboard() {
               ) : (
                 <div className="space-y-4">
                 {campaigns.map((campaign) => (
-                  <div
-                    key={campaign.id}
-                    className="border border-gray-700 rounded-lg p-4 bg-gray-800"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-white">
-                          {campaign.title}
-                        </h3>
-                        <p className="text-gray-300 text-sm mt-1">
-                          {campaign.summary}
-                        </p>
-                        <div className="flex items-center gap-4 mt-2 text-sm text-gray-400">
-                          <span>
-                            {campaign.budgetPoints.toLocaleString()} pts
-                            budget
-                          </span>
-                          <span>
-                            {campaign.publishedAt?.toLocaleDateString() || "Not published"}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge 
-                          variant={campaign.status === "published" ? "success" : "warning"}
-                        >
-                          {campaign.status}
-                        </Badge>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => navigate(`/startup/campaigns/${campaign.id}/edit`)}
-                          className="text-gray-300 hover:text-white"
-                        >
-                          <Edit className="h-4 w-4 mr-1" />
-                          Edit
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => navigate(`/startup/campaigns/${campaign.id}/submissions`)}
-                          className="text-blue-300 hover:text-blue-200 border-blue-500/50"
-                        >
-                          <Eye className="h-4 w-4 mr-1" />
-                          View Submissions
-                        </Button>
-                        {campaign.status === "draft" && (
-                          <Button
-                            size="sm"
-                            onClick={() => handlePublishCampaign(campaign.id)}
-                            className="ml-2"
-                          >
-                            Publish
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                  <CampaignCard 
+                    key={campaign.id} 
+                    campaign={campaign} 
+                    onEdit={() => navigate(`/startup/campaigns/${campaign.id}/edit`)}
+                    onViewSubmissions={() => navigate(`/startup/campaigns/${campaign.id}/submissions`)}
+                    onPublish={() => handlePublishCampaign(campaign.id)}
+                    collectedEmails={collectedEmails[campaign.id]}
+                    onDownloadEmails={() => downloadEmails(campaign.id, campaign.title)}
+                  />
                 ))}
               </div>  
             
@@ -393,7 +628,7 @@ export function StartupDashboard() {
               <div className="flex items-center gap-3 mb-4">
                 <Users className="h-8 w-8 text-blue-400" />
                 <div>
-                  <div className="text-2xl font-bold text-white">0</div>
+                  <div className="text-2xl font-bold text-white">{statistics.totalParticipants}</div>
                   <div className="text-sm text-gray-300">
                     Total Participants
                   </div>
@@ -407,9 +642,37 @@ export function StartupDashboard() {
               <div className="flex items-center gap-3 mb-4">
                 <DollarSign className="h-8 w-8 text-emerald-400" />
                 <div>
-                  <div className="text-2xl font-bold text-white">0</div>
+                  <div className="text-2xl font-bold text-white">{statistics.totalPointsDistributed.toLocaleString()}</div>
                   <div className="text-sm text-gray-300">
                     Points Distributed
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <Award className="h-8 w-8 text-purple-400" />
+                <div>
+                  <div className="text-2xl font-bold text-white">{statistics.totalSubmissions}</div>
+                  <div className="text-sm text-gray-300">
+                    Total Submissions
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <CheckCircle className="h-8 w-8 text-green-400" />
+                <div>
+                  <div className="text-2xl font-bold text-white">{statistics.approvedSubmissions}</div>
+                  <div className="text-sm text-gray-300">
+                    Approved
                   </div>
                 </div>
               </div>

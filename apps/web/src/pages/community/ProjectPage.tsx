@@ -12,8 +12,8 @@ import {
   Globe,
   Gamepad2
 } from "lucide-react";
-import { profilesService, campaignsService, submissionsService } from "@rocketo/data";
-import type { StartupProfile, Campaign, Submission } from "@rocketo/domain";
+import { profilesService, campaignsService, feedbackService } from "@rocketo/data";
+import type { StartupProfile, Campaign, ProjectFeedback, FeedbackStats } from "@rocketo/domain";
 
 console.log("📁 ProjectPage.tsx file loaded");
 
@@ -24,9 +24,14 @@ export function ProjectPage() {
   const navigate = useNavigate();
   const [project, setProject] = useState<StartupProfile | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showSubmissions, setShowSubmissions] = useState(false);
+  const [projectRating, setProjectRating] = useState(0);
+  const [userFeedback, setUserFeedback] = useState("");
+  const [showFeedbackForm, setShowFeedbackForm] = useState(false);
+  const [feedbackList, setFeedbackList] = useState<ProjectFeedback[]>([]);
+  const [feedbackStats, setFeedbackStats] = useState<FeedbackStats | null>(null);
+  const [userExistingFeedback, setUserExistingFeedback] = useState<ProjectFeedback | null>(null);
+  const [feedbackLoading, setFeedbackLoading] = useState(false);
 
   console.log("🚀 ProjectPage component rendered with id:", id);
 
@@ -53,41 +58,104 @@ export function ProjectPage() {
         console.log("📊 Campaigns loaded:", campaignData);
         setCampaigns(campaignData);
 
-        // Load submissions for all campaigns
-        await loadSubmissions(campaignData);
+        // Load feedback data
+        await loadFeedbackData(projectData.id);
       } else {
-        console.log("⚠️ No project data found, using fallback");
-        setProject(getDemoProject(id!));
-        setCampaigns(getDemoCampaigns(id!));
+        console.log("⚠️ No project data found");
+        setProject(null);
+        setCampaigns([]);
       }
     } catch (error) {
       console.error("❌ Failed to load project data:", error);
-      // Fallback to demo data
-      setProject(getDemoProject(id!));
-      setCampaigns(getDemoCampaigns(id!));
+      // Show empty state instead of demo data
+      setProject(null);
+      setCampaigns([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const loadSubmissions = async (campaigns: Campaign[]) => {
+  const loadFeedbackData = async (projectId: string) => {
     try {
-      console.log("📊 Loading submissions for campaigns:", campaigns.map(c => c.id));
+      setFeedbackLoading(true);
       
-      // Load submissions for all campaigns
-      const allSubmissions: Submission[] = [];
-      for (const campaign of campaigns) {
-        const campaignSubmissions = await submissionsService.listSubmissions({
-          campaignId: campaign.id
+      // Load feedback list and stats
+      const [feedbackData, statsData] = await Promise.all([
+        feedbackService.getFeedbackByProject(projectId),
+        feedbackService.getFeedbackStats(projectId)
+      ]);
+      
+      setFeedbackList(feedbackData);
+      setFeedbackStats(statsData);
+      
+      // Check if current user has existing feedback (you'd need to get current user ID)
+      // For now, we'll skip this since we don't have auth context here
+      // const currentUserId = user?.id;
+      // if (currentUserId) {
+      //   const existingFeedback = await feedbackService.getUserFeedbackForProject(projectId, currentUserId);
+      //   setUserExistingFeedback(existingFeedback);
+      // }
+      
+    } catch (error) {
+      console.error("❌ Failed to load feedback data:", error);
+      // Set empty data on error
+      setFeedbackList([]);
+      setFeedbackStats({
+        averageRating: 0,
+        totalReviews: 0,
+        ratingDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+      });
+    } finally {
+      setFeedbackLoading(false);
+    }
+  };
+
+  const handleSubmitFeedback = async () => {
+    if (projectRating === 0 || !userFeedback.trim()) {
+      alert("Please provide both a rating and feedback.");
+      return;
+    }
+    
+    if (!id) {
+      alert("Project ID not found.");
+      return;
+    }
+    
+    try {
+      setFeedbackLoading(true);
+      
+      // For now, we'll use a placeholder user ID since we don't have auth context
+      // In a real implementation, you'd get this from the auth context
+      const userId = "demo-user-" + Date.now(); // Placeholder
+      
+      if (userExistingFeedback) {
+        // Update existing feedback
+        await feedbackService.updateFeedback(userExistingFeedback.id, {
+          rating: projectRating,
+          feedbackText: userFeedback
         });
-        allSubmissions.push(...campaignSubmissions);
+      } else {
+        // Create new feedback
+        await feedbackService.createFeedback({
+          projectId: id,
+          userId: userId,
+          rating: projectRating,
+          feedbackText: userFeedback
+        });
       }
       
-      console.log("📊 Total submissions loaded:", allSubmissions.length);
-      setSubmissions(allSubmissions);
+      // Reload feedback data
+      await loadFeedbackData(id);
+      
+      alert("Thank you for your feedback! It has been submitted.");
+      setUserFeedback("");
+      setProjectRating(0);
+      setShowFeedbackForm(false);
     } catch (error) {
-      console.error("❌ Failed to load submissions:", error);
-      setSubmissions([]);
+      console.error("❌ Failed to submit feedback:", error);
+      alert("Failed to submit feedback. Please try again.");
+    } finally {
+      setFeedbackLoading(false);
     }
   };
 
@@ -213,7 +281,7 @@ export function ProjectPage() {
           <h1 className="text-2xl font-bold text-white mb-2">Project Not Found</h1>
           <p className="text-gray-400 mb-6">The project you're looking for doesn't exist.</p>
           <p className="text-gray-500 text-sm mb-4">Project ID: {id}</p>
-          <Button onClick={() => navigate("/browse")} className="bg-gradient-to-r from-blue-500 to-purple-500">
+          <Button onClick={() => navigate("/browse")} className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold">
             Back to Projects
           </Button>
         </div>
@@ -383,9 +451,11 @@ export function ProjectPage() {
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-blue-400 mb-1">
-                  {submissions.length}
+                  {feedbackStats ? feedbackStats.averageRating.toFixed(1) : "0.0"}
                 </div>
-                <div className="text-sm text-gray-400">Total Submissions</div>
+                <div className="text-sm text-gray-400">
+                  Community Rating ({feedbackStats?.totalReviews || 0} reviews)
+                </div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-purple-400 mb-1">
@@ -403,104 +473,149 @@ export function ProjectPage() {
           </CardContent>
         </Card>
 
-        {/* User Submissions & Feedback */}
-        {submissions.length > 0 && (
-          <Card className="bg-gray-800/40 backdrop-blur-sm border border-gray-700 mt-8">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                  <Users className="h-6 w-6 text-emerald-400" />
-                  <h3 className="text-xl font-bold text-white">User Submissions & Feedback</h3>
-                  <span className="px-2 py-1 bg-emerald-500/20 text-emerald-300 rounded-full text-sm font-bold border border-emerald-500/50">
-                    {submissions.length}
-                  </span>
-                </div>
-                <Button
-                  onClick={() => setShowSubmissions(!showSubmissions)}
-                  variant="outline"
-                  className="border-gray-600 text-gray-300 hover:bg-gray-700"
-                >
-                  {showSubmissions ? 'Hide' : 'Show'} Submissions
-                </Button>
+        {/* Project Feedback & Rating */}
+        <Card className="bg-gray-800/40 backdrop-blur-sm border border-gray-700 mt-8">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <Star className="h-6 w-6 text-yellow-400" />
+                <h3 className="text-xl font-bold text-white">Project Feedback & Rating</h3>
               </div>
+              <Button
+                onClick={() => setShowFeedbackForm(!showFeedbackForm)}
+                variant="outline"
+                className="border-gray-600 text-white hover:bg-gray-700 font-semibold"
+              >
+                {showFeedbackForm ? 'Cancel' : 'Leave Feedback'}
+              </Button>
+            </div>
 
-              {showSubmissions && (
-                <div className="space-y-4">
-                  {submissions.map((submission) => (
-                    <div
-                      key={submission.id}
-                      className="bg-gray-700/50 rounded-lg p-4 border border-gray-600/30"
-                    >
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
-                            <span className="text-white text-sm font-bold">
-                              {submission.userId?.charAt(0).toUpperCase() || 'U'}
-                            </span>
-                          </div>
-                          <div>
-                            <p className="text-white font-medium">User {submission.userId?.slice(-6) || 'Unknown'}</p>
-                            <p className="text-gray-400 text-sm">
-                              {new Date(submission.createdAt).toLocaleDateString()}
-                            </p>
-                          </div>
-                        </div>
-                        <span className={`px-2 py-1 rounded-full text-xs font-bold ${
-                          submission.status === 'approved' 
-                            ? 'bg-green-500/20 text-green-300 border border-green-500/50'
-                            : submission.status === 'rejected'
-                            ? 'bg-red-500/20 text-red-300 border border-red-500/50'
-                            : 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/50'
-                        }`}>
-                          {submission.status}
+            {/* Feedback Form */}
+            {showFeedbackForm && (
+              <div className="bg-gray-700/50 rounded-lg p-6 border border-gray-600/30 mb-6">
+                <h4 className="text-lg font-semibold text-white mb-4">Rate & Review {project.name}</h4>
+                
+                {/* Star Rating */}
+                <div className="mb-4">
+                  <label className="block text-gray-300 text-sm font-medium mb-2">Rating</label>
+                  <div className="flex gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        onClick={() => setProjectRating(star)}
+                        className={`text-2xl transition-colors ${
+                          star <= projectRating 
+                            ? 'text-yellow-400' 
+                            : 'text-gray-500 hover:text-yellow-300'
+                        }`}
+                      >
+                        ★
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-gray-400 text-xs mt-1">
+                    {projectRating === 0 ? 'Click to rate' : 
+                     projectRating === 1 ? 'Poor' :
+                     projectRating === 2 ? 'Fair' :
+                     projectRating === 3 ? 'Good' :
+                     projectRating === 4 ? 'Very Good' : 'Excellent'}
+                  </p>
+                </div>
+
+                {/* Feedback Text */}
+                <div className="mb-4">
+                  <label className="block text-gray-300 text-sm font-medium mb-2">Your Feedback</label>
+                  <textarea
+                    value={userFeedback}
+                    onChange={(e) => setUserFeedback(e.target.value)}
+                    placeholder="Share your experience with this project..."
+                    className="w-full bg-gray-800 border border-gray-600 rounded-lg p-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                    rows={4}
+                  />
+                </div>
+
+                {/* Submit Button */}
+                <div className="flex gap-3">
+                  <Button
+                    onClick={handleSubmitFeedback}
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    disabled={projectRating === 0 || !userFeedback.trim()}
+                  >
+                    Submit Feedback
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      setShowFeedbackForm(false);
+                      setProjectRating(0);
+                      setUserFeedback("");
+                    }}
+                    variant="outline"
+                    className="border-gray-600 text-white hover:bg-gray-700 font-semibold"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Real Community Feedback */}
+            <div className="space-y-4">
+              <h4 className="text-lg font-semibold text-white mb-4">
+                Community Reviews ({feedbackStats?.totalReviews || 0})
+              </h4>
+              
+              {feedbackLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+                  <p className="text-gray-400">Loading feedback...</p>
+                </div>
+              ) : feedbackList.length === 0 ? (
+                <div className="text-center py-8">
+                  <div className="text-gray-400 mb-4">
+                    <Star className="h-12 w-12 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-white mb-2">No Reviews Yet</h3>
+                    <p>Be the first to share your experience with this project!</p>
+                  </div>
+                </div>
+              ) : (
+                feedbackList.map((feedback) => (
+                  <div key={feedback.id} className="bg-gray-700/50 rounded-lg p-4 border border-gray-600/30">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                        <span className="text-white text-sm font-bold">
+                          {feedback.userId.charAt(0).toUpperCase()}
                         </span>
                       </div>
-
-                      {submission.proofText && (
-                        <div className="mb-3">
-                          <p className="text-gray-300 text-sm mb-1 font-medium">Feedback:</p>
-                          <p className="text-gray-400 bg-gray-800/50 rounded p-3 text-sm">
-                            {submission.proofText}
-                          </p>
-                        </div>
-                      )}
-
-                      {submission.proofUrl && (
-                        <div className="mb-3">
-                          <p className="text-gray-300 text-sm mb-1 font-medium">Proof Link:</p>
-                          <a
-                            href={submission.proofUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-400 hover:text-blue-300 text-sm break-all"
-                          >
-                            {submission.proofUrl}
-                          </a>
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4 text-sm text-gray-400">
-                          <span>Task: {submission.taskId?.slice(-6) || 'Unknown'}</span>
-                          {submission.rewardPoints && (
-                            <span className="text-emerald-400 font-medium">
-                              {submission.rewardPoints} points
+                      <div>
+                        <p className="text-white font-medium">User {feedback.userId.slice(-6)}</p>
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <span 
+                              key={star} 
+                              className={`text-sm ${
+                                star <= feedback.rating ? 'text-yellow-400' : 'text-gray-500'
+                              }`}
+                            >
+                              ★
                             </span>
-                          )}
+                          ))}
                         </div>
-                        {submission.reviewNote && (
-                          <p className="text-gray-400 text-sm italic">
-                            Note: {submission.reviewNote}
-                          </p>
-                        )}
                       </div>
+                      <span className="text-gray-400 text-sm ml-auto">
+                        {new Date(feedback.createdAt).toLocaleDateString()}
+                      </span>
                     </div>
-                  ))}
-                </div>
+                    {feedback.feedbackText && (
+                      <p className="text-gray-300 text-sm">
+                        "{feedback.feedbackText}"
+                      </p>
+                    )}
+                  </div>
+                ))
               )}
-            </CardContent>
-          </Card>
-        )}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

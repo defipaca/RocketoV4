@@ -5,6 +5,7 @@ import {
   BrowserRouter as Router,
   Routes,
 } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
 import "./App.css";
 import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
@@ -13,6 +14,7 @@ import { BetaFeedbackButton } from "./components/BetaFeedbackButton";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { OnboardingFlow } from "./components/OnboardingFlow";
 import { ScrollToTop } from "./components/ScrollToTop";
+import { SEOHead, SEOConfigs } from "./components/SEOHead";
 import { AuthProvider, DummyAuthProvider } from "./contexts/AuthContext";
 import { VITE_CLERK_PUBLISHABLE_KEY } from "./env";
 import { initGA } from "./utils/analytics";
@@ -54,13 +56,15 @@ const isClerkConfigured = () => {
 
 function AppWithoutClerk() {
   return (
-    <DummyAuthProvider>
-      <Router>
-        <ScrollToTop />
-        <Layout isClerkConfigured={false}>
-          <div className="min-h-screen bg-gray-900">
-            <BetaFeedbackButton />
-            <Routes>
+    <HelmetProvider>
+      <DummyAuthProvider>
+        <Router>
+          <ScrollToTop />
+          <SEOHead {...SEOConfigs.home} />
+          <Layout isClerkConfigured={false}>
+            <div className="min-h-screen bg-gray-900">
+              <BetaFeedbackButton />
+              <Routes>
               <Route
                 path="/"
                 element={
@@ -129,11 +133,12 @@ function AppWithoutClerk() {
                   }
                 />
               </Route>
-            </Routes>
-          </div>
-        </Layout>
-      </Router>
-    </DummyAuthProvider>
+              </Routes>
+            </div>
+          </Layout>
+        </Router>
+      </DummyAuthProvider>
+    </HelmetProvider>
   );
 }
 
@@ -156,27 +161,24 @@ function App() {
     signUpFallbackRedirectUrl: "/app-dashboard"
   });
   
-  // Add error boundary for Clerk
-  const handleClerkError = (error: any) => {
-    console.error("🚨 Clerk Error:", error);
-  };
-  
   return (
     <ErrorBoundary>
-      <ClerkProvider 
-        publishableKey={clerkPubKey}
-        signInUrl="/auth/signin"
-        signUpUrl="/auth/signup"
-        afterSignInUrl="/app-dashboard"
-        afterSignUpUrl="/app-dashboard"
-      >
-        <AuthProvider>
-          <Router>
-            <ScrollToTop />
-            <Layout isClerkConfigured={true}>
-              <div className="min-h-screen bg-gray-900">
-                <BetaFeedbackButton />
-                <Routes>
+      <HelmetProvider>
+        <ClerkProvider 
+          publishableKey={clerkPubKey}
+          signInUrl="/auth/signin"
+          signUpUrl="/auth/signup"
+          afterSignInUrl="/app-dashboard"
+          afterSignUpUrl="/app-dashboard"
+        >
+          <AuthProvider>
+            <Router>
+              <ScrollToTop />
+              <SEOHead {...SEOConfigs.home} />
+              <Layout isClerkConfigured={true}>
+                <div className="min-h-screen bg-gray-900">
+                  <BetaFeedbackButton />
+                  <Routes>
                   <Route
                     path="/"
                     element={
@@ -287,12 +289,13 @@ function App() {
                     {/* Onboarding */}
                     <Route path="onboarding" element={<OnboardingFlow />} />
                   </Route>
-                </Routes>
-              </div>
-            </Layout>
-          </Router>
-        </AuthProvider>
-      </ClerkProvider>
+                  </Routes>
+                </div>
+              </Layout>
+            </Router>
+          </AuthProvider>
+        </ClerkProvider>
+      </HelmetProvider>
     </ErrorBoundary>
   );
 }

@@ -1,7 +1,8 @@
-import { useAnalytics } from "@rocketo/data";
+import { useAnalytics, betaFeedbackService } from "@rocketo/data";
 import { Button, Input, Textarea } from "@rocketo/ui";
-import { MessageSquare, X } from "lucide-react";
+import { MessageSquare, X, Star } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "../contexts/AuthContext";
 
 interface BetaFeedbackModalProps {
   isOpen: boolean;
@@ -10,6 +11,7 @@ interface BetaFeedbackModalProps {
 }
 
 export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: BetaFeedbackModalProps) {
+  const { user } = useAuth();
   const [feedback, setFeedback] = useState("");
   const [email, setEmail] = useState("");
   const [feedbackType, setFeedbackType] = useState<"bug" | "feature_request" | "general">("general");
@@ -19,15 +21,41 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
 
   const { trackBetaFeedback } = useAnalytics();
 
+  // Reset form function
+  const resetForm = () => {
+    setFeedback("");
+    setEmail("");
+    setFeedbackType("general");
+    setRating(0);
+    setSubmitted(false);
+  };
+
+  // Reset form when modal is closed
+  const handleClose = () => {
+    resetForm();
+    onClose();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!feedback.trim()) return;
 
     setIsSubmitting(true);
     try {
+      // Save to database using the real service
+      await betaFeedbackService.createFeedback({
+        userId: user?.id,
+        email: email || undefined,
+        type: feedbackType === 'feature_request' ? 'feature' : feedbackType,
+        title: `${feedbackType === 'bug' ? 'Bug Report' : feedbackType === 'feature_request' ? 'Feature Request' : 'General Feedback'}`,
+        description: feedback,
+        rating: rating || undefined
+      });
+
+      // Also track analytics
       await trackBetaFeedback(feedbackType, feedback, rating);
       
-      // Also track the context and email for follow-up
+      // Track the context for follow-up
       await trackBetaFeedback('feedback_with_context', JSON.stringify({
         feedback,
         email,
@@ -47,6 +75,7 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
       }, 2000);
     } catch (error) {
       console.error("Failed to submit feedback:", error);
+      alert("Failed to submit feedback. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -63,7 +92,7 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
             <h3 className="text-lg font-bold text-white">Beta Feedback</h3>
           </div>
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="text-gray-400 hover:text-white transition-colors"
           >
             <X className="h-5 w-5" />
@@ -74,7 +103,22 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
           <div className="text-center py-8">
             <div className="text-4xl mb-4">🙏</div>
             <h4 className="text-xl font-bold text-white mb-2">Thank you!</h4>
-            <p className="text-gray-300">Your feedback helps us build a better product.</p>
+            <p className="text-gray-300 mb-4">Your feedback helps us build a better product.</p>
+            <div className="flex gap-3 justify-center">
+              <Button onClick={handleClose} className="bg-blue-600 hover:bg-blue-700 text-white">
+                Close
+              </Button>
+              <Button 
+                onClick={() => {
+                  resetForm();
+                  setSubmitted(false);
+                }} 
+                variant="outline"
+                className="text-gray-300 border-gray-600 hover:text-white hover:border-gray-500"
+              >
+                Submit Another
+              </Button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -110,19 +154,39 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
               <label className="block text-sm font-medium text-gray-300 mb-2">
                 How would you rate your experience? (optional)
               </label>
-              <div className="flex gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
+              <div className="flex items-center gap-2">
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setRating(star)}
+                      className="transition-colors hover:scale-110 transform"
+                    >
+                      <Star 
+                        className={`h-6 w-6 ${
+                          star <= rating 
+                            ? "text-yellow-400 fill-current" 
+                            : "text-gray-500 hover:text-yellow-300"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+                {rating > 0 && (
                   <button
-                    key={star}
                     type="button"
-                    onClick={() => setRating(star)}
-                    className={`text-2xl transition-colors ${
-                      star <= rating ? "text-yellow-400" : "text-gray-600 hover:text-yellow-500"
-                    }`}
+                    onClick={() => setRating(0)}
+                    className="text-sm text-gray-400 hover:text-gray-300 ml-2"
                   >
-                    ⭐
+                    Clear
                   </button>
-                ))}
+                )}
+                {rating > 0 && (
+                  <span className="text-sm text-gray-300 ml-2">
+                    {rating}/5
+                  </span>
+                )}
               </div>
             </div>
 

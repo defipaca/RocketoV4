@@ -160,7 +160,7 @@ function generateWelcomeEmail(data) {
             <div class="footer">
               <p><strong>We'd love your feedback!</strong> Reply to this email with any thoughts, suggestions, or issues you encounter.</p>
               <p>Questions? Reply to this email or visit our help center.</p>
-              <p>© 2024 Rocketo. All rights reserved.</p>
+              <p>© 2025 Rocketo. All rights reserved.</p>
             </div>
           </div>
         </body>
@@ -188,7 +188,7 @@ function generateWelcomeEmail(data) {
         
         Questions? Reply to this email.
         
-        © 2024 Rocketo. All rights reserved.
+        © 2025 Rocketo. All rights reserved.
       `
     };
   } else if (userRole === 'startup_unverified' || userRole === 'startup_verified') {
@@ -250,7 +250,7 @@ function generateWelcomeEmail(data) {
             <div class="footer">
               <p><strong>We'd love your feedback!</strong> Reply to this email with any thoughts, suggestions, or issues you encounter.</p>
               <p>Questions? Reply to this email or visit our help center.</p>
-              <p>© 2024 Rocketo. All rights reserved.</p>
+              <p>© 2025 Rocketo. All rights reserved.</p>
             </div>
           </div>
         </body>
@@ -278,7 +278,7 @@ function generateWelcomeEmail(data) {
         
         Questions? Reply to this email.
         
-        © 2024 Rocketo. All rights reserved.
+        © 2025 Rocketo. All rights reserved.
       `
     };
   }
@@ -305,7 +305,7 @@ function generateWelcomeEmail(data) {
           </div>
           <p>Get started: <a href="https://rocketo.co">https://rocketo.co</a></p>
           <p><strong>We'd love your feedback!</strong> Reply to this email with any thoughts, suggestions, or issues you encounter.</p>
-          <p>© 2024 Rocketo. All rights reserved.</p>
+          <p>© 2025 Rocketo. All rights reserved.</p>
         </div>
       </body>
       </html>
@@ -324,7 +324,7 @@ function generateWelcomeEmail(data) {
       
       We'd love your feedback! Reply to this email with any thoughts, suggestions, or issues you encounter.
       
-      © 2024 Rocketo. All rights reserved.
+      © 2025 Rocketo. All rights reserved.
     `
   };
 }

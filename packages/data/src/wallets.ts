@@ -20,8 +20,8 @@ export class SupabaseWallets implements Wallets {
     console.log("🔍 Getting wallet for user ID:", userId);
     console.log("🔍 User ID type:", typeof userId);
     console.log("🔍 User ID length:", userId?.length);
-    console.log("🔍 Supabase URL:", import.meta.env.VITE_SUPABASE_URL || "not set");
-    console.log("🔍 Supabase Key exists:", !!import.meta.env.VITE_SUPABASE_ANON_KEY);
+    console.log("🔍 Supabase URL:", (import.meta as any).env?.VITE_SUPABASE_URL || "not set");
+    console.log("🔍 Supabase Key exists:", !!(import.meta as any).env?.VITE_SUPABASE_ANON_KEY);
     
     try {
       const { data, error } = await supabase
@@ -305,7 +305,7 @@ export class SupabaseWallets implements Wallets {
 
   async redeemReward(userId: string, rewardId: string): Promise<Redemption> {
     // Beta mode: Allow reward redemption without authentication
-    const session = await authService.getSession();
+    await authService.getSession();
     // Beta mode: Use regular supabase client since RLS is disabled
     console.log("🔧 Beta mode: Allowing reward redemption for user:", userId);
     const { data, error } = await supabase.rpc("redeem_reward_safe", {

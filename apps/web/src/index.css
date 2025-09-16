@@ -186,4 +186,34 @@ body {
   .card {
     @apply p-4;
   }
+  
+  /* Mobile-specific improvements */
+  .touch-manipulation {
+    touch-action: manipulation;
+  }
+  
+  /* Better mobile button sizing */
+  button, .btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Mobile-friendly form inputs */
+  input, textarea, select {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+  
+  /* Mobile card spacing */
+  .mobile-card {
+    @apply p-4 mx-2;
+  }
+  
+  /* Mobile text sizing */
+  .mobile-text-sm {
+    @apply text-sm;
+  }
+  
+  .mobile-text-base {
+    @apply text-base;
+  }
 }

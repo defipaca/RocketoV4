@@ -86,6 +86,13 @@ export function EditCampaignPage() {
   const handleSaveCampaign = async () => {
     if (!campaign || !user) return;
 
+    // Validate that total task points don't exceed budget
+    const totalAllocatedPoints = taskForms.reduce((sum, task) => sum + (task.rewardPoints * task.maxCompletions), 0);
+    if (totalAllocatedPoints > budgetPoints) {
+      alert(`Cannot save: Total task points (${totalAllocatedPoints}) exceed your budget (${budgetPoints} points). Please reduce task points or increase your budget.`);
+      return;
+    }
+
     setSaving(true);
     try {
       // Update campaign details
@@ -96,8 +103,48 @@ export function EditCampaignPage() {
         budgetPoints,
       });
 
-      // Handle tasks (this would need to be implemented in campaignsService)
-      // For now, we'll just show success
+      // Get existing tasks to compare with current taskForms
+      const existingTasks = await campaignsService.getCampaignTasks(campaign.id);
+      
+      // Handle task updates
+      for (let i = 0; i < taskForms.length; i++) {
+        const taskForm = taskForms[i];
+        
+        if (taskForm.id) {
+          // Update existing task
+          await campaignsService.updateTask(taskForm.id, {
+            title: taskForm.title,
+            type: taskForm.type as any,
+            instructionsMd: taskForm.instructionsMd,
+            rewardPoints: taskForm.rewardPoints,
+            maxCompletions: taskForm.maxCompletions,
+            requiresProof: taskForm.requiresProof,
+            proofType: taskForm.proofType as any,
+            orderIndex: i,
+          });
+        } else {
+          // Add new task
+          await campaignsService.addTask(campaign.id, {
+            title: taskForm.title,
+            type: taskForm.type as any,
+            instructionsMd: taskForm.instructionsMd,
+            rewardPoints: taskForm.rewardPoints,
+            maxCompletions: taskForm.maxCompletions,
+            requiresProof: taskForm.requiresProof,
+            proofType: taskForm.proofType as any,
+            orderIndex: i,
+          });
+        }
+      }
+      
+      // Delete tasks that were removed
+      const currentTaskIds = taskForms.filter(t => t.id).map(t => t.id);
+      const tasksToDelete = existingTasks?.filter(task => !currentTaskIds.includes(task.id)) || [];
+      
+      for (const task of tasksToDelete) {
+        await campaignsService.deleteTask(task.id);
+      }
+
       alert("Campaign updated successfully!");
       navigate("/startup");
     } catch (error: any) {
@@ -109,12 +156,21 @@ export function EditCampaignPage() {
   };
 
   const addNewTask = () => {
+    // Calculate total points already allocated to tasks
+    const totalAllocatedPoints = taskForms.reduce((sum, task) => sum + (task.rewardPoints * task.maxCompletions), 0);
+    const remainingPoints = budgetPoints - totalAllocatedPoints;
+    
+    if (remainingPoints <= 0) {
+      alert(`Cannot add more tasks. You have ${budgetPoints} points budget and have already allocated ${totalAllocatedPoints} points to existing tasks.`);
+      return;
+    }
+    
     const newTask: TaskForm = {
       title: "",
       type: "visit",
       instructionsMd: "",
-      rewardPoints: 50,
-      maxCompletions: 100,
+      rewardPoints: Math.min(50, remainingPoints), // Default to 50 or remaining points, whichever is smaller
+      maxCompletions: 1,
       requiresProof: true,
       proofType: "screenshot",
     };
@@ -124,6 +180,17 @@ export function EditCampaignPage() {
   const updateTask = (index: number, updates: Partial<TaskForm>) => {
     const updatedTasks = [...taskForms];
     updatedTasks[index] = { ...updatedTasks[index], ...updates };
+    
+    // Validate points budget if rewardPoints or maxCompletions are being updated
+    if (updates.rewardPoints !== undefined || updates.maxCompletions !== undefined) {
+      const totalAllocatedPoints = updatedTasks.reduce((sum, task) => sum + (task.rewardPoints * task.maxCompletions), 0);
+      
+      if (totalAllocatedPoints > budgetPoints) {
+        alert(`Cannot allocate ${totalAllocatedPoints} points. Your budget is only ${budgetPoints} points. Please reduce the reward points or max completions.`);
+        return; // Don't update if it exceeds budget
+      }
+    }
+    
     setTaskForms(updatedTasks);
   };
 
@@ -289,6 +356,33 @@ export function EditCampaignPage() {
                 <p className="text-sm text-yellow-200 font-medium">
                   💰 Total points pool: {budgetPoints.toLocaleString()} points (100-5000 range)
                 </p>
+                {(() => {
+                  const totalAllocatedPoints = taskForms.reduce((sum, task) => sum + (task.rewardPoints * task.maxCompletions), 0);
+                  const remainingPoints = budgetPoints - totalAllocatedPoints;
+                  const isOverBudget = totalAllocatedPoints > budgetPoints;
+                  
+                  return (
+                    <div className="mt-2">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-gray-300">Allocated:</span>
+                        <span className={isOverBudget ? "text-red-400 font-bold" : "text-green-400"}>
+                          {totalAllocatedPoints.toLocaleString()} points
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-gray-300">Remaining:</span>
+                        <span className={remainingPoints < 0 ? "text-red-400 font-bold" : "text-blue-400"}>
+                          {remainingPoints.toLocaleString()} points
+                        </span>
+                      </div>
+                      {isOverBudget && (
+                        <p className="text-red-400 text-xs font-bold mt-1">
+                          ⚠️ Over budget by {Math.abs(remainingPoints).toLocaleString()} points!
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 
@@ -311,7 +405,11 @@ export function EditCampaignPage() {
             <Button
               onClick={addNewTask}
               variant="outline"
-              className="text-blue-400 border-blue-600 hover:bg-blue-900/20"
+              disabled={(() => {
+                const totalAllocatedPoints = taskForms.reduce((sum, task) => sum + (task.rewardPoints * task.maxCompletions), 0);
+                return totalAllocatedPoints >= budgetPoints;
+              })()}
+              className="text-blue-400 border-blue-600 hover:bg-blue-900/20 disabled:text-gray-500 disabled:border-gray-600 disabled:cursor-not-allowed"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Task
@@ -325,7 +423,11 @@ export function EditCampaignPage() {
                 <h3 className="text-lg font-semibold text-white mb-2">No Tasks Yet</h3>
                 <p>Add tasks to make your quest interactive and engaging!</p>
               </div>
-              <Button onClick={addNewTask} className="mt-4">
+              <Button 
+                onClick={addNewTask} 
+                className="mt-4"
+                disabled={budgetPoints <= 0}
+              >
                 Create Your First Task
               </Button>
             </div>

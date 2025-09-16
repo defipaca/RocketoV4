@@ -12,6 +12,10 @@ export interface Campaign {
   updatedAt: Date;
   publishedAt?: Date;
   closedAt?: Date;
+  customRewardTitle?: string;
+  customRewardDescription?: string;
+  collectEmails: boolean;
+  emailCollectionPurpose?: string;
 }
 
 export interface Task {
@@ -34,6 +38,10 @@ export interface CreateCampaignInput {
   summary: string;
   detailsMd: string;
   budgetPoints: number;
+  customRewardTitle?: string;
+  customRewardDescription?: string;
+  collectEmails?: boolean;
+  emailCollectionPurpose?: string;
 }
 
 export interface CreateTaskInput {

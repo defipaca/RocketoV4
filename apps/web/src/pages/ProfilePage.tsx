@@ -3,6 +3,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { Button, Card, CardContent, CardHeader, Input } from "@rocketo/ui";
 import { User, Mail, Save, ArrowLeft, Edit3 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { profilesService } from "@rocketo/data";
 
 export function ProfilePage() {
   const { user, loading: authLoading } = useAuth();
@@ -40,12 +41,25 @@ export function ProfilePage() {
   }
 
   const handleSave = async () => {
+    if (!user) {
+      alert("Please sign in to update your profile");
+      return;
+    }
+
     setLoading(true);
     try {
-      // TODO: Implement actual profile update logic
       console.log("Saving profile:", formData);
+      
+      // Update user profile in database
+      await profilesService.updateUserProfile(user.id, {
+        username: formData.username,
+        avatarUrl: formData.avatarUrl,
+        ogBadge: formData.ogBadge,
+        verifiedSocials: formData.verifiedSocials,
+      });
+      
       setEditing(false);
-      alert("Profile updated successfully! (Demo mode - changes not persisted)");
+      alert("Profile updated successfully!");
     } catch (error) {
       console.error("Failed to update profile:", error);
       alert("Failed to update profile. Please try again.");
