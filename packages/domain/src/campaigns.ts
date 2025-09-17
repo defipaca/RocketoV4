@@ -30,6 +30,8 @@ export interface Task {
   proofType?: ProofType;
   orderIndex: number;
   createdAt: Date;
+  completionCount?: number; // Number of approved submissions
+  remainingSlots?: number; // maxCompletions - completionCount
 }
 
 export interface CreateCampaignInput {

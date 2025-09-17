@@ -151,7 +151,12 @@ export function TaskItem({
                   {task.maxCompletions && (
                     <div className="flex items-center gap-2">
                       <Clock className="h-4 w-4" />
-                      <span>{task.maxCompletions} spots left</span>
+                      <span>
+                        {typeof task.remainingSlots === 'number' 
+                          ? `${task.remainingSlots} spots left` 
+                          : `${task.maxCompletions} spots left`
+                        }
+                      </span>
                     </div>
                   )}
                 </div>

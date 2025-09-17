@@ -46,6 +46,28 @@ export function QuestDetailsPage() {
     }
   }, [id, user]);
 
+  const refreshQuestStats = async () => {
+    if (!id || !tasks.length) return;
+    
+    try {
+      console.log("🔄 Refreshing quest stats...");
+      const taskIds = tasks.map(task => task.id);
+      const completionCounts = await campaignsService.getTaskCompletionCounts(taskIds);
+      
+      // Update tasks with new completion counts
+      const updatedTasks = tasks.map(task => ({
+        ...task,
+        completionCount: completionCounts[task.id] || 0,
+        remainingSlots: Math.max(0, task.maxCompletions - (completionCounts[task.id] || 0))
+      }));
+      
+      setTasks(updatedTasks);
+      console.log("✅ Quest stats refreshed");
+    } catch (error) {
+      console.error("Failed to refresh quest stats:", error);
+    }
+  };
+
   const loadQuestDetails = async () => {
     if (!id) return;
 
@@ -58,7 +80,19 @@ export function QuestDetailsPage() {
       // If we have real campaign data, use it
       if (campaignData) {
         setCampaign(campaignData);
-        setTasks(tasksData || []);
+        
+        // Get completion counts for all tasks
+        const taskIds = tasksData?.map(task => task.id) || [];
+        const completionCounts = await campaignsService.getTaskCompletionCounts(taskIds);
+        
+        // Add completion counts to tasks
+        const tasksWithCounts = (tasksData || []).map(task => ({
+          ...task,
+          completionCount: completionCounts[task.id] || 0,
+          remainingSlots: Math.max(0, task.maxCompletions - (completionCounts[task.id] || 0))
+        }));
+        
+        setTasks(tasksWithCounts);
         
         // Load startup profile information
         try {
@@ -69,33 +103,34 @@ export function QuestDetailsPage() {
           setStartup(null);
         }
         
-        // Check if user is the owner of this campaign
+        // Load user submissions regardless of owner status
+        if (user && tasksData && tasksData.length > 0) {
+          const taskIds = tasksData.map(task => task.id);
+          
+          // For regular users, load only their own submissions
+          const userSubmissions = await submissionsService.listSubmissions({
+            userId: user.id,
+          });
+
+          const submissionMap: Record<string, Submission> = {};
+          userSubmissions.forEach((sub) => {
+            // Only include submissions for tasks in this quest
+            if (taskIds.includes(sub.taskId)) {
+              submissionMap[sub.taskId] = sub;
+            }
+          });
+          setSubmissions(submissionMap);
+        }
+        
+        // Check if user is the owner of this campaign (after startup is loaded)
         if (user && campaignData && startup) {
           const ownerCheck = startup.ownerUserId === user.id;
           setIsOwner(ownerCheck);
           
-          // Load submissions based on user role
-          if (tasksData && tasksData.length > 0) {
+          // If owner, also load all submissions for admin view
+          if (ownerCheck && tasksData && tasksData.length > 0) {
             const taskIds = tasksData.map(task => task.id);
-            
-            if (ownerCheck) {
-              // For project owners, load ALL submissions for this quest
-              await loadAllSubmissionsForQuest(taskIds, tasksData);
-            } else {
-              // For regular users, load only their own submissions
-              const userSubmissions = await submissionsService.listSubmissions({
-                userId: user.id,
-              });
-
-              const submissionMap: Record<string, Submission> = {};
-              userSubmissions.forEach((sub) => {
-                // Only include submissions for tasks in this quest
-                if (taskIds.includes(sub.taskId)) {
-                  submissionMap[sub.taskId] = sub;
-                }
-              });
-              setSubmissions(submissionMap);
-            }
+            await loadAllSubmissionsForQuest(taskIds, tasksData);
           }
         }
       }
@@ -166,6 +201,9 @@ export function QuestDetailsPage() {
       setSubmissions((prev) => ({ ...prev, [selectedTask.id]: submission }));
       setSelectedTask(null);
       
+      // Refresh quest stats to show updated remaining slots
+      await refreshQuestStats();
+      
       // Track quest submission analytics
       trackConversion('quest_submission', selectedTask.rewardPoints, {
         quest_id: id,
@@ -216,6 +254,9 @@ export function QuestDetailsPage() {
       }
       
       console.log("🎉 Quick verify successful for task:", taskId);
+      
+      // Refresh quest stats to show updated remaining slots
+      await refreshQuestStats();
       
       // Track quest completion analytics
       const task = tasks.find(t => t.id === taskId);
@@ -384,8 +425,10 @@ export function QuestDetailsPage() {
               </h3>
               <p className="text-gray-300">
                 Join our community to participate in this quest and earn{" "}
-                {tasks.reduce((sum, task) => sum + task.rewardPoints, 0)}{" "}
-                points!
+                <span className="font-semibold text-yellow-400">
+                  {tasks.reduce((sum, task) => sum + task.rewardPoints, 0)} points total
+                </span>{" "}
+                by completing {tasks.length} tasks!
               </p>
             </div>
             <div className="flex gap-3">
@@ -459,7 +502,7 @@ export function QuestDetailsPage() {
                   <div className="text-base md:text-lg font-bold text-emerald-400">
                     {campaign.budgetPoints.toLocaleString()}
                   </div>
-                  <div className="text-xs text-emerald-300">Total Points</div>
+                  <div className="text-xs text-emerald-300">Quest Budget</div>
                 </div>
                 
                 <div className="text-center p-3 bg-cyan-900/30 rounded-lg border border-cyan-500/30">

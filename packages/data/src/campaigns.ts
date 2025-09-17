@@ -83,6 +83,33 @@ export class SupabaseCampaigns implements Campaigns {
     // Beta mode: Use regular supabase client since RLS is disabled
     console.log("🔧 Beta mode: Using regular supabase client for task creation (RLS disabled)");
 
+    // Check if startup has enough points for this task
+    const { data: campaign } = await supabase
+      .from("campaigns")
+      .select("startup_id, startup_profiles!inner(owner_user_id)")
+      .eq("id", campaignId)
+      .single();
+
+    if (!campaign) {
+      throw new Error("Campaign not found");
+    }
+
+    const ownerUserId = campaign.startup_profiles[0].owner_user_id;
+    const totalTaskCost = input.rewardPoints * input.maxCompletions;
+
+    // Check wallet balance
+    const { data: wallet } = await supabase
+      .from("wallets")
+      .select("points")
+      .eq("user_id", ownerUserId)
+      .single();
+
+    const currentBalance = wallet?.points || 0;
+    
+    if (currentBalance < totalTaskCost) {
+      throw new Error(`Insufficient points. You have ${currentBalance} points but need ${totalTaskCost} points for this task (${input.rewardPoints} points × ${input.maxCompletions} completions).`);
+    }
+
     const { data, error } = await supabase
       .from("tasks")
       .insert({
@@ -462,13 +489,14 @@ async deleteTask(taskId: string): Promise<void> {
         return null;
       }
 
-      console.log("🔍 Debug getCampaign database response:");
-      console.log("  - Raw data from DB:", data);
-      console.log("  - budget_points from DB:", data.budget_points);
-      console.log("  - budget_points type:", typeof data.budget_points);
-      console.log("  - Campaign title:", data.title);
-      console.log("  - Campaign ID:", data.id);
-      console.log("  - All campaign fields:", Object.keys(data));
+    console.log("🔍 Debug getCampaign database response:");
+    console.log("  - Raw data from DB:", data);
+    console.log("  - budget_points from DB:", data.budget_points);
+    console.log("  - budget_points type:", typeof data.budget_points);
+    console.log("  - Campaign title:", data.title);
+    console.log("  - Campaign ID:", data.id);
+    console.log("  - All campaign fields:", Object.keys(data));
+    console.log("  - Full campaign data:", JSON.stringify(data, null, 2));
 
       return {
         id: data.id,
@@ -525,6 +553,39 @@ async deleteTask(taskId: string): Promise<void> {
     } catch (error) {
       console.warn("Database connection failed for tasks fetch");
       return [];
+    }
+  }
+
+  async getTaskCompletionCounts(taskIds: string[]): Promise<Record<string, number>> {
+    if (taskIds.length === 0) return {};
+
+    console.log("📊 Getting task completion counts for tasks:", taskIds);
+
+    try {
+      const { data, error } = await supabase
+        .from("submissions")
+        .select("task_id")
+        .in("task_id", taskIds)
+        .eq("status", "approved");
+
+      if (error) {
+        console.error("Failed to get task completion counts:", error);
+        return {};
+      }
+
+      // Count submissions per task
+      const counts: Record<string, number> = {};
+      taskIds.forEach(taskId => counts[taskId] = 0);
+      
+      data?.forEach(submission => {
+        counts[submission.task_id] = (counts[submission.task_id] || 0) + 1;
+      });
+
+      console.log("📊 Task completion counts:", counts);
+      return counts;
+    } catch (error) {
+      console.error("Failed to get task completion counts:", error);
+      return {};
     }
   }
 
