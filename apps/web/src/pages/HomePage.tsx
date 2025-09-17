@@ -46,6 +46,7 @@ export function HomePage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [stats, setStats] = useState<SiteStats | null>(null);
   const [projects, setProjects] = useState<StartupProfile[]>([]);
+  const [questData, setQuestData] = useState<QuestData[]>([]);
   const [, setLoading] = useState(true);
   
   const { trackClick, trackPageView, trackConversion, trackUserJourney } = useAnalytics();
@@ -79,6 +80,14 @@ export function HomePage() {
     return () => clearInterval(interval);
   }, [user]);
 
+  // Reload quest data when projects change (fallback for race conditions)
+  useEffect(() => {
+    if (campaigns.length > 0 && projects.length > 0 && questData.length === 0) {
+      console.log("🔄 Reloading quest data due to projects change");
+      loadQuestData(campaigns, projects);
+    }
+  }, [campaigns, projects]);
+
   const loadLandingData = async () => {
     try {
       if (isSupabaseConfigured()) {
@@ -90,6 +99,13 @@ export function HomePage() {
         setCampaigns(campaignData);
         setStats(statsData);
         setProjects(projectsData);
+        
+        // Load quest data with proper reward points - ensure projects are loaded first
+        if (projectsData && projectsData.length > 0) {
+          await loadQuestData(campaignData, projectsData);
+        } else {
+          console.warn("⚠️ No projects loaded, skipping quest data");
+        }
       } else {
         // Database not configured - show empty state
         setCampaigns([]);
@@ -112,6 +128,81 @@ export function HomePage() {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Helper function to get display reward points for a campaign
+  const getDisplayRewardPoints = async (campaign: Campaign): Promise<number> => {
+    try {
+      const tasks = await campaignsService.getCampaignTasks(campaign.id);
+      if (tasks.length === 0) {
+        // Fallback to budget points if no tasks
+        return Math.min(campaign.budgetPoints, 100);
+      }
+      
+      // Calculate average task reward points
+      const totalTaskPoints = tasks.reduce((sum, task) => sum + task.rewardPoints, 0);
+      const averageTaskPoints = Math.round(totalTaskPoints / tasks.length);
+      
+      // Return the average, but cap it at a reasonable display amount
+      return Math.min(averageTaskPoints, 100);
+    } catch (error) {
+      console.warn("Failed to get task rewards for campaign:", campaign.id, error);
+      // Fallback to a reasonable default
+      return 50;
+    }
+  };
+
+  // Helper function to get available slots for a campaign
+  const getAvailableSlots = async (campaign: Campaign): Promise<number> => {
+    try {
+      const tasks = await campaignsService.getCampaignTasks(campaign.id);
+      if (tasks.length === 0) {
+        // Fallback to a reasonable default if no tasks
+        return 50;
+      }
+      
+      // Calculate total available slots from all tasks
+      const totalSlots = tasks.reduce((sum, task) => sum + task.maxCompletions, 0);
+      
+      return totalSlots;
+    } catch (error) {
+      console.warn("Failed to get task slots for campaign:", campaign.id, error);
+      // Fallback to a reasonable default
+      return 50;
+    }
+  };
+
+  // Load quest data with proper reward points and slots
+  const loadQuestData = async (campaignData: Campaign[], projectsData: StartupProfile[]) => {
+    try {
+      const questDataPromises = campaignData.map(async (campaign) => {
+        const [displayRewardPoints, availableSlots] = await Promise.all([
+          getDisplayRewardPoints(campaign),
+          getAvailableSlots(campaign)
+        ]);
+        const project = projectsData.find(p => p.id === campaign.startupId);
+        const startupName = project?.name || "Verified Startup";
+        
+        return {
+          id: campaign.id,
+          title: campaign.title,
+          startupName: startupName,
+          actionsRequired: 3, // Keep for interface compatibility but won't be displayed
+          rewardPoints: displayRewardPoints,
+          spotsLeft: availableSlots,
+          endsIn: "3 days", // Keep for interface compatibility but won't be displayed
+          difficulty: "Medium" as const,
+          platform: "Web",
+          category: "Growth",
+        };
+      });
+      
+      const questData = await Promise.all(questDataPromises);
+      setQuestData(questData);
+    } catch (error) {
+      console.error("Failed to load quest data:", error);
+      setQuestData([]);
     }
   };
 
@@ -148,10 +239,6 @@ export function HomePage() {
     }
   };
 
-  const getProjectName = (startupId: string): string => {
-    const project = projects.find(p => p.id === startupId);
-    return project?.name || "Verified Startup";
-  };
 
   const getDemoQuests = (): QuestData[] => [
     {
@@ -288,21 +375,7 @@ export function HomePage() {
     },
   ];
 
-  const questsToShow =
-    campaigns.length > 0
-      ? campaigns.map((campaign) => ({
-          id: campaign.id,
-          title: campaign.title,
-          startupName: getProjectName(campaign.startupId),
-          actionsRequired: 3,
-          rewardPoints: campaign.budgetPoints,
-          spotsLeft: Math.floor(Math.random() * 100) + 10,
-          endsIn: "3 days",
-          difficulty: "Medium" as const,
-          platform: "Web",
-          category: "Growth",
-        }))
-      : getDemoQuests();
+  const questsToShow = questData.length > 0 ? questData : getDemoQuests();
 
   const handleViewQuest = (questId: string) => {
     if (user) {
@@ -532,13 +605,6 @@ export function HomePage() {
                       <div className="flex items-center gap-2 text-cyan-400">
                         <Users className="h-4 w-4" />
                         <span className="font-bold">{quest.spotsLeft} slots</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-purple-400">
-                        <Star className="h-4 w-4" />
-                        <span className="font-bold">{quest.actionsRequired} missions</span>
-                      </div>
-                      <div className="text-orange-400 font-bold text-sm">
-                        ⏱️ {quest.endsIn}
                       </div>
                     </div>
                   </div>
