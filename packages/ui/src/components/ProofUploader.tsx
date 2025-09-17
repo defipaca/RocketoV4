@@ -73,9 +73,12 @@ export function ProofUploader({
         
         // Sanitize filename - remove spaces, special characters, and encode properly
         const sanitizedName = selectedFile.name
-          .replace(/[^a-zA-Z0-9.-]/g, '_') // Replace special chars with underscore
+          .normalize('NFD') // Normalize unicode characters
+          .replace(/[\u0300-\u036f]/g, '') // Remove diacritics
+          .replace(/[^a-zA-Z0-9.-]/g, '_') // Replace special chars and spaces with underscore
           .replace(/_{2,}/g, '_') // Replace multiple underscores with single
-          .replace(/^_+|_+$/g, ''); // Remove leading/trailing underscores
+          .replace(/^_+|_+$/g, '') // Remove leading/trailing underscores
+          .substring(0, 100); // Limit filename length
         
         const fileName = `proof_${timestamp}_${sanitizedName}`;
         const filePath = fileName; // Don't add quest-proofs prefix here, storage service handles bucket
@@ -109,7 +112,22 @@ export function ProofUploader({
       onClose();
     } catch (error) {
       console.error('Failed to submit proof:', error);
-      alert('Failed to submit proof. Please try again.');
+      
+      // Provide more specific error messages
+      let errorMessage = 'Failed to submit proof. Please try again.';
+      if (error instanceof Error) {
+        if (error.message.includes('Invalid key')) {
+          errorMessage = 'File upload failed due to invalid filename. Please rename your file and try again.';
+        } else if (error.message.includes('too large')) {
+          errorMessage = 'File is too large. Please use a file smaller than 10MB.';
+        } else if (error.message.includes('network') || error.message.includes('fetch')) {
+          errorMessage = 'Network error. Please check your connection and try again.';
+        } else if (error.message.includes('unauthorized')) {
+          errorMessage = 'Authentication error. Please refresh the page and try again.';
+        }
+      }
+      
+      alert(errorMessage);
     } finally {
       setLoading(false);
     }
