@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import type { ProofType } from '@rocketo/domain';
 import { Input, Textarea } from './Input';
 import { Button } from './Button';
 import { Modal } from './Modal';
-import { Upload, Link, Type } from 'lucide-react';
+import { Upload, Link, Type, Image, X } from 'lucide-react';
+import { storageService } from '@rocketo/services';
 
 export interface ProofUploaderProps {
   isOpen: boolean;
@@ -28,23 +29,75 @@ export function ProofUploader({
   const [proofText, setProofText] = useState('');
   const [participantEmail, setParticipantEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file (PNG, JPG, GIF, etc.)');
+        return;
+      }
+      
+      // Validate file size (max 10MB)
+      if (file.size > 10 * 1024 * 1024) {
+        alert('File size must be less than 10MB');
+        return;
+      }
+      
+      setSelectedFile(file);
+    }
+  };
+
+  const handleRemoveFile = () => {
+    setSelectedFile(null);
+    setUploadedImageUrl('');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
+      let finalProofUrl = proofUrl || uploadedImageUrl;
+
+      // Upload file if one is selected and not already uploaded
+      if (selectedFile && !uploadedImageUrl) {
+        const timestamp = Date.now();
+        const fileName = `proof_${timestamp}_${selectedFile.name}`;
+        const filePath = `quest-proofs/${fileName}`;
+        
+        console.log('Uploading screenshot proof:', { fileName, filePath });
+        finalProofUrl = await storageService.uploadFile(selectedFile, filePath);
+        setUploadedImageUrl(finalProofUrl);
+        console.log('Screenshot uploaded successfully:', finalProofUrl);
+      }
+
       await onSubmit({
-        url: proofUrl || undefined,
+        url: finalProofUrl || undefined,
         text: proofText || undefined,
         email: collectEmail ? participantEmail : undefined,
       });
+      
+      // Reset form
       setProofUrl('');
       setProofText('');
       setParticipantEmail('');
+      setSelectedFile(null);
+      setUploadedImageUrl('');
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
       onClose();
     } catch (error) {
       console.error('Failed to submit proof:', error);
+      alert('Failed to submit proof. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -72,7 +125,7 @@ export function ProofUploader({
       case 'screenshot':
         return 'Screenshot Proof';
       default:
-        return 'Proof';
+        return 'Submit Proof';
     }
   };
 
@@ -84,11 +137,28 @@ export function ProofUploader({
           <div>
             <h4 className="font-medium text-gray-900">{taskTitle}</h4>
             <p className="text-sm text-gray-600">
-              Submit your proof to complete this task
+              {proofType 
+                ? `Submit your ${proofType} proof to complete this task`
+                : 'Submit proof using any of the methods below to complete this task'
+              }
             </p>
           </div>
         </div>
 
+        {!proofType && (
+          <div className="bg-gray-50 rounded-lg p-4">
+            <p className="text-sm text-gray-700 mb-2">
+              <strong>Choose your proof method:</strong>
+            </p>
+            <ul className="text-xs text-gray-600 space-y-1">
+              <li>• <strong>Screenshot:</strong> Upload an image showing your completed work</li>
+              <li>• <strong>Link:</strong> Provide a URL to your completed work</li>
+              <li>• <strong>Description:</strong> Write details about what you completed</li>
+            </ul>
+          </div>
+        )}
+
+        {/* Show URL input for link proof type or when no specific type is set */}
         {(!proofType || proofType === 'link') && (
           <Input
             label="Proof URL"
@@ -100,6 +170,7 @@ export function ProofUploader({
           />
         )}
 
+        {/* Show text input for text proof type or when no specific type is set */}
         {(!proofType || proofType === 'text') && (
           <Textarea
             label="Proof Description"
@@ -109,6 +180,78 @@ export function ProofUploader({
             rows={4}
             helperText="Provide details about your completed work"
           />
+        )}
+
+        {/* Show screenshot upload for screenshot proof type or when no specific type is set */}
+        {(!proofType || proofType === 'screenshot') && (
+          <div className="space-y-3">
+            <label className="block text-sm font-medium text-gray-700">
+              Screenshot Proof
+            </label>
+            
+            {/* File Upload Area */}
+            <div className="space-y-3">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileSelect}
+                className="hidden"
+              />
+              
+              {!selectedFile && !uploadedImageUrl ? (
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors"
+                >
+                  <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                  <p className="text-sm text-gray-600 mb-1">
+                    Click to upload screenshot
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    PNG, JPG, GIF up to 10MB
+                  </p>
+                </div>
+              ) : (
+                <div className="border border-gray-300 rounded-lg p-4 bg-gray-50">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <Image className="h-5 w-5 text-blue-500" />
+                      <div>
+                        <p className="text-sm font-medium text-gray-900">
+                          {selectedFile?.name || 'Uploaded screenshot'}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {selectedFile ? `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB` : 'Ready to submit'}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRemoveFile}
+                      className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  
+                  {uploadedImageUrl && (
+                    <div className="mt-3">
+                      <img
+                        src={uploadedImageUrl}
+                        alt="Uploaded proof"
+                        className="max-w-full h-auto rounded border max-h-40 object-contain"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            
+            <p className="text-xs text-gray-500">
+              Upload a screenshot showing your completed task
+            </p>
+          </div>
         )}
 
         {collectEmail && (
@@ -130,10 +273,10 @@ export function ProofUploader({
           <Button 
             type="submit" 
             loading={loading}
-            disabled={(!proofUrl && !proofText) || (collectEmail && !participantEmail)}
+            disabled={(!proofUrl && !proofText && !selectedFile && !uploadedImageUrl) || (collectEmail && !participantEmail)}
             className="flex-1"
           >
-            Submit Proof
+            {loading && selectedFile && !uploadedImageUrl ? 'Uploading...' : 'Submit Proof'}
           </Button>
         </div>
       </form>

@@ -7,7 +7,7 @@ export interface StorageService {
 }
 
 class SupabaseStorageService implements StorageService {
-  private bucketName = 'project-logos'; // Using existing public bucket
+  private bucketName = 'quest-proofs'; // Dedicated bucket for quest proof screenshots
 
   async uploadFile(file: File, path: string): Promise<string> {
     try {
@@ -19,13 +19,28 @@ class SupabaseStorageService implements StorageService {
         fileType: file.type
       });
       
-      // Upload file to Supabase Storage
-      const { data, error } = await supabase.storage
-        .from(this.bucketName)
+      // Try to upload to quest-proofs bucket first, fallback to project-logos if it doesn't exist
+      let bucketToUse = this.bucketName;
+      let { data, error } = await supabase.storage
+        .from(bucketToUse)
         .upload(path, file, {
           cacheControl: '3600',
           upsert: true // Allow overwriting existing files
         });
+
+      // If quest-proofs bucket doesn't exist, fallback to project-logos
+      if (error && error.message.includes('not found')) {
+        console.log('quest-proofs bucket not found, falling back to project-logos bucket');
+        bucketToUse = 'project-logos';
+        const fallbackResult = await supabase.storage
+          .from(bucketToUse)
+          .upload(path, file, {
+            cacheControl: '3600',
+            upsert: true
+          });
+        data = fallbackResult.data;
+        error = fallbackResult.error;
+      }
 
       if (error) {
         console.error('Supabase storage upload error:', error);
@@ -38,15 +53,15 @@ class SupabaseStorageService implements StorageService {
 
       console.log('Upload data received:', data);
 
-      // Get the public URL for the uploaded file
+      // Get the public URL for the uploaded file using the bucket we actually used
       const { data: urlData } = supabase.storage
-        .from(this.bucketName)
+        .from(bucketToUse)
         .getPublicUrl(path);
 
       console.log(`File uploaded successfully:`, {
         publicUrl: urlData.publicUrl,
         path: path,
-        bucket: this.bucketName
+        bucket: bucketToUse
       });
       
       return urlData.publicUrl;
