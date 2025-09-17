@@ -70,10 +70,22 @@ export function ProofUploader({
       // Upload file if one is selected and not already uploaded
       if (selectedFile && !uploadedImageUrl) {
         const timestamp = Date.now();
-        const fileName = `proof_${timestamp}_${selectedFile.name}`;
-        const filePath = `quest-proofs/${fileName}`;
         
-        console.log('Uploading screenshot proof:', { fileName, filePath });
+        // Sanitize filename - remove spaces, special characters, and encode properly
+        const sanitizedName = selectedFile.name
+          .replace(/[^a-zA-Z0-9.-]/g, '_') // Replace special chars with underscore
+          .replace(/_{2,}/g, '_') // Replace multiple underscores with single
+          .replace(/^_+|_+$/g, ''); // Remove leading/trailing underscores
+        
+        const fileName = `proof_${timestamp}_${sanitizedName}`;
+        const filePath = fileName; // Don't add quest-proofs prefix here, storage service handles bucket
+        
+        console.log('Uploading screenshot proof:', { 
+          originalName: selectedFile.name,
+          sanitizedName,
+          fileName, 
+          filePath 
+        });
         finalProofUrl = await storageService.uploadFile(selectedFile, filePath);
         setUploadedImageUrl(finalProofUrl);
         console.log('Screenshot uploaded successfully:', finalProofUrl);

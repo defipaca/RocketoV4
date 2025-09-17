@@ -29,17 +29,21 @@ class SupabaseStorageService implements StorageService {
         });
 
       // If quest-proofs bucket doesn't exist, fallback to project-logos
-      if (error && error.message.includes('not found')) {
+      if (error && (error.message.includes('not found') || error.message.includes('does not exist'))) {
         console.log('quest-proofs bucket not found, falling back to project-logos bucket');
         bucketToUse = 'project-logos';
+        // Add proofs/ prefix when using project-logos bucket to organize files
+        const fallbackPath = `proofs/${path}`;
         const fallbackResult = await supabase.storage
           .from(bucketToUse)
-          .upload(path, file, {
+          .upload(fallbackPath, file, {
             cacheControl: '3600',
             upsert: true
           });
         data = fallbackResult.data;
         error = fallbackResult.error;
+        // Update path for URL generation
+        path = fallbackPath;
       }
 
       if (error) {
