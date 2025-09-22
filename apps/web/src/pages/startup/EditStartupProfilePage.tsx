@@ -96,8 +96,8 @@ export function EditStartupProfilePage() {
         logoUrl = await storageService.uploadFile(logoFile, path);
       }
 
-      // Update profile using the same create function (it should handle updates)
-      await profilesService.requestStartupVerification({ ...formData, logoUrl }, user.id);
+      // Update profile using the updateStartupProfile method
+      await profilesService.updateStartupProfile(startup.id, { ...formData, logoUrl });
       
       // Redirect back to dashboard
       navigate("/startup");

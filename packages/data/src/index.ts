@@ -7,6 +7,7 @@ export * from "./profiles";
 export * from "./rewards";
 export * from "./submissions";
 export * from "./wallets";
+export * from "./referrals";
 export * from "./subscriptions";
 export * from "./analytics";
 export * from "./mailingList";

@@ -7,6 +7,7 @@ export * from './components/Modal';
 export * from './components/TaskItem';
 export * from './components/HeroToggle';
 export * from './components/MetricsBar';
+export * from './components/ReferralCard';
 export * from './components/Leaderboard';
 export * from './components/WalletBadge';
 export * from './components/CampaignCard';

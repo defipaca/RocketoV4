@@ -40,6 +40,7 @@ import { EditStartupProfilePage } from "./pages/startup/EditStartupProfilePage";
 // Add this import at the top
 import { EditCampaignPage } from "./pages/startup/EditCampaignPage";
 import { ViewSubmissionsPage } from "./pages/startup/ViewSubmissionsPage";
+import { ReferralPage } from "./pages/community/ReferralPage";
 
 
 const clerkPubKey = VITE_CLERK_PUBLISHABLE_KEY;
@@ -249,6 +250,7 @@ function App() {
                       <Route index element={<CommunityDashboard />} />
                       <Route path="profile" element={<ProfilePage />} />
                       <Route path="settings" element={<SettingsPage />} />
+                      <Route path="referrals" element={<ReferralPage />} />
                       <Route path="quest/:id" element={<QuestDetailsPage />} />
                       <Route path="project/:id" element={<ProjectPage />} />
                     </Route>

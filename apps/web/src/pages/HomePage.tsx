@@ -3,6 +3,7 @@ import {
   isSupabaseConfigured,
   metricsService,
   profilesService,
+  referralsService,
   useAnalytics,
 } from "@rocketo/data";
 import type { Campaign, SiteStats, StartupProfile } from "@rocketo/domain";
@@ -66,6 +67,15 @@ export function HomePage() {
     });
 
     loadLandingData();
+    
+    // Track referral clicks if user came through referral link
+    const referralCode = urlParams.get('ref');
+    if (referralCode) {
+      console.log('🔗 Tracking referral click for code:', referralCode);
+      referralsService.trackReferralClick(referralCode).catch(error => {
+        console.warn('Failed to track referral click:', error);
+      });
+    }
     
     // Update stats every 30 seconds with real data
     const interval = setInterval(async () => {

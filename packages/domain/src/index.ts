@@ -2,6 +2,7 @@ export * from './profiles';
 export * from './campaigns';
 export * from './submissions';
 export * from './wallets';
+export * from './referrals';
 export * from './rewards';
 export * from './events';
 export * from './types';

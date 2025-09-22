@@ -11,7 +11,8 @@ import {
   Award, 
   Calendar, 
   Users, 
-  Star, 
+  Star,
+  Share2, 
   ArrowRight,
   Trophy,
   Building,
@@ -178,7 +179,19 @@ export function CommunityDashboard() {
               : "See what quests are available - join to start your adventure!"}
           </p>
         </div>
-        {!user && <Button onClick={() => navigate("/auth/signup")}>Join Community</Button>}
+        <div className="flex gap-3">
+          {!user && <Button onClick={() => navigate("/auth/signup")}>Join Community</Button>}
+          {user && (
+            <Button 
+              onClick={() => navigate("/community/referrals")}
+              variant="outline"
+              className="text-purple-400 border-purple-500/50 hover:bg-purple-500/10"
+            >
+              <Share2 className="h-4 w-4 mr-2" />
+              Refer Friends
+            </Button>
+          )}
+        </div>
       </div>
 
      

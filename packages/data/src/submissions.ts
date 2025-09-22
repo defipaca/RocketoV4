@@ -165,35 +165,36 @@ export class SupabaseSubmissions implements Submissions {
           .single();
   
         if (campaign?.campaigns?.[0]?.startup_profiles?.[0]?.owner_user_id) {
+          const ownerUserId = campaign.campaigns[0].startup_profiles[0].owner_user_id;
+          const rewardPoints = data.tasks.reward_points;
+          
+          // Check if startup has enough points before approving
+          const { data: wallet } = await supabase
+            .from("wallets")
+            .select("points")
+            .eq("user_id", ownerUserId)
+            .single();
+            
+          const currentBalance = wallet?.points || 0;
+          
+          if (currentBalance < rewardPoints) {
+            throw new Error(`Cannot approve submission: Startup has insufficient points. Current balance: ${currentBalance}, Required: ${rewardPoints}`);
+          }
+          
           await walletsService.debitPoints(
-            campaign.campaigns[0].startup_profiles[0].owner_user_id,
-            data.tasks.reward_points,
+            ownerUserId,
+            rewardPoints,
             `Task completion: ${data.task_id}`
           );
         }
       } catch (walletError) {
-        console.warn("Failed to debit startup wallet:", walletError);
-        // Don't fail the submission, just log the warning
+        console.error("Failed to debit startup wallet:", walletError);
+        // Reject the submission if wallet debit fails
+        throw new Error(`Failed to process reward: ${walletError instanceof Error ? walletError.message : 'Unknown error'}`);
       }
   
-      // Credit community member's wallet directly (more reliable than event-based)
-      try {
-        console.log("💰 Crediting points to user:", data.user_id, "Amount:", data.tasks.reward_points);
-        await walletsService.creditPoints(
-          data.user_id,
-          data.tasks.reward_points,
-          `🎯 Quest completed: +${data.tasks.reward_points} points`,
-          {
-            submissionId: id,
-            taskId: data.task_id,
-            type: "quest_reward"
-          }
-        );
-        console.log("✅ Points credited successfully!");
-      } catch (walletError) {
-        console.error("❌ Failed to credit user wallet:", walletError);
-        throw walletError; // Don't silently fail - this is critical
-      }
+      // Points will be credited via the event system (SubmissionApproved event)
+      console.log("✅ Submission approved - points will be credited via event system");
     }
   
   

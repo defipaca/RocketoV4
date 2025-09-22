@@ -24,7 +24,7 @@ export interface FeatureFlags {
 
 export const features: FeatureFlags = {
   cashRewards: false,
-  referrals: false,
+  referrals: true,
   socialTasks: true,
   autoApproveLowValueSubmissions: true,
   leaderboardWeekly: true,

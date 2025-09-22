@@ -84,3 +84,4 @@ createQuestProofsBucket().then(() => {
   console.error('❌ Storage setup failed:', error);
   process.exit(1);
 });
+

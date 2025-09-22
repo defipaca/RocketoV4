@@ -2,7 +2,7 @@ import { useAuth as useClerkAuth, useUser } from "@clerk/clerk-react";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { emailService, userEmailSyncService } from "@rocketo/services";
 import { features } from "@rocketo/config";
-import { profilesService, metricsService } from "@rocketo/data";
+import { profilesService, metricsService, referralsService } from "@rocketo/data";
 
 interface User {
   id: string;
@@ -216,6 +216,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 username: authUser.email.split('@')[0]
               });
               console.log("✅ User profile created in database");
+              
+              // Process referral if user came through referral link
+              try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const referralCode = urlParams.get('ref');
+                if (referralCode) {
+                  console.log("🔗 Processing referral signup with code:", referralCode);
+                  await referralsService.processReferralSignup(authUser.id, referralCode);
+                  console.log("✅ Referral processed successfully");
+                  
+                  // Remove referral code from URL to clean up
+                  urlParams.delete('ref');
+                  const newUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
+                  window.history.replaceState({}, '', newUrl);
+                }
+              } catch (referralError) {
+                console.warn("⚠️ Failed to process referral:", referralError);
+                // Don't fail user creation if referral processing fails
+              }
               
               // Force refresh site stats cache after creating new user profile
               try {

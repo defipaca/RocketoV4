@@ -158,14 +158,29 @@ export class SupabaseWallets implements Wallets {
       }
       console.log("✅ Transaction record inserted successfully");
 
-      // Update or create wallet
+      // Update or create wallet - ADD points to existing balance
       console.log("💰 Updating wallet...");
+      
+      // First, get current wallet balance
+      const { data: currentWallet } = await supabase
+        .from("wallets")
+        .select("points, lifetime_points")
+        .eq("user_id", userId)
+        .single();
+      
+      const currentPoints = currentWallet?.points || 0;
+      const currentLifetimePoints = currentWallet?.lifetime_points || 0;
+      const newPoints = currentPoints + points;
+      const newLifetimePoints = currentLifetimePoints + points;
+      
+      console.log(`💰 Wallet update: ${currentPoints} + ${points} = ${newPoints} points`);
+      
       const { error: walletError } = await supabase
         .from("wallets")
         .upsert({
           user_id: userId,
-          points: points,
-          lifetime_points: points,
+          points: newPoints,
+          lifetime_points: newLifetimePoints,
           updated_at: new Date().toISOString(),
         }, {
           onConflict: "user_id",

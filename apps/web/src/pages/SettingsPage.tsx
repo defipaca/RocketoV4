@@ -1,19 +1,63 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { Button, Card, CardContent, CardHeader, Input } from "@rocketo/ui";
 import { Settings, User, Mail, Save, ArrowLeft } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { profilesService } from "@rocketo/data";
+import type { UserProfile } from "@rocketo/domain";
 
 export function SettingsPage() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [, setUserProfile] = useState<UserProfile | null>(null);
   const [formData, setFormData] = useState({
-    username: user?.email?.split("@")[0] || "",
-    email: user?.email || "",
-    displayName: user?.email?.split("@")[0] || "",
+    username: "",
+    email: "",
+    displayName: "",
   });
+
+  // Load user profile data when component mounts or user changes
+  useEffect(() => {
+    if (user?.id) {
+      loadUserProfile();
+    }
+  }, [user?.id]);
+
+  const loadUserProfile = async () => {
+    if (!user?.id) return;
+    
+    try {
+      setLoading(true);
+      const profile = await profilesService.getUserProfile(user.id);
+      
+      if (profile) {
+        setUserProfile(profile);
+        setFormData({
+          username: profile.username || user.email?.split("@")[0] || "",
+          email: profile.email || user.email || "",
+          displayName: profile.displayName || profile.username || user.email?.split("@")[0] || "",
+        });
+      } else {
+        // If no profile exists, use Clerk data as fallback
+        setFormData({
+          username: user.email?.split("@")[0] || "",
+          email: user.email || "",
+          displayName: user.email?.split("@")[0] || "",
+        });
+      }
+    } catch (error) {
+      console.error("Failed to load user profile:", error);
+      // Fallback to Clerk data
+      setFormData({
+        username: user.email?.split("@")[0] || "",
+        email: user.email || "",
+        displayName: user.email?.split("@")[0] || "",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Show loading if auth is still loading
   if (authLoading) {
@@ -52,10 +96,12 @@ export function SettingsPage() {
       // Update user profile in database
       await profilesService.updateUserProfile(user.id, {
         username: formData.username,
-        avatarUrl: formData.avatarUrl,
-        ogBadge: formData.ogBadge,
-        verifiedSocials: formData.verifiedSocials,
+        displayName: formData.displayName,
+        email: formData.email,
       });
+      
+      // Reload the profile data to show updated information
+      await loadUserProfile();
       
       alert("Profile updated successfully!");
     } catch (error) {
