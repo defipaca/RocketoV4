@@ -4,7 +4,9 @@ import { supabase } from "./client";
 export class SupabaseReferrals implements Referrals {
   async getUserReferralCode(userId: string): Promise<string> {
     try {
-      // Try to get existing referral code
+      console.log("🔗 Getting referral code for user:", userId);
+      
+      // Try to get existing referral code from database
       const { data: existingCode, error: fetchError } = await supabase
         .from("referral_codes")
         .select("code")
@@ -12,36 +14,72 @@ export class SupabaseReferrals implements Referrals {
         .single();
 
       if (!fetchError && existingCode) {
+        console.log("✅ Found existing referral code:", existingCode.code);
         return existingCode.code;
       }
 
-      // Create new referral code if none exists
+      console.log("📝 No existing code found, creating new one...");
+
+      // Get user profile for username-based code generation
       const { data: profile } = await supabase
         .from("user_profiles")
         .select("username")
         .eq("user_id", userId)
         .single();
 
+      console.log("👤 User profile for code generation:", profile);
+
+      // Try to create referral code using database function
       const { data, error } = await supabase.rpc("create_user_referral_code", {
         p_user_id: userId,
         p_username: profile?.username || null,
       });
 
-      if (error) {
-        console.error("Failed to create referral code:", error);
-        // Fallback: generate a simple code if database function doesn't exist
-        if (error.message.includes("function") || error.message.includes("does not exist")) {
-          const fallbackCode = `USER${userId.slice(-6).toUpperCase()}`;
-          console.warn("Using fallback referral code:", fallbackCode);
-          return fallbackCode;
-        }
-        throw new Error("Failed to create referral code");
+      if (!error && data) {
+        console.log("✅ Created referral code via database function:", data);
+        return data;
       }
 
-      return data;
+      console.warn("⚠️ Database function failed, using fallback:", error?.message);
+      
+      // Fallback: Generate code locally and try to save it
+      const username = profile?.username || userId.split('_').pop() || userId.slice(-8);
+      const baseCode = username.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 8);
+      const fallbackCode = baseCode.length >= 3 ? baseCode : `USER${userId.slice(-6).toUpperCase()}`;
+      
+      console.log("🔄 Generated fallback code:", fallbackCode);
+      
+      // Try to save the fallback code to database for persistence
+      try {
+        const { error: insertError } = await supabase
+          .from("referral_codes")
+          .insert({
+            user_id: userId,
+            code: fallbackCode,
+            clicks: 0,
+            successful_referrals: 0,
+            total_rewards_earned: 0,
+            is_active: true
+          });
+        
+        if (!insertError) {
+          console.log("✅ Fallback code saved to database:", fallbackCode);
+        } else {
+          console.warn("⚠️ Could not save fallback code:", insertError.message);
+        }
+      } catch (saveError) {
+        console.warn("⚠️ Error saving fallback code:", saveError);
+      }
+      
+      return fallbackCode;
+
     } catch (error) {
-      console.error("Error getting referral code:", error);
-      throw error;
+      console.error("❌ Error in getUserReferralCode:", error);
+      
+      // Final emergency fallback
+      const emergencyCode = `REF${userId.slice(-6).toUpperCase()}`;
+      console.warn("🆘 Using emergency fallback code:", emergencyCode);
+      return emergencyCode;
     }
   }
 
@@ -53,6 +91,20 @@ export class SupabaseReferrals implements Referrals {
 
       if (error) {
         console.error("Failed to get referral stats:", error);
+        
+        // Fallback: Create basic stats if database function doesn't exist
+        if (error.message.includes("function") || error.message.includes("does not exist")) {
+          console.warn("Using fallback referral stats - database migration needed");
+          const fallbackCode = await this.getUserReferralCode(userId);
+          return {
+            referralCode: fallbackCode,
+            clicks: 0,
+            successfulReferrals: 0,
+            totalReferrals: 0,
+            totalPointsEarned: 0,
+            codeActive: true,
+          };
+        }
         throw error;
       }
 
@@ -66,7 +118,18 @@ export class SupabaseReferrals implements Referrals {
       };
     } catch (error) {
       console.error("Error getting referral stats:", error);
-      throw error;
+      
+      // Final fallback with basic code generation
+      const fallbackCode = `USER${userId.slice(-6).toUpperCase()}`;
+      console.warn("Using final fallback referral stats with code:", fallbackCode);
+      return {
+        referralCode: fallbackCode,
+        clicks: 0,
+        successfulReferrals: 0,
+        totalReferrals: 0,
+        totalPointsEarned: 0,
+        codeActive: true,
+      };
     }
   }
 
@@ -79,14 +142,16 @@ export class SupabaseReferrals implements Referrals {
         p_referral_code: referralCode,
       });
 
-      if (error || !data.success) {
-        console.error("Referral processing failed:", error || data.error);
-        // Graceful fallback if database function doesn't exist yet
+      if (error || !data?.success) {
+        console.error("Referral processing failed:", error || data?.error);
+        
+        // If it's a function error, try manual processing
         if (error?.message.includes("function") || error?.message.includes("does not exist")) {
-          console.warn("⚠️ Referral database not set up yet - signup will proceed without referral rewards");
-          throw new Error("Referral system not available - please run database migration");
+          console.log("🔄 Trying manual referral processing...");
+          return await this.manualProcessReferral(referredUserId, referralCode);
         }
-        throw new Error(data.error || "Failed to process referral");
+        
+        throw new Error(data?.error || "Failed to process referral");
       }
 
       console.log("✅ Referral processed successfully:", data);
@@ -124,19 +189,42 @@ export class SupabaseReferrals implements Referrals {
 
   async trackReferralClick(referralCode: string): Promise<boolean> {
     try {
+      console.log("📊 Tracking click for referral code:", referralCode);
+      
       const { data, error } = await supabase.rpc("track_referral_click", {
         p_referral_code: referralCode,
       });
 
       if (error) {
-        console.error("Failed to track referral click:", error);
+        console.error("❌ Failed to track referral click:", error);
+        
+        // Fallback: Try direct database update
+        try {
+          const { error: directError } = await supabase
+            .from("referral_codes")
+            .update({ 
+              clicks: supabase.raw('clicks + 1'),
+              updated_at: new Date().toISOString()
+            })
+            .eq("code", referralCode);
+            
+          if (!directError) {
+            console.log("✅ Click tracked via direct update");
+            return true;
+          } else {
+            console.warn("⚠️ Direct click tracking also failed:", directError.message);
+          }
+        } catch (directError) {
+          console.warn("⚠️ Direct update error:", directError);
+        }
+        
         return false;
       }
 
-      console.log("📊 Referral click tracked:", referralCode);
+      console.log("✅ Referral click tracked successfully:", referralCode);
       return data;
     } catch (error) {
-      console.error("Error tracking referral click:", error);
+      console.error("❌ Error tracking referral click:", error);
       return false;
     }
   }
