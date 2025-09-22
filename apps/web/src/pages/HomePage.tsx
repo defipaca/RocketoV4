@@ -103,10 +103,21 @@ export function HomePage() {
     try {
       if (isSupabaseConfigured()) {
         const [campaignData, statsData, projectsData] = await Promise.all([
-          campaignsService.listPublished({ limit: 3 }),
+          campaignsService.listPublished({ limit: 3, sort: "new" }),
           metricsService.getSiteStats(),
           profilesService.listVerifiedStartups(),
         ]);
+        console.log("🏠 HomePage: Loaded campaigns:", campaignData);
+        console.log("🏠 HomePage: Campaign count:", campaignData.length);
+        campaignData.forEach((campaign, index) => {
+          console.log(`🏠 Campaign ${index + 1}:`, {
+            id: campaign.id,
+            title: campaign.title,
+            createdAt: campaign.createdAt,
+            publishedAt: campaign.publishedAt
+          });
+        });
+        
         setCampaigns(campaignData);
         setStats(statsData);
         setProjects(projectsData);

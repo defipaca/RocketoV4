@@ -386,12 +386,14 @@ async deleteTask(taskId: string): Promise<void> {
       if (params?.sort === "reward") {
         query = query.order("budget_points", { ascending: false });
       } else if (params?.sort === "new") {
-        query = query.order("published_at", { ascending: false });
+        // Order by created_at to show the most recently created campaigns first
+        query = query.order("created_at", { ascending: false });
       } else if (params?.sort === "trending") {
         // For trending, we'll use published_at for now (can be enhanced with engagement metrics later)
         query = query.order("published_at", { ascending: false });
       } else {
-        query = query.order("published_at", { ascending: false });
+        // Default: show newest created campaigns first
+        query = query.order("created_at", { ascending: false });
       }
 
       if (params?.limit) {
