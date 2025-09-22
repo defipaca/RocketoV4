@@ -16,6 +16,20 @@ export function ReferralPage() {
 
   useEffect(() => {
     if (user) {
+      // Set immediate fallback code first
+      const immediateCode = generateSimpleReferralCode(user.id);
+      console.log('🔗 Setting immediate referral code:', immediateCode);
+      
+      setReferralStats({
+        referralCode: immediateCode,
+        clicks: 0,
+        successfulReferrals: 0,
+        totalReferrals: 0,
+        totalPointsEarned: 0,
+        codeActive: true
+      });
+      
+      // Then try to load real data
       loadReferralData();
     }
   }, [user]);
@@ -42,43 +56,24 @@ export function ReferralPage() {
         ]);
 
         console.log('✅ Database referral data loaded:', stats);
-        setReferralStats(stats);
+        // Update with real data but keep the code if it's better
+        setReferralStats(prevStats => ({
+          ...stats,
+          referralCode: stats.referralCode || prevStats?.referralCode || generateSimpleReferralCode(user.id)
+        }));
         setReferrals(userReferrals);
         return;
       } catch (dbError) {
         console.warn('⚠️ Database referral functions not available:', dbError);
       }
 
-      // Fallback: Create immediate working referral system
-      const simpleCode = generateSimpleReferralCode(user.id);
-      console.log('🔄 Using simple referral code:', simpleCode);
-      
-      setReferralStats({
-        referralCode: simpleCode,
-        clicks: 0,
-        successfulReferrals: 0,
-        totalReferrals: 0,
-        totalPointsEarned: 0,
-        codeActive: true
-      });
-      setReferrals([]);
-      
-      console.log('✅ Fallback referral data set');
+      // Database failed, but we already have immediate code set
+      console.log('🔄 Database failed, keeping immediate fallback code');
+      // Don't override the immediate code we already set
       
     } catch (error) {
       console.error('❌ Failed to load any referral data:', error);
-      
-      // Emergency fallback
-      const emergencyCode = `USER${user.id.slice(-6).toUpperCase()}`;
-      setReferralStats({
-        referralCode: emergencyCode,
-        clicks: 0,
-        successfulReferrals: 0,
-        totalReferrals: 0,
-        totalPointsEarned: 0,
-        codeActive: true
-      });
-      setReferrals([]);
+      // Don't override - we already set immediate code
       
     } finally {
       setLoading(false);
