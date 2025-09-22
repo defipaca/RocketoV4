@@ -56,11 +56,17 @@ export function ReferralPage() {
         ]);
 
         console.log('✅ Database referral data loaded:', stats);
-        // Update with real data but keep the code if it's better
-        setReferralStats(prevStats => ({
+        console.log('🔍 Referral code from database:', stats.referralCode);
+        console.log('🔍 Full stats object:', JSON.stringify(stats, null, 2));
+        
+        // Ensure we always have a valid referral code
+        const finalCode = stats.referralCode || generateSimpleReferralCode(user.id);
+        console.log('🎯 Final referral code to display:', finalCode);
+        
+        setReferralStats({
           ...stats,
-          referralCode: stats.referralCode || prevStats?.referralCode || generateSimpleReferralCode(user.id)
-        }));
+          referralCode: finalCode
+        });
         setReferrals(userReferrals);
         return;
       } catch (dbError) {
@@ -131,10 +137,6 @@ export function ReferralPage() {
               Invite friends and earn <span className="text-purple-400 font-bold">500 points</span> for each successful referral!
             </p>
             
-            {/* Beta Notice */}
-            <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-orange-600/20 rounded-full border border-orange-500/50">
-              <span className="text-sm font-bold text-orange-300">🚀 BETA: Referral rewards start after database setup</span>
-            </div>
           </div>
         </div>
 
