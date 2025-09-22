@@ -34,6 +34,20 @@ export function ReferralPage() {
       setReferrals(userReferrals);
     } catch (error) {
       console.error('Failed to load referral data:', error);
+      
+      // Fallback: Create basic referral stats if database isn't set up
+      const fallbackCode = `USER${user.id.slice(-6).toUpperCase()}`;
+      setReferralStats({
+        referralCode: fallbackCode,
+        clicks: 0,
+        successfulReferrals: 0,
+        totalReferrals: 0,
+        totalPointsEarned: 0,
+        codeActive: true
+      });
+      setReferrals([]);
+      
+      console.warn('Using fallback referral data - database migration may be needed');
     } finally {
       setLoading(false);
     }
@@ -89,13 +103,18 @@ export function ReferralPage() {
             <p className="text-gray-300 text-lg">
               Invite friends and earn <span className="text-purple-400 font-bold">500 points</span> for each successful referral!
             </p>
+            
+            {/* Beta Notice */}
+            <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-orange-600/20 rounded-full border border-orange-500/50">
+              <span className="text-sm font-bold text-orange-300">🚀 BETA: Referral rewards start after database setup</span>
+            </div>
           </div>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Referral Card */}
           <div>
-            {referralStats && (
+            {referralStats ? (
               <ReferralCard
                 referralCode={referralStats.referralCode}
                 stats={{
@@ -105,6 +124,16 @@ export function ReferralPage() {
                 }}
                 onRefresh={loadReferralData}
               />
+            ) : (
+              <Card className="bg-gradient-to-br from-purple-900/20 to-blue-900/20 border-purple-500/30">
+                <CardContent className="p-8 text-center">
+                  <div className="animate-spin h-8 w-8 border-4 border-purple-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+                  <p className="text-gray-300">Setting up your referral dashboard...</p>
+                  <p className="text-gray-400 text-sm mt-2">
+                    This may take a moment if you're accessing it for the first time.
+                  </p>
+                </CardContent>
+              </Card>
             )}
           </div>
 
