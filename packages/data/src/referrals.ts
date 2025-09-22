@@ -283,7 +283,6 @@ export class SupabaseReferrals implements Referrals {
       return false;
     }
   }
-}
 
   // Manual referral processing when database functions aren't available
   private async manualProcessReferral(referredUserId: string, referralCode: string): Promise<Referral> {
