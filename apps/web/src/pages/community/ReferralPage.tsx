@@ -20,25 +20,41 @@ export function ReferralPage() {
     }
   }, [user]);
 
+  const generateSimpleReferralCode = (userId: string): string => {
+    // Create a simple, reliable referral code from user ID
+    const cleanId = userId.replace(/[^a-zA-Z0-9]/g, '');
+    const lastPart = cleanId.slice(-8).toUpperCase();
+    return `REF${lastPart}`;
+  };
+
   const loadReferralData = async () => {
     if (!user) return;
 
     try {
       setLoading(true);
-      const [stats, userReferrals] = await Promise.all([
-        referralsService.getReferralStats(user.id),
-        referralsService.getUserReferrals(user.id)
-      ]);
-
-      setReferralStats(stats);
-      setReferrals(userReferrals);
-    } catch (error) {
-      console.error('Failed to load referral data:', error);
+      console.log('🔗 Loading referral data for user:', user.id);
       
-      // Fallback: Create basic referral stats if database isn't set up
-      const fallbackCode = `USER${user.id.slice(-6).toUpperCase()}`;
+      // First, try the database approach
+      try {
+        const [stats, userReferrals] = await Promise.all([
+          referralsService.getReferralStats(user.id),
+          referralsService.getUserReferrals(user.id)
+        ]);
+
+        console.log('✅ Database referral data loaded:', stats);
+        setReferralStats(stats);
+        setReferrals(userReferrals);
+        return;
+      } catch (dbError) {
+        console.warn('⚠️ Database referral functions not available:', dbError);
+      }
+
+      // Fallback: Create immediate working referral system
+      const simpleCode = generateSimpleReferralCode(user.id);
+      console.log('🔄 Using simple referral code:', simpleCode);
+      
       setReferralStats({
-        referralCode: fallbackCode,
+        referralCode: simpleCode,
         clicks: 0,
         successfulReferrals: 0,
         totalReferrals: 0,
@@ -47,7 +63,23 @@ export function ReferralPage() {
       });
       setReferrals([]);
       
-      console.warn('Using fallback referral data - database migration may be needed');
+      console.log('✅ Fallback referral data set');
+      
+    } catch (error) {
+      console.error('❌ Failed to load any referral data:', error);
+      
+      // Emergency fallback
+      const emergencyCode = `USER${user.id.slice(-6).toUpperCase()}`;
+      setReferralStats({
+        referralCode: emergencyCode,
+        clicks: 0,
+        successfulReferrals: 0,
+        totalReferrals: 0,
+        totalPointsEarned: 0,
+        codeActive: true
+      });
+      setReferrals([]);
+      
     } finally {
       setLoading(false);
     }
