@@ -74,6 +74,10 @@ export function AdminDashboard() {
   const [selectedFeedback, setSelectedFeedback] = useState<any>(null);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   
+  // Project modal state
+  const [selectedProject, setSelectedProject] = useState<StartupProfile | null>(null);
+  const [showProjectModal, setShowProjectModal] = useState(false);
+  
   const [adminStats, setAdminStats] = useState<AdminStats>({
     totalUsers: 0,
     totalStartups: 0,
@@ -304,7 +308,7 @@ export function AdminDashboard() {
     setShowFeedbackModal(true);
   };
 
-  const handleUpdateFeedbackStatus = async (feedbackId: string, newStatus: string) => {
+  const handleUpdateFeedbackStatus = async (feedbackId: string, newStatus: "new" | "reviewed" | "resolved" | "dismissed") => {
     try {
       await betaFeedbackService.updateFeedback(feedbackId, { status: newStatus });
       // Reload feedback data
@@ -314,6 +318,51 @@ export function AdminDashboard() {
     } catch (error) {
       console.error('Failed to update feedback status:', error);
       alert('Failed to update feedback status');
+    }
+  };
+
+  // Project action functions
+  const handleViewProject = (startup: StartupProfile) => {
+    // Navigate to project details page or open modal
+    console.log('Viewing project:', startup.name);
+    // For now, show an alert with project details
+    alert(`Project Details:\n\nName: ${startup.name}\nIndustry: ${startup.industry}\nStatus: ${startup.status}\nOwner: ${startup.ownerUserId}\nCreated: ${startup.createdAt.toLocaleDateString()}\n\nWebsite: ${startup.website || 'N/A'}\nDescription: ${startup.description || 'N/A'}`);
+  };
+
+  const handleEditProject = (startup: StartupProfile) => {
+    // Navigate to edit project page
+    console.log('Editing project:', startup.name);
+    navigate(`/admin/projects/${startup.id}/edit`);
+  };
+
+  const handleApproveProject = async (startup: StartupProfile) => {
+    try {
+      console.log('Approving project:', startup.name);
+      // Update startup status to verified
+      await profilesService.updateStartupStatus(startup.id, 'verified', 'Approved by admin');
+      // Reload data
+      await loadAdminData();
+      alert(`Project "${startup.name}" has been approved!`);
+    } catch (error) {
+      console.error('Failed to approve project:', error);
+      alert('Failed to approve project');
+    }
+  };
+
+  const handleRejectProject = async (startup: StartupProfile) => {
+    const reason = prompt('Please provide a reason for rejection:');
+    if (!reason) return;
+    
+    try {
+      console.log('Rejecting project:', startup.name);
+      // Update startup status to rejected
+      await profilesService.updateStartupStatus(startup.id, 'rejected', reason);
+      // Reload data
+      await loadAdminData();
+      alert(`Project "${startup.name}" has been rejected.`);
+    } catch (error) {
+      console.error('Failed to reject project:', error);
+      alert('Failed to reject project');
     }
   };
 
@@ -573,18 +622,41 @@ export function AdminDashboard() {
                             </td>
                             <td className="py-3 px-4">
                               <div className="flex items-center gap-2">
-                                <Button size="sm" variant="outline">
+                                <Button 
+                                  size="sm" 
+                                  variant="outline"
+                                  onClick={() => handleViewProject(startup)}
+                                  className="text-blue-400 hover:text-blue-300 border-blue-500/50"
+                                  title="View project details"
+                                >
                                   <Eye className="h-3 w-3" />
                                 </Button>
-                                <Button size="sm" variant="outline">
+                                <Button 
+                                  size="sm" 
+                                  variant="outline"
+                                  onClick={() => handleEditProject(startup)}
+                                  className="text-gray-400 hover:text-gray-300 border-gray-500/50"
+                                  title="Edit project"
+                                >
                                   <Edit className="h-3 w-3" />
                                 </Button>
                                 {startup.status === 'pending' && (
                                   <>
-                                    <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                                    <Button 
+                                      size="sm" 
+                                      onClick={() => handleApproveProject(startup)}
+                                      className="bg-green-600 hover:bg-green-700 text-white"
+                                      title="Approve project"
+                                    >
                                       <CheckCircle className="h-3 w-3" />
                                     </Button>
-                                    <Button size="sm" variant="outline" className="text-red-400 border-red-400">
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline" 
+                                      onClick={() => handleRejectProject(startup)}
+                                      className="text-red-400 border-red-400 hover:bg-red-400/10"
+                                      title="Reject project"
+                                    >
                                       <XCircle className="h-3 w-3" />
                                     </Button>
                                   </>

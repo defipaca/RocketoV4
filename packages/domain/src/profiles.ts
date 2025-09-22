@@ -43,9 +43,19 @@ export interface Profiles {
     input: CreateStartupProfileInput,
     userId: string
   ): Promise<StartupProfile>;
+  updateStartupProfile(
+    id: string,
+    input: CreateStartupProfileInput
+  ): Promise<StartupProfile>;
   reviewStartup(
     id: string,
     decision: "verify" | "reject",
+    note?: string,
+    adminUserId?: string
+  ): Promise<StartupProfile>;
+  updateStartupStatus(
+    id: string,
+    status: "pending" | "verified" | "rejected",
     note?: string,
     adminUserId?: string
   ): Promise<StartupProfile>;

@@ -117,6 +117,90 @@ export class SupabaseProfiles implements Profiles {
     };
   }
 
+  async updateStartupStatus(
+    id: string,
+    status: "pending" | "verified" | "rejected",
+    note?: string,
+    adminUserId?: string
+  ): Promise<StartupProfile> {
+    const { data, error } = await supabase
+      .from("startup_profiles")
+      .update({
+        status,
+        review_note: note,
+        reviewed_by: adminUserId,
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .select()
+      .single();
+
+    if (error) throw new Error(error.message);
+
+    // Emit event if verified
+    if (status === "verified") {
+      await eventEmitter.emit({
+        type: "StartupVerified",
+        timestamp: new Date(),
+        data: { startupId: id, verifiedBy: adminUserId || "" },
+      });
+    }
+
+    return {
+      id: data.id,
+      ownerUserId: data.owner_user_id,
+      name: data.name,
+      logoUrl: data.logo_url,
+      website: data.website,
+      description: data.description,
+      industry: data.industry,
+      status: data.status,
+      ownerEmail: data.owner_email,
+      createdAt: new Date(data.created_at),
+      updatedAt: new Date(data.updated_at),
+    };
+  }
+
+  async updateStartupProfile(
+    id: string,
+    input: CreateStartupProfileInput
+  ): Promise<StartupProfile> {
+    const { data, error } = await supabase
+      .from("startup_profiles")
+      .update({
+        name: input.name,
+        logo_url: input.logoUrl || null,
+        website: input.website || null,
+        description: input.description || null,
+        industry: input.industry || null,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error("Failed to update startup profile:", error);
+      throw new Error(error.message);
+    }
+
+    if (!data) throw new Error("Failed to update startup profile");
+
+    return {
+      id: data.id,
+      ownerUserId: data.owner_user_id,
+      name: data.name,
+      logoUrl: data.logo_url,
+      website: data.website,
+      description: data.description,
+      industry: data.industry,
+      status: data.status,
+      ownerEmail: data.owner_email,
+      createdAt: new Date(data.created_at),
+      updatedAt: new Date(data.updated_at),
+    };
+  }
+
   async getStartup(id: string): Promise<StartupProfile | null> {
     const { data, error } = await supabase
       .from("startup_profiles")
@@ -297,6 +381,22 @@ export class SupabaseProfiles implements Profiles {
     userId: string,
     updates: Partial<UserProfile>
   ): Promise<UserProfile> {
+    console.log("🔧 Beta mode: Updating user profile (RLS disabled)");
+    console.log("📝 Update data:", { userId, updates });
+    
+    // First, check if the user profile exists
+    const { error: fetchError } = await supabase
+      .from("user_profiles")
+      .select("id")
+      .eq("user_id", userId)
+      .single();
+
+    if (fetchError) {
+      console.error("❌ Failed to fetch existing profile:", fetchError);
+      throw new Error(`User profile not found: ${fetchError.message}`);
+    }
+
+    // Update the profile
     const { data, error } = await supabase
       .from("user_profiles")
       .update({
@@ -304,12 +404,24 @@ export class SupabaseProfiles implements Profiles {
         avatar_url: updates.avatarUrl,
         og_badge: updates.ogBadge,
         verified_socials: updates.verifiedSocials,
+        email: updates.email,
+        display_name: updates.displayName,
+        updated_at: new Date().toISOString(),
       })
       .eq("user_id", userId)
       .select()
       .single();
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("❌ Failed to update profile:", error);
+      throw new Error(error.message);
+    }
+
+    if (!data) {
+      throw new Error("No data returned from update");
+    }
+
+    console.log("✅ Profile updated successfully:", data);
 
     return {
       id: data.id,

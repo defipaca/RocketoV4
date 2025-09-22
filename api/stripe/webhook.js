@@ -1,0 +1,322 @@
+// Vercel Serverless Function for Stripe Webhooks
+import Stripe from 'stripe';
+import { createClient } from '@supabase/supabase-js';
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_live_kniq2ejBIEsdQ8sx');
+const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+// Supabase client with service role key for database operations
+const supabase = createClient(
+  process.env.VITE_SUPABASE_URL || 'https://ipdeztlhknzcjjtzjpri.supabase.co',
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY
+);
+
+export default async function handler(req, res) {
+  console.log('🔔 Stripe webhook received:', {
+    method: req.method,
+    headers: Object.keys(req.headers),
+    hasBody: !!req.body
+  });
+
+  if (req.method !== 'POST') {
+    console.log('❌ Invalid method:', req.method);
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const sig = req.headers['stripe-signature'];
+  let event;
+
+  try {
+    // Verify webhook signature
+    if (endpointSecret) {
+      const payload = JSON.stringify(req.body);
+      event = stripe.webhooks.constructEvent(payload, sig, endpointSecret);
+      console.log('✅ Webhook signature verified');
+    } else {
+      console.warn('⚠️ No webhook secret configured, skipping signature verification');
+      event = req.body;
+    }
+  } catch (err) {
+    console.error('❌ Webhook signature verification failed:', err.message);
+    return res.status(400).json({ error: `Webhook Error: ${err.message}` });
+  }
+
+  console.log('🔔 Processing Stripe event:', {
+    type: event.type,
+    id: event.id,
+    created: new Date(event.created * 1000).toISOString()
+  });
+
+  try {
+    // Handle different event types
+    switch (event.type) {
+      case 'checkout.session.completed':
+        await handleCheckoutSessionCompleted(event.data.object);
+        break;
+      
+      case 'invoice.payment_succeeded':
+        await handleInvoicePaymentSucceeded(event.data.object);
+        break;
+      
+      case 'invoice.payment_failed':
+        await handleInvoicePaymentFailed(event.data.object);
+        break;
+      
+      case 'customer.subscription.created':
+        await handleSubscriptionCreated(event.data.object);
+        break;
+      
+      case 'customer.subscription.updated':
+        await handleSubscriptionUpdated(event.data.object);
+        break;
+      
+      case 'customer.subscription.deleted':
+        await handleSubscriptionDeleted(event.data.object);
+        break;
+      
+      default:
+        console.log(`📝 Unhandled event type: ${event.type}`);
+        break;
+    }
+
+    console.log('✅ Webhook processed successfully');
+    res.status(200).json({ received: true, eventType: event.type });
+
+  } catch (error) {
+    console.error('❌ Error processing webhook:', error);
+    res.status(500).json({ 
+      error: 'Webhook processing failed', 
+      details: error.message 
+    });
+  }
+}
+
+async function handleCheckoutSessionCompleted(session) {
+  console.log('💳 Processing checkout.session.completed:', {
+    sessionId: session.id,
+    customerId: session.customer,
+    subscriptionId: session.subscription,
+    metadata: session.metadata
+  });
+
+  const { startupId, planId } = session.metadata;
+  
+  if (!startupId || !planId) {
+    console.warn('⚠️ Missing metadata in checkout session:', session.metadata);
+    return;
+  }
+
+  try {
+    // Create or update subscription in database
+    const subscriptionData = {
+      startup_id: startupId,
+      stripe_subscription_id: session.subscription,
+      stripe_customer_id: session.customer,
+      plan_id: planId,
+      status: 'active',
+      current_period_end: session.subscription ? null : null, // Will be updated by subscription events
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+
+    const { data, error } = await supabase
+      .from('subscriptions')
+      .upsert(subscriptionData, { 
+        onConflict: 'startup_id',
+        ignoreDuplicates: false 
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error('❌ Database error creating subscription:', error);
+      throw error;
+    }
+
+    console.log('✅ Subscription created/updated:', data);
+
+    // Credit startup with initial points based on plan
+    const pointsToCredit = getPointsForPlan(planId);
+    if (pointsToCredit > 0) {
+      await creditStartupPoints(startupId, pointsToCredit, `${planId} subscription activated`);
+    }
+
+  } catch (error) {
+    console.error('❌ Error handling checkout completion:', error);
+    throw error;
+  }
+}
+
+async function handleSubscriptionCreated(subscription) {
+  console.log('📋 Processing customer.subscription.created:', {
+    subscriptionId: subscription.id,
+    customerId: subscription.customer,
+    status: subscription.status
+  });
+
+  // Update subscription with Stripe subscription details
+  const { error } = await supabase
+    .from('subscriptions')
+    .update({
+      stripe_subscription_id: subscription.id,
+      status: subscription.status,
+      current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+      updated_at: new Date().toISOString()
+    })
+    .eq('stripe_customer_id', subscription.customer);
+
+  if (error) {
+    console.error('❌ Error updating subscription:', error);
+    throw error;
+  }
+
+  console.log('✅ Subscription updated with Stripe details');
+}
+
+async function handleSubscriptionUpdated(subscription) {
+  console.log('🔄 Processing customer.subscription.updated:', {
+    subscriptionId: subscription.id,
+    status: subscription.status
+  });
+
+  const { error } = await supabase
+    .from('subscriptions')
+    .update({
+      status: subscription.status,
+      current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+      updated_at: new Date().toISOString()
+    })
+    .eq('stripe_subscription_id', subscription.id);
+
+  if (error) {
+    console.error('❌ Error updating subscription:', error);
+    throw error;
+  }
+
+  console.log('✅ Subscription status updated');
+}
+
+async function handleSubscriptionDeleted(subscription) {
+  console.log('❌ Processing customer.subscription.deleted:', {
+    subscriptionId: subscription.id
+  });
+
+  const { error } = await supabase
+    .from('subscriptions')
+    .update({
+      status: 'cancelled',
+      updated_at: new Date().toISOString()
+    })
+    .eq('stripe_subscription_id', subscription.id);
+
+  if (error) {
+    console.error('❌ Error cancelling subscription:', error);
+    throw error;
+  }
+
+  console.log('✅ Subscription cancelled');
+}
+
+async function handleInvoicePaymentSucceeded(invoice) {
+  console.log('💰 Processing invoice.payment_succeeded:', {
+    invoiceId: invoice.id,
+    subscriptionId: invoice.subscription,
+    amountPaid: invoice.amount_paid
+  });
+
+  // Update subscription status if needed
+  if (invoice.subscription) {
+    const { error } = await supabase
+      .from('subscriptions')
+      .update({
+        status: 'active',
+        updated_at: new Date().toISOString()
+      })
+      .eq('stripe_subscription_id', invoice.subscription);
+
+    if (error) {
+      console.error('❌ Error updating subscription after payment:', error);
+    } else {
+      console.log('✅ Subscription reactivated after payment');
+    }
+  }
+}
+
+async function handleInvoicePaymentFailed(invoice) {
+  console.log('💸 Processing invoice.payment_failed:', {
+    invoiceId: invoice.id,
+    subscriptionId: invoice.subscription
+  });
+
+  // Update subscription status to past_due or unpaid
+  if (invoice.subscription) {
+    const { error } = await supabase
+      .from('subscriptions')
+      .update({
+        status: 'past_due',
+        updated_at: new Date().toISOString()
+      })
+      .eq('stripe_subscription_id', invoice.subscription);
+
+    if (error) {
+      console.error('❌ Error updating subscription after failed payment:', error);
+    } else {
+      console.log('✅ Subscription marked as past_due');
+    }
+  }
+}
+
+async function creditStartupPoints(startupId, points, description) {
+  try {
+    // Get startup owner user ID
+    const { data: startup, error: startupError } = await supabase
+      .from('startup_profiles')
+      .select('owner_user_id')
+      .eq('id', startupId)
+      .single();
+
+    if (startupError || !startup) {
+      console.error('❌ Error finding startup:', startupError);
+      return;
+    }
+
+    // Credit points using the safe function
+    const { error: creditError } = await supabase
+      .rpc('credit_points_safe', {
+        p_user_id: startup.owner_user_id,
+        p_points: points,
+        p_description: description,
+        p_metadata: { subscription_credit: true, startup_id: startupId }
+      });
+
+    if (creditError) {
+      console.error('❌ Error crediting points:', creditError);
+    } else {
+      console.log(`✅ Credited ${points} points to startup ${startupId}`);
+    }
+
+  } catch (error) {
+    console.error('❌ Error in creditStartupPoints:', error);
+  }
+}
+
+function getPointsForPlan(planId) {
+  const pointsMapping = {
+    'og_lifetime': 10000, // OG Lifetime gets 10,000 points
+    'starter': 1000,      // Starter plan gets 1,000 points
+    'pro': 5000,          // Pro plan gets 5,000 points
+  };
+
+  return pointsMapping[planId] || 0;
+}
+
+// Export config for Vercel
+export const config = {
+  api: {
+    bodyParser: {
+      sizeLimit: '1mb',
+    },
+  },
+}
+
+

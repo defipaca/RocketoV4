@@ -162,10 +162,26 @@ export function HomePage() {
         return 50;
       }
       
-      // Calculate total available slots from all tasks
-      const totalSlots = tasks.reduce((sum, task) => sum + task.maxCompletions, 0);
+      // Get completion counts for all tasks
+      const taskIds = tasks.map(task => task.id);
+      const completionCounts = await campaignsService.getTaskCompletionCounts(taskIds);
       
-      return totalSlots;
+      // Calculate remaining slots for each task and sum them up
+      const remainingSlots = tasks.reduce((sum, task) => {
+        const completedCount = completionCounts[task.id] || 0;
+        const remaining = Math.max(0, task.maxCompletions - completedCount);
+        return sum + remaining;
+      }, 0);
+      
+      console.log("📊 Campaign slots calculation:", {
+        campaignId: campaign.id,
+        tasks: tasks.length,
+        totalMaxSlots: tasks.reduce((sum, task) => sum + task.maxCompletions, 0),
+        completionCounts,
+        remainingSlots
+      });
+      
+      return remainingSlots;
     } catch (error) {
       console.warn("Failed to get task slots for campaign:", campaign.id, error);
       // Fallback to a reasonable default

@@ -253,10 +253,10 @@ export function QuestDetailsPage() {
         console.log("✅ Submission already approved:", submission.id);
       }
       
-      console.log("🎉 Quick verify successful for task:", taskId);
-      
-      // Refresh quest stats to show updated remaining slots
+      // Refresh quest stats to update slot counts immediately
       await refreshQuestStats();
+      
+      console.log("🎉 Quick verify successful for task:", taskId);
       
       // Track quest completion analytics
       const task = tasks.find(t => t.id === taskId);
