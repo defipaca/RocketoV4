@@ -780,16 +780,24 @@ async deleteTask(taskId: string): Promise<void> {
     console.log("🔍 Getting available quests for new user:", userId);
     
     try {
+      // First try the RPC function
       const { data, error } = await supabase.rpc('get_available_quests_for_new_user', {
         p_user_id: userId
       });
 
       if (error) {
-        console.error("❌ Error getting available quests:", error);
-        throw new Error(error.message);
+        console.error("❌ Error getting available quests via RPC:", error);
+        // Fallback to direct query
+        return await this.getAvailableQuestsFallback(userId);
       }
 
       const quests = (data as any[]) || [];
+      console.log("📊 RPC returned quests:", quests.length);
+      
+      if (quests.length === 0) {
+        console.log("🔄 No quests from RPC, trying fallback...");
+        return await this.getAvailableQuestsFallback(userId);
+      }
       
       return quests.map(quest => ({
         taskId: quest.task_id,
@@ -807,6 +815,64 @@ async deleteTask(taskId: string): Promise<void> {
       }));
     } catch (error) {
       console.error("❌ Failed to get available quests:", error);
+      // Try fallback method
+      return await this.getAvailableQuestsFallback(userId);
+    }
+  }
+
+  private async getAvailableQuestsFallback(userId: string): Promise<AvailableQuest[]> {
+    console.log("🔄 Using fallback method to get available quests");
+    
+    try {
+      // Direct query fallback
+      const { data, error } = await supabase
+        .from('tasks')
+        .select(`
+          id,
+          title,
+          instructions_md,
+          reward_points,
+          max_completions,
+          requires_proof,
+          proof_type,
+          created_at,
+          campaigns!inner(
+            id,
+            title,
+            status,
+            startup_profiles!inner(
+              name,
+              logo_url
+            )
+          )
+        `)
+        .eq('campaigns.status', 'published')
+        .limit(10);
+
+      if (error) {
+        console.error("❌ Fallback query failed:", error);
+        return [];
+      }
+
+      const quests = (data as any[]) || [];
+      console.log("📊 Fallback returned quests:", quests.length);
+
+      return quests.map(quest => ({
+        taskId: quest.id,
+        campaignId: quest.campaigns.id,
+        title: quest.title,
+        campaignTitle: quest.campaigns.title,
+        startupName: quest.campaigns.startup_profiles.name,
+        startupLogo: quest.campaigns.startup_profiles.logo_url,
+        rewardPoints: quest.reward_points,
+        instructions: quest.instructions_md,
+        maxCompletions: quest.max_completions,
+        requiresProof: quest.requires_proof,
+        proofType: quest.proof_type,
+        createdAt: new Date(quest.created_at)
+      }));
+    } catch (error) {
+      console.error("❌ Fallback method failed:", error);
       return [];
     }
   }

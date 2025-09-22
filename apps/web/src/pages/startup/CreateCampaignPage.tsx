@@ -156,6 +156,11 @@ export function CreateCampaignPage() {
         
         console.log("📊 Quest eligibility result:", eligibility);
         console.log("🎯 Available quests:", quests);
+        console.log("🔍 Quest details:", {
+          questCount: quests.length,
+          eligibility: eligibility.isEligible,
+          completedQuests: eligibility.questCompletion.completedQuestsCount
+        });
         
         setQuestEligibility(eligibility);
         setAvailableQuests(quests);

@@ -110,10 +110,10 @@ export function QuestRequirementStep({
             <XCircle className="h-8 w-8 text-orange-400" />
             <div>
               <h3 className="text-lg font-semibold text-orange-400">
-                Quest Completion Required
+                🎯 Explore & Complete 1 Quest to Unlock Quest Creation
               </h3>
               <p className="text-gray-300 mt-1">
-                {requirementMessage}
+                Check out other projects and complete 1 quest to understand the platform experience before creating your own.
               </p>
             </div>
           </div>
@@ -125,30 +125,30 @@ export function QuestRequirementStep({
         <CardHeader>
           <h3 className="text-lg font-semibold text-white flex items-center">
             <Target className="h-5 w-5 mr-2 text-blue-400" />
-            Why Complete a Quest First?
+            Why Explore Other Projects First?
           </h3>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-gray-700/50 rounded-lg p-4">
               <div className="text-blue-400 text-2xl mb-2">🎯</div>
-              <h4 className="font-medium text-white mb-1">Understand the Experience</h4>
+              <h4 className="font-medium text-white mb-1">See What Works</h4>
               <p className="text-sm text-gray-400">
-                Experience what it's like to complete a quest from a user's perspective
+                Discover successful quest patterns and see what engages users most
               </p>
             </div>
             <div className="bg-gray-700/50 rounded-lg p-4">
               <div className="text-green-400 text-2xl mb-2">💡</div>
-              <h4 className="font-medium text-white mb-1">Better Quest Design</h4>
+              <h4 className="font-medium text-white mb-1">Design Better Quests</h4>
               <p className="text-sm text-gray-400">
-                Create more engaging and effective quests based on real experience
+                Create more engaging quests based on real user experience
               </p>
             </div>
             <div className="bg-gray-700/50 rounded-lg p-4">
               <div className="text-purple-400 text-2xl mb-2">🤝</div>
-              <h4 className="font-medium text-white mb-1">Community Respect</h4>
+              <h4 className="font-medium text-white mb-1">Join the Community</h4>
               <p className="text-sm text-gray-400">
-                Show respect for the community by participating before creating
+                Participate in the ecosystem before contributing to it
               </p>
             </div>
           </div>
@@ -160,10 +160,10 @@ export function QuestRequirementStep({
         <CardHeader>
           <h3 className="text-lg font-semibold text-white flex items-center">
             <Users className="h-5 w-5 mr-2 text-green-400" />
-            Available Quests to Complete
+            🚀 Explore These Active Projects
           </h3>
           <p className="text-gray-400 text-sm">
-            Choose any quest below to complete and unlock campaign creation
+            Click on any quest below to explore and complete it. You only need to complete 1 quest to unlock quest creation!
           </p>
         </CardHeader>
         <CardContent>
@@ -172,7 +172,8 @@ export function QuestRequirementStep({
               {availableQuests.slice(0, 5).map((quest) => (
                 <div
                   key={quest.taskId}
-                  className="bg-gray-700/50 rounded-lg p-4 hover:bg-gray-700/70 transition-colors"
+                  className="bg-gray-700/50 rounded-lg p-4 hover:bg-gray-700/70 hover:scale-[1.02] transition-all duration-200 cursor-pointer border border-gray-600 hover:border-blue-500/50"
+                  onClick={() => onCompleteQuest(quest.taskId)}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
@@ -181,32 +182,45 @@ export function QuestRequirementStep({
                           <img
                             src={quest.startupLogo}
                             alt={quest.startupName}
-                            className="w-8 h-8 rounded-full object-cover"
+                            className="w-10 h-10 rounded-full object-cover border-2 border-gray-600"
                           />
                         )}
                         <div>
-                          <h4 className="font-medium text-white">{quest.title}</h4>
+                          <h4 className="font-medium text-white text-lg">{quest.title}</h4>
                           <p className="text-sm text-gray-400">
-                            by {quest.startupName} • {quest.campaignTitle}
+                            by <span className="text-blue-400 font-medium">{quest.startupName}</span> • {quest.campaignTitle}
                           </p>
                         </div>
                       </div>
                       <p className="text-sm text-gray-300 mt-2 line-clamp-2">
                         {quest.instructions}
                       </p>
+                      <div className="flex items-center space-x-4 mt-3">
+                        <div className="flex items-center space-x-1 text-xs text-gray-400">
+                          <span>🎯</span>
+                          <span>{quest.requiresProof ? 'Proof Required' : 'Auto-Verify'}</span>
+                        </div>
+                        <div className="flex items-center space-x-1 text-xs text-gray-400">
+                          <span>👥</span>
+                          <span>{quest.maxCompletions} slots</span>
+                        </div>
+                      </div>
                     </div>
                     <div className="flex items-center space-x-4 ml-4">
                       <div className="text-right">
-                        <div className="text-lg font-bold text-yellow-400">
+                        <div className="text-xl font-bold text-yellow-400">
                           +{quest.rewardPoints}
                         </div>
                         <div className="text-xs text-gray-400">points</div>
                       </div>
                       <Button
-                        onClick={() => onCompleteQuest(quest.taskId)}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onCompleteQuest(quest.taskId);
+                        }}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 font-medium"
                       >
-                        Start Quest
+                        Explore Quest
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </Button>
                     </div>
@@ -216,10 +230,15 @@ export function QuestRequirementStep({
             </div>
           ) : (
             <div className="text-center py-8">
-              <div className="text-gray-400 text-lg mb-2">No quests available</div>
-              <p className="text-gray-500 text-sm">
-                Check back later for new quests to complete
+              <div className="text-gray-400 text-lg mb-2">🔍 No Active Quests Found</div>
+              <p className="text-gray-500 text-sm mb-4">
+                We're working on getting more exciting projects for you to explore!
               </p>
+              <div className="space-y-2 text-sm text-gray-400">
+                <p>• Check back in a few hours for new quests</p>
+                <p>• Visit the <a href="/browse" className="text-blue-400 hover:underline">Browse Quests</a> page</p>
+                <p>• Contact support if you believe this is an error</p>
+              </div>
             </div>
           )}
         </CardContent>
