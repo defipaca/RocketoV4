@@ -29,6 +29,12 @@ export class SupabaseReferrals implements Referrals {
 
       if (error) {
         console.error("Failed to create referral code:", error);
+        // Fallback: generate a simple code if database function doesn't exist
+        if (error.message.includes("function") || error.message.includes("does not exist")) {
+          const fallbackCode = `USER${userId.slice(-6).toUpperCase()}`;
+          console.warn("Using fallback referral code:", fallbackCode);
+          return fallbackCode;
+        }
         throw new Error("Failed to create referral code");
       }
 
@@ -75,6 +81,11 @@ export class SupabaseReferrals implements Referrals {
 
       if (error || !data.success) {
         console.error("Referral processing failed:", error || data.error);
+        // Graceful fallback if database function doesn't exist yet
+        if (error?.message.includes("function") || error?.message.includes("does not exist")) {
+          console.warn("⚠️ Referral database not set up yet - signup will proceed without referral rewards");
+          throw new Error("Referral system not available - please run database migration");
+        }
         throw new Error(data.error || "Failed to process referral");
       }
 
