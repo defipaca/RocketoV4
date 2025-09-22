@@ -191,6 +191,16 @@ export function CommunityDashboard() {
               Refer Friends
             </Button>
           )}
+          {!user && (
+            <Button 
+              onClick={() => navigate("/auth/signup")}
+              variant="outline"
+              className="text-purple-400 border-purple-500/50 hover:bg-purple-500/10"
+            >
+              <Share2 className="h-4 w-4 mr-2" />
+              Earn by Referring
+            </Button>
+          )}
         </div>
       </div>
 

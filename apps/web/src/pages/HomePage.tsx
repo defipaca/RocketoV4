@@ -17,6 +17,7 @@ import {
   Monitor,
   Rocket,
   Shield,
+  Share2,
   Sparkles,
   Star,
   Target,
@@ -1011,6 +1012,59 @@ export function HomePage() {
                 </Button>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Referral Program Section */}
+      <section className="relative overflow-hidden py-16 lg:py-20 transition-all duration-700 ease-in-out">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+          <div className="bg-gradient-to-r from-purple-900/40 to-blue-900/40 backdrop-blur-sm rounded-2xl border border-purple-500/30 p-8 lg:p-12">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600/20 backdrop-blur-sm rounded-full border border-purple-500/50 mb-6">
+              <Share2 className="h-4 w-4 text-purple-400" />
+              <span className="text-sm font-bold text-purple-300">REFERRAL PROGRAM</span>
+            </div>
+            
+            <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
+              Earn <span className="text-purple-400">500 Points</span> Per Friend
+            </h2>
+            <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto">
+              Share Rocketo with friends and earn rewards together. They get <span className="text-blue-400 font-semibold">250 points</span> to start, 
+              you get <span className="text-purple-400 font-semibold">500 points</span> for each successful referral.
+            </p>
+            
+            <div className="grid md:grid-cols-3 gap-6 mb-8">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Share2 className="h-8 w-8 text-white" />
+                </div>
+                <h3 className="text-white font-semibold mb-2">Share Your Link</h3>
+                <p className="text-gray-400 text-sm">Get a unique referral code and share with friends</p>
+              </div>
+              <div className="text-center">
+                <div className="w-16 h-16 bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Users className="h-8 w-8 text-white" />
+                </div>
+                <h3 className="text-white font-semibold mb-2">Friends Join</h3>
+                <p className="text-gray-400 text-sm">They sign up using your referral link</p>
+              </div>
+              <div className="text-center">
+                <div className="w-16 h-16 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Award className="h-8 w-8 text-white" />
+                </div>
+                <h3 className="text-white font-semibold mb-2">Earn Together</h3>
+                <p className="text-gray-400 text-sm">Both of you get points instantly</p>
+              </div>
+            </div>
+            
+            <Button
+              size="lg"
+              onClick={handleCommunityCTA}
+              className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-400 hover:to-blue-400 text-white shadow-xl hover:shadow-purple-500/50 transition-all duration-300 transform hover:scale-105 rounded-xl font-bold px-8 py-4"
+            >
+              <Share2 className="mr-2 h-5 w-5" />
+              Start Referring Friends
+            </Button>
           </div>
         </div>
       </section>
