@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader } from './Card';
 import { Button } from './Button';
 import { Input } from './Input';
 import { Badge } from './Badge';
-import { Copy, Share2, Users, Award, TrendingUp, ExternalLink, Twitter, MessageCircle, Mail } from 'lucide-react';
+import { Copy, Share2, Users, Award, TrendingUp, Twitter } from 'lucide-react';
 
 export interface ReferralCardProps {
   referralCode: string;
@@ -115,75 +115,6 @@ Join the community:`;
     }
   };
 
-  const shareOnLinkedIn = () => {
-    console.log('💼 LinkedIn share clicked');
-    const linkedInText = `Join Rocketo - The community platform where you earn points by helping startups grow! Use my referral code: ${referralCode}`;
-    const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(referralUrl)}&summary=${encodeURIComponent(linkedInText)}`;
-    
-    try {
-      window.open(linkedInUrl, '_blank', 'width=550,height=420');
-    } catch (error) {
-      console.error('❌ Failed to open LinkedIn:', error);
-      copyToClipboard(`${linkedInText}\n\n${referralUrl}`);
-    }
-  };
-
-  const shareOnWhatsApp = () => {
-    console.log('💬 WhatsApp share clicked');
-    const whatsappText = `🚀 Hey! Join Rocketo and earn points by helping startups grow!
-
-Use my referral code: ${referralCode}
-
-💎 You get 250 points to start
-🎯 Complete quests and earn more  
-🏆 Help amazing projects succeed
-
-${referralUrl}`;
-    
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`;
-    
-    try {
-      window.open(whatsappUrl, '_blank');
-    } catch (error) {
-      console.error('❌ Failed to open WhatsApp:', error);
-      copyToClipboard(whatsappText);
-    }
-  };
-
-  const shareOnReddit = () => {
-    console.log('🔴 Reddit share clicked');
-    const redditTitle = `Join Rocketo - Earn points by helping startups grow!`;
-    const redditUrl = `https://reddit.com/submit?url=${encodeURIComponent(referralUrl)}&title=${encodeURIComponent(redditTitle)}`;
-    
-    try {
-      window.open(redditUrl, '_blank');
-    } catch (error) {
-      console.error('❌ Failed to open Reddit:', error);
-      copyToClipboard(`${redditTitle}\n\nUse referral code: ${referralCode}\n\n${referralUrl}`);
-    }
-  };
-
-  const shareViaEmail = () => {
-    const subject = 'Join Rocketo - Earn Points by Helping Startups!';
-    const body = `Hi!
-
-I wanted to share Rocketo with you - it's a platform where you can earn points by helping startups grow through simple tasks.
-
-🎯 What you can do:
-• Complete quests for verified startups
-• Earn points for every task
-• Convert points to rewards or cash
-• Help amazing projects succeed
-
-💎 Special bonus: Use my referral code ${referralCode} and get 250 points to start!
-
-Join here: ${referralUrl}
-
-Hope to see you on the platform!`;
-
-    const mailtoUrl = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailtoUrl;
-  };
 
   return (
     <Card className="bg-gradient-to-br from-purple-900/20 to-blue-900/20 border-purple-500/30">
@@ -258,54 +189,16 @@ Hope to see you on the platform!`;
           </div>
         </div>
 
-        {/* Enhanced Share Buttons */}
-        <div className="space-y-4">
-          {/* Social Media Sharing Grid */}
-          <div className="grid grid-cols-2 gap-3">
-            <Button
-              onClick={shareOnTwitter}
-              className="bg-black hover:bg-gray-900 text-white border border-gray-600 hover:border-blue-400 transition-all"
-            >
-              <Twitter className="h-4 w-4 mr-2" />
-              Share on X
-            </Button>
-            <Button
-              onClick={shareViaEmail}
-              variant="outline"
-              className="bg-gray-800/50 border-gray-600 text-white hover:bg-gray-700 hover:border-blue-400"
-            >
-              <Mail className="h-4 w-4 mr-2" />
-              Share via Email
-            </Button>
-          </div>
-          
-          {/* Additional Sharing Options */}
-          <div className="grid grid-cols-3 gap-2">
-            <Button
-              onClick={shareOnLinkedIn}
-              variant="outline"
-              className="bg-blue-900/30 border-blue-600 text-blue-300 hover:bg-blue-800/50 hover:border-blue-400"
-              title="Share on LinkedIn"
-            >
-              <Users className="h-4 w-4" />
-            </Button>
-            <Button
-              onClick={shareOnWhatsApp}
-              variant="outline"
-              className="bg-green-900/30 border-green-600 text-green-300 hover:bg-green-800/50 hover:border-green-400"
-              title="Share on WhatsApp"
-            >
-              <MessageCircle className="h-4 w-4" />
-            </Button>
-            <Button
-              onClick={shareOnReddit}
-              variant="outline"
-              className="bg-orange-900/30 border-orange-600 text-orange-300 hover:bg-orange-800/50 hover:border-orange-400"
-              title="Share on Reddit"
-            >
-              <ExternalLink className="h-4 w-4" />
-            </Button>
-          </div>
+        {/* Share Buttons */}
+        <div className="space-y-3">
+          {/* X (Twitter) Sharing */}
+          <Button
+            onClick={shareOnTwitter}
+            className="w-full bg-black hover:bg-gray-900 text-white border border-gray-600 hover:border-blue-400 transition-all"
+          >
+            <Twitter className="h-4 w-4 mr-2" />
+            Share on X
+          </Button>
           
           {/* Quick Copy Button */}
           <Button
@@ -313,7 +206,7 @@ Hope to see you on the platform!`;
             className="w-full bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700 text-white"
           >
             <Copy className="h-4 w-4 mr-2" />
-            {copied ? '✓ Copied!' : 'Quick Copy Link'}
+            {copied ? '✓ Copied!' : 'Copy Referral Link'}
           </Button>
           
           {onRefresh && (

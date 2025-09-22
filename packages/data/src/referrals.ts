@@ -42,12 +42,20 @@ export class SupabaseReferrals implements Referrals {
 
       console.warn("⚠️ Database function failed, using fallback:", error?.message);
       
-      // Fallback: Generate code locally and try to save it
+      // Fallback: Generate unique code locally
       const username = profile?.username || userId.split('_').pop() || userId.slice(-8);
-      const baseCode = username.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 8);
-      const fallbackCode = baseCode.length >= 3 ? baseCode : `USER${userId.slice(-6).toUpperCase()}`;
+      let baseCode = username.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6);
       
-      console.log("🔄 Generated fallback code:", fallbackCode);
+      // Ensure minimum length and add uniqueness
+      if (baseCode.length < 3) {
+        baseCode = `REF${userId.slice(-6).toUpperCase()}`;
+      }
+      
+      // Add timestamp suffix for uniqueness
+      const timestamp = Date.now().toString().slice(-3);
+      const fallbackCode = `${baseCode}${timestamp}`;
+      
+      console.log("🔄 Generated unique fallback code:", fallbackCode);
       
       // Try to save the fallback code to database for persistence
       try {
@@ -273,6 +281,116 @@ export class SupabaseReferrals implements Referrals {
       return !error && !!data;
     } catch (error) {
       return false;
+    }
+  }
+}
+
+  // Manual referral processing when database functions aren't available
+  private async manualProcessReferral(referredUserId: string, referralCode: string): Promise<Referral> {
+    try {
+      console.log("🔄 Manual referral processing:", { referredUserId, referralCode });
+      
+      // Find referrer by code
+      const { data: referrerData, error: referrerError } = await supabase
+        .from("referral_codes")
+        .select("user_id")
+        .eq("code", referralCode)
+        .eq("is_active", true)
+        .single();
+
+      if (referrerError || !referrerData) {
+        throw new Error("Invalid referral code");
+      }
+
+      const referrerId = referrerData.user_id;
+
+      // Check if user was already referred
+      const { data: existingReferral } = await supabase
+        .from("referrals")
+        .select("id")
+        .eq("referred_user_id", referredUserId)
+        .single();
+
+      if (existingReferral) {
+        throw new Error("User already referred");
+      }
+
+      // Create referral record manually
+      const { data: newReferral, error: referralError } = await supabase
+        .from("referrals")
+        .insert({
+          referrer_user_id: referrerId,
+          referred_user_id: referredUserId,
+          referral_code: referralCode,
+          status: 'completed',
+          referrer_reward_points: 500,
+          referred_reward_points: 250,
+          completed_at: new Date().toISOString(),
+          rewarded_at: new Date().toISOString()
+        })
+        .select()
+        .single();
+
+      if (referralError) {
+        throw new Error("Failed to create referral record");
+      }
+
+      // Credit points manually using existing wallet functions
+      try {
+        const { error: referrerCreditError } = await supabase.rpc("credit_points_safe", {
+          p_user_id: referrerId,
+          p_points: 500,
+          p_description: `Referral bonus - New user referred: ${referredUserId}`,
+          p_metadata: { referral_id: newReferral.id, type: 'referrer_reward' }
+        });
+
+        const { error: referredCreditError } = await supabase.rpc("credit_points_safe", {
+          p_user_id: referredUserId,
+          p_points: 250,
+          p_description: `Welcome bonus - Referred by: ${referrerId}`,
+          p_metadata: { referral_id: newReferral.id, type: 'referred_welcome' }
+        });
+
+        if (referrerCreditError) {
+          console.warn("⚠️ Failed to credit referrer:", referrerCreditError);
+        }
+        if (referredCreditError) {
+          console.warn("⚠️ Failed to credit referred user:", referredCreditError);
+        }
+
+        // Update referral code stats
+        await supabase
+          .from("referral_codes")
+          .update({
+            successful_referrals: supabase.raw('successful_referrals + 1'),
+            total_rewards_earned: supabase.raw('total_rewards_earned + 500'),
+            updated_at: new Date().toISOString()
+          })
+          .eq("user_id", referrerId);
+
+      } catch (pointsError) {
+        console.warn("⚠️ Points distribution failed:", pointsError);
+      }
+
+      console.log("✅ Manual referral processing completed");
+
+      return {
+        id: newReferral.id,
+        referrerUserId: newReferral.referrer_user_id,
+        referredUserId: newReferral.referred_user_id,
+        referralCode: newReferral.referral_code,
+        status: newReferral.status,
+        referrerRewardPoints: newReferral.referrer_reward_points,
+        referredRewardPoints: newReferral.referred_reward_points,
+        completedAt: new Date(newReferral.completed_at),
+        rewardedAt: new Date(newReferral.rewarded_at),
+        createdAt: new Date(newReferral.created_at),
+        updatedAt: new Date(newReferral.updated_at),
+      };
+
+    } catch (error) {
+      console.error("❌ Manual referral processing failed:", error);
+      throw error;
     }
   }
 }
