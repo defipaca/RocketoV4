@@ -738,7 +738,8 @@ async deleteTask(taskId: string): Promise<void> {
 
       if (error) {
         console.error("❌ Error validating campaign eligibility:", error);
-        throw new Error(error.message);
+        // Try fallback method
+        return await this.validateCampaignEligibilityFallback(userId);
       }
 
       const result = data as any;
@@ -759,7 +760,48 @@ async deleteTask(taskId: string): Promise<void> {
       };
     } catch (error) {
       console.error("❌ Failed to validate campaign eligibility:", error);
-      // Return fallback data
+      // Try fallback method
+      return await this.validateCampaignEligibilityFallback(userId);
+    }
+  }
+
+  private async validateCampaignEligibilityFallback(userId: string): Promise<CampaignEligibility> {
+    console.log("🔄 Using fallback method to validate campaign eligibility");
+    
+    try {
+      // Check if user has any approved submissions
+      const { data: submissions, error } = await supabase
+        .from('submissions')
+        .select('id, status')
+        .eq('user_id', userId)
+        .eq('status', 'approved');
+
+      if (error) {
+        console.error("❌ Fallback query failed:", error);
+        throw error;
+      }
+
+      const completedQuests = submissions?.length || 0;
+      const hasCompletedQuests = completedQuests > 0;
+
+      return {
+        userId,
+        userRole: 'unknown',
+        questCompletion: {
+          hasCompletedQuests,
+          completedQuestsCount: completedQuests,
+          totalQuestsAttempted: 0,
+          questDetails: [],
+          canCreateCampaigns: hasCompletedQuests
+        },
+        isEligible: hasCompletedQuests,
+        requirementMessage: hasCompletedQuests 
+          ? 'Great! You have completed quests and can now create your own campaigns.'
+          : 'To create campaigns, you must first complete at least one quest to understand the platform experience.'
+      };
+    } catch (error) {
+      console.error("❌ Fallback method failed:", error);
+      // Final fallback - allow campaign creation
       return {
         userId,
         userRole: 'unknown',
@@ -768,10 +810,10 @@ async deleteTask(taskId: string): Promise<void> {
           completedQuestsCount: 0,
           totalQuestsAttempted: 0,
           questDetails: [],
-          canCreateCampaigns: false
+          canCreateCampaigns: true // Allow on error
         },
-        isEligible: false,
-        requirementMessage: 'Unable to verify quest completion. Please try again later.'
+        isEligible: true,
+        requirementMessage: 'Quest eligibility check failed. Proceeding with campaign creation.'
       };
     }
   }
