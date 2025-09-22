@@ -10,7 +10,8 @@ import {
   ArrowRight,
   Trophy,
   Building,
-  Sparkles
+  Sparkles,
+  Share2
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -92,18 +93,32 @@ export function CommunityDashboardNew() {
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-white mb-4">
-            🎯 Community Dashboard
-          </h1>
-          <p className="text-gray-400 text-lg">
-            Welcome to the Rocketo community! Discover quests, explore projects, and earn rewards.
-          </p>
+        <div className="mb-12">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex-1"></div>
+            <div className="flex-1 text-center">
+              <h1 className="text-4xl font-bold text-white mb-4">
+                🎯 Community Dashboard
+              </h1>
+              <p className="text-gray-400 text-lg">
+                Welcome to the Rocketo community! Discover quests, explore projects, and earn rewards.
+              </p>
+            </div>
+            <div className="flex-1 flex justify-end">
+              <Button 
+                onClick={() => navigate("/community/referrals")}
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg hover:shadow-purple-500/25"
+              >
+                <Share2 className="h-4 w-4 mr-2" />
+                Refer Friends
+              </Button>
+            </div>
+          </div>
         </div>
 
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
           <div 
             className="cursor-pointer group"
             onClick={() => {
@@ -158,6 +173,26 @@ export function CommunityDashboardNew() {
               <p className="text-gray-400 mb-4">Check your earnings and available rewards</p>
               <div className="flex items-center justify-center text-purple-400 group-hover:text-purple-300">
                 <span className="mr-2">View Rewards</span>
+                <ArrowRight className="h-4 w-4" />
+              </div>
+            </CardContent>
+            </Card>
+          </div>
+
+          <div 
+            className="cursor-pointer group"
+            onClick={() => {
+              console.log("🔗 Refer Friends button clicked, navigating to /community/referrals");
+              navigate("/community/referrals");
+            }}
+          >
+            <Card className="bg-gradient-to-r from-purple-500/10 to-indigo-500/10 border-purple-500/30 hover:border-purple-400/50 transition-all group-hover:scale-105">
+            <CardContent className="p-6 text-center">
+              <Share2 className="h-12 w-12 text-purple-400 mx-auto mb-4 group-hover:scale-110 transition-transform" />
+              <h3 className="text-xl font-bold text-white mb-2">Refer Friends</h3>
+              <p className="text-gray-400 mb-4">Earn 500 points for each successful referral</p>
+              <div className="flex items-center justify-center text-purple-400 group-hover:text-purple-300">
+                <span className="mr-2">Start Referring</span>
                 <ArrowRight className="h-4 w-4" />
               </div>
             </CardContent>
