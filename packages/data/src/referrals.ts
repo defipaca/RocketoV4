@@ -284,6 +284,39 @@ export class SupabaseReferrals implements Referrals {
     }
   }
 
+  // Admin functions for referral system statistics
+  async getAdminReferralStats(): Promise<any> {
+    try {
+      const { data, error } = await supabase.rpc("get_admin_referral_stats");
+
+      if (error) {
+        console.error("❌ Failed to get admin referral stats:", error);
+        return null;
+      }
+
+      return data;
+    } catch (error) {
+      console.error("❌ Error getting admin referral stats:", error);
+      return null;
+    }
+  }
+
+  async getReferralSystemHealth(): Promise<any> {
+    try {
+      const { data, error } = await supabase.rpc("get_referral_system_health");
+
+      if (error) {
+        console.error("❌ Failed to get referral system health:", error);
+        return null;
+      }
+
+      return data;
+    } catch (error) {
+      console.error("❌ Error getting referral system health:", error);
+      return null;
+    }
+  }
+
   // Manual referral processing when database functions aren't available
   private async manualProcessReferral(referredUserId: string, referralCode: string): Promise<Referral> {
     try {

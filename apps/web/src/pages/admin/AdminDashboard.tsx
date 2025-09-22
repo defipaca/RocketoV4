@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardContent, Button, Badge, Input } from '@rocketo/ui';
-import { profilesService, submissionsService, campaignsService, metricsService, mailingListService, betaFeedbackService } from '@rocketo/data';
-import type { StartupProfile, Submission, Campaign } from '@rocketo/domain';
+import { profilesService, submissionsService, campaignsService, metricsService, mailingListService, betaFeedbackService, referralsService } from '@rocketo/data';
+import type { StartupProfile, Submission, Campaign, AdminReferralStats, ReferralSystemHealth } from '@rocketo/domain';
 import { 
   Building, 
   Users,
@@ -28,7 +28,10 @@ import {
   Shield,
   Database,
   PieChart,
-  X
+  X,
+  Share2,
+  MousePointer,
+  UserPlus
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { SEOHead, SEOConfigs } from '../../components/SEOHead';
@@ -59,7 +62,7 @@ interface AdminStats {
 export function AdminDashboard() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'projects' | 'quests' | 'feedback' | 'mailing' | 'analytics' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'projects' | 'quests' | 'feedback' | 'mailing' | 'referrals' | 'analytics' | 'settings'>('overview');
   
   // Data states
   const [allStartups, setAllStartups] = useState<StartupProfile[]>([]);
@@ -69,6 +72,8 @@ export function AdminDashboard() {
   const [allBetaFeedback, setAllBetaFeedback] = useState<any[]>([]);
   const [mailingListStats, setMailingListStats] = useState<any>(null);
   const [betaFeedbackStats, setBetaFeedbackStats] = useState<any>(null);
+  const [referralStats, setReferralStats] = useState<AdminReferralStats | null>(null);
+  const [referralHealth, setReferralHealth] = useState<ReferralSystemHealth | null>(null);
   
   // Feedback modal state
   const [selectedFeedback, setSelectedFeedback] = useState<any>(null);
@@ -125,7 +130,9 @@ export function AdminDashboard() {
         mailingListData,
         betaFeedbackData,
         mailingListStatsData,
-        betaFeedbackStatsData
+        betaFeedbackStatsData,
+        referralStatsData,
+        referralHealthData
       ] = await Promise.all([
         profilesService.listVerifiedStartups(),
         campaignsService.listAllCampaigns(),
@@ -134,7 +141,9 @@ export function AdminDashboard() {
         mailingListService.getAllSubscribers(),
         betaFeedbackService.getAllFeedback(),
         mailingListService.getMailingListStats(),
-        betaFeedbackService.getFeedbackStats()
+        betaFeedbackService.getFeedbackStats(),
+        referralsService.getAdminReferralStats(),
+        referralsService.getReferralSystemHealth()
       ]);
 
       setAllStartups(allStartupsData);
@@ -144,6 +153,8 @@ export function AdminDashboard() {
       setAllBetaFeedback(betaFeedbackData);
       setMailingListStats(mailingListStatsData);
       setBetaFeedbackStats(betaFeedbackStatsData);
+      setReferralStats(referralStatsData);
+      setReferralHealth(referralHealthData);
 
       // Calculate comprehensive stats
       const totalUsers = siteStatsData.totalMembers;
@@ -422,6 +433,7 @@ export function AdminDashboard() {
                   { id: 'quests', label: 'Quests', icon: Target },
                   { id: 'feedback', label: 'Feedback', icon: MessageSquare },
                   { id: 'mailing', label: 'Mailing List', icon: Mail },
+                  { id: 'referrals', label: 'Referrals', icon: Share2 },
                   { id: 'analytics', label: 'Analytics', icon: PieChart },
                   { id: 'settings', label: 'Settings', icon: Settings }
                 ].map(({ id, label, icon: Icon }) => (
@@ -1019,6 +1031,197 @@ export function AdminDashboard() {
                   </div>
                 </CardContent>
               </Card>
+            </div>
+          )}
+
+          {/* Referrals Tab */}
+          {activeTab === 'referrals' && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold text-white">Referral System</h2>
+                <Button
+                  onClick={() => window.location.reload()}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Refresh Stats
+                </Button>
+              </div>
+
+              {/* Referral Overview */}
+              {referralStats && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <Card className="bg-gray-800 border-gray-700">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-gray-400">Total Codes</p>
+                          <p className="text-2xl font-bold text-white">{referralStats.overview.total_referral_codes}</p>
+                        </div>
+                        <Share2 className="h-8 w-8 text-purple-400" />
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="bg-gray-800 border-gray-700">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-gray-400">Total Clicks</p>
+                          <p className="text-2xl font-bold text-white">{referralStats.overview.total_clicks}</p>
+                        </div>
+                        <MousePointer className="h-8 w-8 text-blue-400" />
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="bg-gray-800 border-gray-700">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-gray-400">Successful Referrals</p>
+                          <p className="text-2xl font-bold text-white">{referralStats.overview.total_successful_referrals}</p>
+                        </div>
+                        <UserPlus className="h-8 w-8 text-green-400" />
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="bg-gray-800 border-gray-700">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-gray-400">Points Distributed</p>
+                          <p className="text-2xl font-bold text-white">{referralStats.overview.total_points_distributed}</p>
+                        </div>
+                        <Award className="h-8 w-8 text-yellow-400" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+
+              {/* Performance Metrics */}
+              {referralStats && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card className="bg-gray-800 border-gray-700">
+                    <CardHeader>
+                      <h3 className="text-lg font-semibold text-white">Performance Metrics</h3>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <span className="text-gray-300">Conversion Rate</span>
+                          <span className="text-green-400 font-medium">{referralStats.overview.conversion_rate}%</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-gray-300">Avg Clicks per Code</span>
+                          <span className="text-blue-400 font-medium">{referralStats.overview.avg_clicks_per_code}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-gray-300">Active Codes</span>
+                          <span className="text-purple-400 font-medium">{referralStats.overview.active_codes}</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* System Health */}
+                  {referralHealth && (
+                    <Card className="bg-gray-800 border-gray-700">
+                      <CardHeader>
+                        <h3 className="text-lg font-semibold text-white">System Health</h3>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <span className="text-gray-300">Health Score</span>
+                            <span className={`font-medium ${referralHealth.health_score >= 90 ? 'text-green-400' : referralHealth.health_score >= 75 ? 'text-yellow-400' : 'text-red-400'}`}>
+                              {referralHealth.health_score}%
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-gray-300">Users without Codes</span>
+                            <span className="text-yellow-400 font-medium">{referralHealth.users_without_codes}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-gray-300">Failed Referrals</span>
+                            <span className="text-red-400 font-medium">{referralHealth.failed_referrals}</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              )}
+
+              {/* Top Referrers */}
+              {referralStats && referralStats.top_referrers && referralStats.top_referrers.length > 0 && (
+                <Card className="bg-gray-800 border-gray-700">
+                  <CardHeader>
+                    <h3 className="text-lg font-semibold text-white">Top Referrers</h3>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {referralStats.top_referrers.slice(0, 10).map((referrer, index) => (
+                        <div key={referrer.user_id} className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                              {index + 1}
+                            </div>
+                            <div>
+                              <p className="text-white font-medium">{referrer.username || 'Unknown User'}</p>
+                              <p className="text-gray-400 text-sm">Code: {referrer.referral_code}</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-green-400 font-medium">{referrer.successful_referrals} referrals</p>
+                            <p className="text-yellow-400 text-sm">{referrer.total_points_earned} pts</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Recent Referrals */}
+              {referralStats && referralStats.recent_referrals && referralStats.recent_referrals.length > 0 && (
+                <Card className="bg-gray-800 border-gray-700">
+                  <CardHeader>
+                    <h3 className="text-lg font-semibold text-white">Recent Referrals</h3>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {referralStats.recent_referrals.slice(0, 10).map((referral, index) => (
+                        <div key={index} className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
+                          <div>
+                            <p className="text-white font-medium">
+                              {referral.referrer_username} → {referral.referred_username}
+                            </p>
+                            <p className="text-gray-400 text-sm">
+                              Code: {referral.referral_code} • {referral.points_awarded} points awarded
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-gray-400 text-sm">
+                              {new Date(referral.completed_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {!referralStats && (
+                <Card className="bg-gray-800 border-gray-700">
+                  <CardContent className="p-8 text-center">
+                    <p className="text-gray-400">Loading referral statistics...</p>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           )}
 

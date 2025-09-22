@@ -43,6 +43,46 @@ export interface ReferralRewards {
   referredPoints: number;
 }
 
+export interface AdminReferralStats {
+  overview: {
+    total_referral_codes: number;
+    active_codes: number;
+    total_clicks: number;
+    total_successful_referrals: number;
+    total_points_distributed: number;
+    avg_clicks_per_code: number;
+    conversion_rate: number;
+  };
+  top_referrers: Array<{
+    user_id: string;
+    username: string;
+    referral_code: string;
+    clicks: number;
+    successful_referrals: number;
+    total_points_earned: number;
+  }>;
+  recent_referrals: Array<{
+    referrer_username: string;
+    referred_username: string;
+    referral_code: string;
+    points_awarded: number;
+    completed_at: Date;
+  }>;
+  daily_stats: Array<{
+    date: string;
+    new_referrals: number;
+    points_distributed: number;
+  }>;
+}
+
+export interface ReferralSystemHealth {
+  users_without_codes: number;
+  inactive_codes: number;
+  failed_referrals: number;
+  pending_referrals: number;
+  health_score: number;
+}
+
 export interface Referrals {
   // Referral code management
   getUserReferralCode(userId: string): Promise<string>;
@@ -55,4 +95,8 @@ export interface Referrals {
   // Analytics
   getUserReferrals(userId: string): Promise<Referral[]>;
   validateReferralCode(code: string): Promise<boolean>;
+  
+  // Admin functions
+  getAdminReferralStats(): Promise<AdminReferralStats | null>;
+  getReferralSystemHealth(): Promise<ReferralSystemHealth | null>;
 }
