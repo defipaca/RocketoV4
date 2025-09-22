@@ -6,7 +6,7 @@ import type { CampaignEligibility, AvailableQuest } from '@rocketo/domain';
 interface QuestRequirementStepProps {
   eligibility: CampaignEligibility;
   availableQuests: AvailableQuest[];
-  onCompleteQuest: (questId: string) => void;
+  onCompleteQuest: (campaignId: string) => void;
   onSkipRequirement?: () => void;
   onContinue: () => void;
 }
@@ -173,7 +173,7 @@ export function QuestRequirementStep({
                 <div
                   key={quest.taskId}
                   className="bg-gray-700/50 rounded-lg p-4 hover:bg-gray-700/70 hover:scale-[1.02] transition-all duration-200 cursor-pointer border border-gray-600 hover:border-blue-500/50"
-                  onClick={() => onCompleteQuest(quest.taskId)}
+                  onClick={() => onCompleteQuest(quest.campaignId)}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
@@ -216,7 +216,7 @@ export function QuestRequirementStep({
                       <Button
                         onClick={(e) => {
                           e.stopPropagation();
-                          onCompleteQuest(quest.taskId);
+                          onCompleteQuest(quest.campaignId);
                         }}
                         className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 font-medium"
                       >

@@ -370,10 +370,10 @@ export function CreateCampaignPage() {
   };
 
   // Quest requirement handlers
-  const handleCompleteQuest = (questId: string) => {
-    console.log("🎯 User wants to complete quest:", questId);
-    // Navigate to quest details page
-    navigate(`/quest/${questId}`);
+  const handleCompleteQuest = (campaignId: string) => {
+    console.log("🎯 User wants to complete quest for campaign:", campaignId);
+    // Navigate to quest details page using campaign ID
+    navigate(`/quest/${campaignId}`);
   };
 
   const handleSkipRequirement = () => {
