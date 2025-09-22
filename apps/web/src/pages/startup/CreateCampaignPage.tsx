@@ -23,7 +23,7 @@ const questTemplates = [
     title: "Sign up for our product",
     description: "Create an account and complete onboarding",
     verification: "simple" as const,
-    rewardAmount: 100,
+    rewardAmount: 50,
     cashAmount: 10,
     category: "Signup",
     icon: "👤",
@@ -59,7 +59,7 @@ const questTemplates = [
     title: "Write a product review",
     description: "Try our product and share your honest feedback",
     verification: "link" as const,
-    rewardAmount: 150,
+    rewardAmount: 75,
     cashAmount: 15,
     category: "Review",
     icon: "⭐",
@@ -118,10 +118,10 @@ export function CreateCampaignPage() {
     title: "",
     description: "",
     rewardType: "points" as "points" | "cash" | "custom" | "both",
-    rewardAmount: 50,
+    rewardAmount: 25, // Reduced from 50 to stay within trial limits
     cashAmount: 5, // $5 default
     distributionMethod: "fcfs" as "fcfs" | "lottery" | "equal",
-    maxParticipants: 100,
+    maxParticipants: 20, // Reduced from 100 to stay within trial limits (25 * 20 = 500)
     verification: "simple" as "simple" | "link" | "screenshot" | "text",
     selectedTemplate: null as number | null,
     autoVerify: false,
@@ -219,6 +219,13 @@ export function CreateCampaignPage() {
 
       if (questData.maxParticipants < 1) {
         alert("Please enter a valid number of participants (minimum 1)");
+        return;
+      }
+
+      // Check trial limit
+      const totalBudget = questData.rewardAmount * questData.maxParticipants;
+      if (totalBudget > 500) {
+        alert(`Total budget (${totalBudget.toLocaleString()} points) exceeds trial limit of 500 points. Please reduce the points per person or max participants.`);
         return;
       }
     }
@@ -710,7 +717,12 @@ export function CreateCampaignPage() {
 
                 {/* Reward Configuration */}
                 <div className="bg-gray-700/50 p-6 rounded-lg border border-gray-600">
-                  <h3 className="text-lg font-semibold text-white mb-4">💰 Reward Configuration</h3>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold text-white">💰 Reward Configuration</h3>
+                    <div className="text-xs text-gray-400 bg-blue-900/30 px-3 py-1 rounded-full border border-blue-500/30">
+                      🎯 Trial Limit: 500 points
+                    </div>
+                  </div>
                   
                   {/* Reward Type */}
                   <div className="mb-4">
@@ -855,7 +867,7 @@ export function CreateCampaignPage() {
 
                   {/* Total Budget Display */}
                   {questData.rewardType === 'points' && (
-                    <div className={`border rounded-lg p-3 mb-4 ${
+                    <div className={`border rounded-lg p-4 mb-4 ${
                       (questData.rewardAmount * questData.maxParticipants) > 500 
                         ? 'bg-red-900/20 border-red-500/30' 
                         : 'bg-blue-900/20 border-blue-500/30'
@@ -865,10 +877,30 @@ export function CreateCampaignPage() {
                           ? 'text-red-200' 
                           : 'text-blue-200'
                       }`}>
-                        <strong>Total Budget:</strong> {(questData.rewardAmount * questData.maxParticipants).toLocaleString()} points
+                        <div className="flex items-center justify-between mb-2">
+                          <span><strong>Total Budget:</strong> {(questData.rewardAmount * questData.maxParticipants).toLocaleString()} points</span>
+                          <span className="text-xs">Trial Limit: 500 points</span>
+                        </div>
+                        <div className="w-full bg-gray-700 rounded-full h-2">
+                          <div 
+                            className={`h-2 rounded-full transition-all duration-300 ${
+                              (questData.rewardAmount * questData.maxParticipants) > 500 
+                                ? 'bg-red-500' 
+                                : 'bg-blue-500'
+                            }`}
+                            style={{ 
+                              width: `${Math.min(100, ((questData.rewardAmount * questData.maxParticipants) / 500) * 100)}%` 
+                            }}
+                          ></div>
+                        </div>
                         {(questData.rewardAmount * questData.maxParticipants) > 500 && (
-                          <div className="text-red-300 text-xs mt-1">
-                            ⚠️ Exceeds trial limit of 500 points
+                          <div className="text-red-300 text-xs mt-2 flex items-center">
+                            ⚠️ <span className="ml-1">Exceeds trial limit! Reduce points per person or max participants.</span>
+                          </div>
+                        )}
+                        {(questData.rewardAmount * questData.maxParticipants) <= 500 && (
+                          <div className="text-green-300 text-xs mt-2 flex items-center">
+                            ✅ <span className="ml-1">Within trial limits - {500 - (questData.rewardAmount * questData.maxParticipants)} points remaining</span>
                           </div>
                         )}
                       </div>
