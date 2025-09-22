@@ -8,11 +8,13 @@ import {
   CardContent,
   Input,
   Textarea,
+  QuestRequirementStep,
 } from "@rocketo/ui";
 import { ArrowLeft } from "lucide-react";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import type { CampaignEligibility, AvailableQuest } from "@rocketo/domain";
 
 // Quest templates with better UX
 const questTemplates = [
@@ -108,6 +110,10 @@ export function CreateCampaignPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [questEligibility, setQuestEligibility] = useState<CampaignEligibility | null>(null);
+  const [availableQuests, setAvailableQuests] = useState<AvailableQuest[]>([]);
+  const [eligibilityLoading, setEligibilityLoading] = useState(true);
+  const [showQuestRequirement, setShowQuestRequirement] = useState(false);
   const [questData, setQuestData] = useState({
     title: "",
     description: "",
@@ -133,6 +139,55 @@ export function CreateCampaignPage() {
     enablePoints: true,
     enableCustomReward: false
   });
+
+  // Check quest eligibility on component mount
+  useEffect(() => {
+    const checkEligibility = async () => {
+      if (!user) return;
+      
+      try {
+        setEligibilityLoading(true);
+        console.log("🔍 Checking quest eligibility for user:", user.id);
+        
+        const [eligibility, quests] = await Promise.all([
+          campaignsService.validateCampaignCreationEligibility(user.id),
+          campaignsService.getAvailableQuestsForNewUser(user.id)
+        ]);
+        
+        console.log("📊 Quest eligibility result:", eligibility);
+        console.log("🎯 Available quests:", quests);
+        
+        setQuestEligibility(eligibility);
+        setAvailableQuests(quests);
+        
+        // Show quest requirement step if user is not eligible
+        if (!eligibility.isEligible) {
+          setShowQuestRequirement(true);
+        }
+      } catch (error) {
+        console.error("❌ Failed to check quest eligibility:", error);
+        // On error, allow campaign creation (graceful degradation)
+        setQuestEligibility({
+          userId: user.id,
+          userRole: user.role || 'unknown',
+          questCompletion: {
+            hasCompletedQuests: false,
+            completedQuestsCount: 0,
+            totalQuestsAttempted: 0,
+            questDetails: [],
+            canCreateCampaigns: true // Allow on error
+          },
+          isEligible: true,
+          requirementMessage: 'Quest eligibility check failed. Proceeding with campaign creation.'
+        });
+      } finally {
+        setEligibilityLoading(false);
+      }
+    };
+
+    checkEligibility();
+  }, [user]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !questData.title.trim()) {
@@ -309,6 +364,24 @@ export function CreateCampaignPage() {
     return description;
   };
 
+  // Quest requirement handlers
+  const handleCompleteQuest = (questId: string) => {
+    console.log("🎯 User wants to complete quest:", questId);
+    // Navigate to quest details page
+    navigate(`/quest/${questId}`);
+  };
+
+  const handleSkipRequirement = () => {
+    console.log("⚠️ User skipped quest requirement");
+    setShowQuestRequirement(false);
+    // Allow campaign creation but log this action
+  };
+
+  const handleContinueAfterQuest = () => {
+    console.log("✅ User completed quest requirement, continuing to campaign creation");
+    setShowQuestRequirement(false);
+  };
+
   // Show loading if no user
   if (!user) {
     return (
@@ -319,6 +392,68 @@ export function CreateCampaignPage() {
           <Button onClick={() => navigate("/auth/signin")}>
             Sign In
           </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Show quest requirement step if needed
+  if (showQuestRequirement && questEligibility && !eligibilityLoading) {
+    return (
+      <div className="w-full bg-gray-900 min-h-screen">
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <div className="mb-8">
+            <Button
+              variant="outline"
+              onClick={() => navigate("/startup")}
+              className="mb-4 text-white border-gray-600 hover:bg-gray-700"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Dashboard
+            </Button>
+            <h1 className="text-3xl font-bold text-white">Quest Completion Required</h1>
+            <p className="text-gray-300 mt-1">
+              Complete a quest to unlock campaign creation
+            </p>
+          </div>
+
+          <QuestRequirementStep
+            eligibility={questEligibility}
+            availableQuests={availableQuests}
+            onCompleteQuest={handleCompleteQuest}
+            onSkipRequirement={handleSkipRequirement}
+            onContinue={handleContinueAfterQuest}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Show loading while checking eligibility
+  if (eligibilityLoading) {
+    return (
+      <div className="w-full bg-gray-900 min-h-screen">
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <div className="mb-8">
+            <Button
+              variant="outline"
+              onClick={() => navigate("/startup")}
+              className="mb-4 text-white border-gray-600 hover:bg-gray-700"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Dashboard
+            </Button>
+            <h1 className="text-3xl font-bold text-white">Create New Quest</h1>
+            <p className="text-gray-300 mt-1">
+              Checking quest completion requirements...
+            </p>
+          </div>
+          <div className="flex items-center justify-center py-12">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+              <p className="text-gray-400">Verifying your quest completion status...</p>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -340,6 +475,23 @@ export function CreateCampaignPage() {
           <p className="text-gray-300 mt-1">
             Launch a quest and engage the community
           </p>
+          
+          {/* Quest completion success message */}
+          {questEligibility?.isEligible && questEligibility.questCompletion.completedQuestsCount > 0 && (
+            <div className="mt-4 p-4 bg-green-900/20 border border-green-500/30 rounded-lg">
+              <div className="flex items-center space-x-2">
+                <div className="text-green-400">✅</div>
+                <div>
+                  <p className="text-green-400 font-medium">
+                    Quest requirement satisfied! You've completed {questEligibility.questCompletion.completedQuestsCount} quest{questEligibility.questCompletion.completedQuestsCount > 1 ? 's' : ''}.
+                  </p>
+                  <p className="text-gray-300 text-sm mt-1">
+                    You understand the platform experience and can now create engaging quests for others.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Template Selection */}
@@ -377,6 +529,51 @@ export function CreateCampaignPage() {
             ))}
           </div>
         </div>
+
+        {/* Quest Creation Tips */}
+        {questEligibility?.isEligible && questEligibility.questCompletion.completedQuestsCount > 0 && (
+          <Card className="bg-blue-900/20 border-blue-500/30 mb-8">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-semibold text-blue-400 mb-4 flex items-center">
+                💡 Quest Creation Tips from Your Experience
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-3">
+                  <div className="flex items-start space-x-3">
+                    <div className="text-green-400 mt-1">✓</div>
+                    <div>
+                      <p className="text-white font-medium">Clear Instructions</p>
+                      <p className="text-gray-300 text-sm">Based on your quest experience, make instructions specific and easy to follow</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <div className="text-green-400 mt-1">✓</div>
+                    <div>
+                      <p className="text-white font-medium">Fair Rewards</p>
+                      <p className="text-gray-300 text-sm">Set appropriate point values that match the effort required</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <div className="flex items-start space-x-3">
+                    <div className="text-green-400 mt-1">✓</div>
+                    <div>
+                      <p className="text-white font-medium">Quick Verification</p>
+                      <p className="text-gray-300 text-sm">Use auto-verification when possible to improve user experience</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <div className="text-green-400 mt-1">✓</div>
+                    <div>
+                      <p className="text-white font-medium">Engaging Content</p>
+                      <p className="text-gray-300 text-sm">Create quests that are genuinely interesting and valuable</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="bg-gray-800 border-gray-700">
           <CardContent className="p-8">

@@ -5,6 +5,9 @@ import type {
   CreateCampaignInput,
   CreateTaskInput,
   Task,
+  QuestCompletionStatus,
+  CampaignEligibility,
+  AvailableQuest,
 } from "@rocketo/domain";
 import { supabase } from "./client";
 
@@ -687,6 +690,125 @@ async deleteTask(taskId: string): Promise<void> {
       .eq("id", id);
 
     if (error) throw new Error(error.message);
+  }
+
+  async checkQuestCompletion(userId: string): Promise<QuestCompletionStatus> {
+    console.log("🔍 Checking quest completion for user:", userId);
+    
+    try {
+      const { data, error } = await supabase.rpc('check_user_quest_completion', {
+        p_user_id: userId
+      });
+
+      if (error) {
+        console.error("❌ Error checking quest completion:", error);
+        throw new Error(error.message);
+      }
+
+      const result = data as any;
+      
+      return {
+        hasCompletedQuests: result.has_completed_quests,
+        completedQuestsCount: result.completed_quests_count,
+        totalQuestsAttempted: result.total_quests_attempted,
+        latestCompletionDate: result.latest_completion_date ? new Date(result.latest_completion_date) : undefined,
+        questDetails: result.quest_details || [],
+        canCreateCampaigns: result.can_create_campaigns
+      };
+    } catch (error) {
+      console.error("❌ Failed to check quest completion:", error);
+      // Return fallback data
+      return {
+        hasCompletedQuests: false,
+        completedQuestsCount: 0,
+        totalQuestsAttempted: 0,
+        questDetails: [],
+        canCreateCampaigns: false
+      };
+    }
+  }
+
+  async validateCampaignCreationEligibility(userId: string): Promise<CampaignEligibility> {
+    console.log("🔍 Validating campaign creation eligibility for user:", userId);
+    
+    try {
+      const { data, error } = await supabase.rpc('validate_campaign_creation_eligibility', {
+        p_user_id: userId
+      });
+
+      if (error) {
+        console.error("❌ Error validating campaign eligibility:", error);
+        throw new Error(error.message);
+      }
+
+      const result = data as any;
+      
+      return {
+        userId: result.user_id,
+        userRole: result.user_role,
+        questCompletion: {
+          hasCompletedQuests: result.quest_completion.has_completed_quests,
+          completedQuestsCount: result.quest_completion.completed_quests_count,
+          totalQuestsAttempted: result.quest_completion.total_quests_attempted,
+          latestCompletionDate: result.quest_completion.latest_completion_date ? new Date(result.quest_completion.latest_completion_date) : undefined,
+          questDetails: result.quest_completion.quest_details || [],
+          canCreateCampaigns: result.quest_completion.can_create_campaigns
+        },
+        isEligible: result.is_eligible,
+        requirementMessage: result.requirement_message
+      };
+    } catch (error) {
+      console.error("❌ Failed to validate campaign eligibility:", error);
+      // Return fallback data
+      return {
+        userId,
+        userRole: 'unknown',
+        questCompletion: {
+          hasCompletedQuests: false,
+          completedQuestsCount: 0,
+          totalQuestsAttempted: 0,
+          questDetails: [],
+          canCreateCampaigns: false
+        },
+        isEligible: false,
+        requirementMessage: 'Unable to verify quest completion. Please try again later.'
+      };
+    }
+  }
+
+  async getAvailableQuestsForNewUser(userId: string): Promise<AvailableQuest[]> {
+    console.log("🔍 Getting available quests for new user:", userId);
+    
+    try {
+      const { data, error } = await supabase.rpc('get_available_quests_for_new_user', {
+        p_user_id: userId
+      });
+
+      if (error) {
+        console.error("❌ Error getting available quests:", error);
+        throw new Error(error.message);
+      }
+
+      const quests = (data as any[]) || [];
+      
+      return quests.map(quest => ({
+        taskId: quest.task_id,
+        campaignId: quest.campaign_id,
+        title: quest.title,
+        campaignTitle: quest.campaign_title,
+        startupName: quest.startup_name,
+        startupLogo: quest.startup_logo,
+        rewardPoints: quest.reward_points,
+        instructions: quest.instructions,
+        maxCompletions: quest.max_completions,
+        requiresProof: quest.requires_proof,
+        proofType: quest.proof_type,
+        createdAt: new Date(quest.created_at)
+      }));
+    } catch (error) {
+      console.error("❌ Failed to get available quests:", error);
+      return [];
+    }
   }
 }
 

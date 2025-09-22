@@ -64,6 +64,45 @@ export interface CampaignListParams {
   offset?: number;
 }
 
+export interface QuestCompletionStatus {
+  hasCompletedQuests: boolean;
+  completedQuestsCount: number;
+  totalQuestsAttempted: number;
+  latestCompletionDate?: Date;
+  questDetails: Array<{
+    taskId: string;
+    campaignTitle: string;
+    startupName: string;
+    rewardPoints: number;
+    completedAt: Date;
+    status: string;
+  }>;
+  canCreateCampaigns: boolean;
+}
+
+export interface CampaignEligibility {
+  userId: string;
+  userRole: string;
+  questCompletion: QuestCompletionStatus;
+  isEligible: boolean;
+  requirementMessage: string;
+}
+
+export interface AvailableQuest {
+  taskId: string;
+  campaignId: string;
+  title: string;
+  campaignTitle: string;
+  startupName: string;
+  startupLogo?: string;
+  rewardPoints: number;
+  instructions: string;
+  maxCompletions: number;
+  requiresProof: boolean;
+  proofType?: string;
+  createdAt: Date;
+}
+
 export interface Campaigns {
   createCampaign(input: CreateCampaignInput): Promise<Campaign>;
   addTask(campaignId: string, input: CreateTaskInput): Promise<Task>;
@@ -74,4 +113,7 @@ export interface Campaigns {
   getCampaignTasks(campaignId: string): Promise<Task[]>;
   updateCampaign(id: string, updates: Partial<Campaign>): Promise<Campaign>;
   deleteCampaign(id: string): Promise<void>;
+  checkQuestCompletion(userId: string): Promise<QuestCompletionStatus>;
+  validateCampaignCreationEligibility(userId: string): Promise<CampaignEligibility>;
+  getAvailableQuestsForNewUser(userId: string): Promise<AvailableQuest[]>;
 }

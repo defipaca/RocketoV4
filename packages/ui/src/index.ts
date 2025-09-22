@@ -23,3 +23,4 @@ export * from './components/SocialConnectButton';
 export * from './components/MissionCreator';
 export * from './components/Notification';
 export * from './components/MarkdownText';
+export * from './components/QuestRequirementStep';
