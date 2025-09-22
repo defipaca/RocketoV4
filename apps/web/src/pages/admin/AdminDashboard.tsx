@@ -62,12 +62,14 @@ interface AdminStats {
 export function AdminDashboard() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const [tasksLoading, setTasksLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'projects' | 'quests' | 'feedback' | 'mailing' | 'referrals' | 'analytics' | 'settings'>('overview');
   
   // Data states
   const [allStartups, setAllStartups] = useState<StartupProfile[]>([]);
   const [allCampaigns, setAllCampaigns] = useState<Campaign[]>([]);
   const [allSubmissions, setAllSubmissions] = useState<Submission[]>([]);
+  const [campaignTasks, setCampaignTasks] = useState<Record<string, any[]>>({});
   const [allMailingList, setAllMailingList] = useState<any[]>([]);
   const [allBetaFeedback, setAllBetaFeedback] = useState<any[]>([]);
   const [mailingListStats, setMailingListStats] = useState<any>(null);
@@ -155,6 +157,23 @@ export function AdminDashboard() {
       setBetaFeedbackStats(betaFeedbackStatsData);
       setReferralStats(referralStatsData);
       setReferralHealth(referralHealthData);
+
+      // Load tasks for each campaign to calculate submission counts
+      setTasksLoading(true);
+      console.log("🔍 Loading tasks for campaigns...");
+      const tasksData: Record<string, any[]> = {};
+      for (const campaign of allCampaignsData) {
+        try {
+          const tasks = await campaignsService.getCampaignTasks(campaign.id);
+          tasksData[campaign.id] = tasks;
+          console.log(`📋 Campaign ${campaign.title}: ${tasks.length} tasks`);
+        } catch (error) {
+          console.warn(`Failed to load tasks for campaign ${campaign.id}:`, error);
+          tasksData[campaign.id] = [];
+        }
+      }
+      setCampaignTasks(tasksData);
+      setTasksLoading(false);
 
       // Calculate comprehensive stats
       const totalUsers = siteStatsData.totalMembers;
@@ -721,7 +740,14 @@ export function AdminDashboard() {
                       <tbody>
                         {allCampaigns.map((campaign) => {
                           const startup = allStartups.find(s => s.id === campaign.startupId);
-                          const submissions = allSubmissions.filter(s => s.taskId === campaign.id).length;
+                          const tasks = campaignTasks[campaign.id] || [];
+                          const taskIds = tasks.map(task => task.id);
+                          const submissions = allSubmissions.filter(s => taskIds.includes(s.taskId)).length;
+                          
+                          // Debug logging for submission counts
+                          if (tasks.length > 0) {
+                            console.log(`📊 Campaign "${campaign.title}": ${tasks.length} tasks, ${submissions} submissions`);
+                          }
                           return (
                             <tr key={campaign.id} className="border-b border-gray-700 hover:bg-gray-700/50">
                               <td className="py-3 px-4 text-white font-medium">{campaign.title}</td>
@@ -731,7 +757,13 @@ export function AdminDashboard() {
                                   {campaign.status}
                                 </Badge>
                               </td>
-                              <td className="py-3 px-4 text-white">{submissions}</td>
+                              <td className="py-3 px-4 text-white">
+                                {tasksLoading ? (
+                                  <span className="text-gray-400">Loading...</span>
+                                ) : (
+                                  <span className="font-medium">{submissions}</span>
+                                )}
+                              </td>
                               <td className="py-3 px-4 text-white">{campaign.budgetPoints}</td>
                               <td className="py-3 px-4">
                                 <div className="flex items-center gap-2">
