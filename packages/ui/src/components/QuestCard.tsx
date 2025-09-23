@@ -17,6 +17,8 @@ export interface QuestCardProps {
   onViewDetails: (questId: string) => void;
   onJoin?: (questId: string) => void;
   showJoinButton?: boolean;
+  isQuestFull?: boolean;
+  totalSlots?: number;
 }
 
 export function QuestCard({
@@ -33,6 +35,8 @@ export function QuestCard({
   onViewDetails,
   onJoin,
   showJoinButton = false,
+  isQuestFull = false,
+  totalSlots = 0,
 }: QuestCardProps) {
   const getDifficultyColor = (diff: string) => {
     switch (diff) {
@@ -107,9 +111,18 @@ export function QuestCard({
               <Award className="h-4 w-4 text-yellow-400 animate-pulse" />
               <span className="font-bold">{rewardPoints.toLocaleString()} points</span>
             </div>
-            <div className="flex items-center gap-2 text-emerald-300 bg-emerald-900/30 rounded-lg px-3 py-2 border border-emerald-500/30">
-              <Users className="h-4 w-4 text-emerald-400" />
-              <span className="font-bold">{spotsLeft} Slots</span>
+            <div className={`flex items-center gap-2 rounded-lg px-3 py-2 border ${
+              isQuestFull 
+                ? 'text-red-300 bg-red-900/30 border-red-500/30' 
+                : 'text-emerald-300 bg-emerald-900/30 border-emerald-500/30'
+            }`}>
+              <Users className={`h-4 w-4 ${isQuestFull ? 'text-red-400' : 'text-emerald-400'}`} />
+              <span className="font-bold">
+                {isQuestFull 
+                  ? `🔴 Quest Full (${totalSlots}/${totalSlots})` 
+                  : `${spotsLeft} Slots Left`
+                }
+              </span>
             </div>
             <div className="flex items-center gap-2 text-purple-300 bg-purple-900/30 rounded-lg px-3 py-2 border border-purple-500/30">
               <Clock className="h-4 w-4 text-purple-400" />

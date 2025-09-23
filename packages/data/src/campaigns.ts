@@ -594,6 +594,83 @@ async deleteTask(taskId: string): Promise<void> {
     }
   }
 
+  async getQuestStatistics(campaignId: string): Promise<{
+    totalSlots: number;
+    availableSlots: number;
+    completedSlots: number;
+    totalPointsAllocated: number;
+    pointsDistributed: number;
+    pointsRemaining: number;
+    isQuestFull: boolean;
+    completionRate: number;
+  }> {
+    try {
+      console.log("📊 Getting comprehensive quest statistics for campaign:", campaignId);
+      
+      const tasks = await this.getCampaignTasks(campaignId);
+      if (tasks.length === 0) {
+        return {
+          totalSlots: 0,
+          availableSlots: 0,
+          completedSlots: 0,
+          totalPointsAllocated: 0,
+          pointsDistributed: 0,
+          pointsRemaining: 0,
+          isQuestFull: true,
+          completionRate: 0,
+        };
+      }
+
+      const taskIds = tasks.map(task => task.id);
+      const completionCounts = await this.getTaskCompletionCounts(taskIds);
+      
+      // Calculate comprehensive statistics
+      const totalSlots = tasks.reduce((sum, task) => sum + task.maxCompletions, 0);
+      const completedSlots = Object.values(completionCounts).reduce((sum, count) => sum + count, 0);
+      const availableSlots = Math.max(0, totalSlots - completedSlots);
+      
+      const totalPointsAllocated = tasks.reduce((sum, task) => sum + (task.rewardPoints * task.maxCompletions), 0);
+      const pointsDistributed = tasks.reduce((sum, task) => {
+        const completedCount = completionCounts[task.id] || 0;
+        return sum + (task.rewardPoints * completedCount);
+      }, 0);
+      const pointsRemaining = totalPointsAllocated - pointsDistributed;
+      
+      const isQuestFull = availableSlots <= 0;
+      const completionRate = totalSlots > 0 ? (completedSlots / totalSlots) * 100 : 0;
+
+      const stats = {
+        totalSlots,
+        availableSlots,
+        completedSlots,
+        totalPointsAllocated,
+        pointsDistributed,
+        pointsRemaining,
+        isQuestFull,
+        completionRate,
+      };
+
+      console.log("📊 Quest statistics:", {
+        campaignId,
+        ...stats
+      });
+
+      return stats;
+    } catch (error) {
+      console.error("Failed to get quest statistics:", error);
+      return {
+        totalSlots: 0,
+        availableSlots: 0,
+        completedSlots: 0,
+        totalPointsAllocated: 0,
+        pointsDistributed: 0,
+        pointsRemaining: 0,
+        isQuestFull: true,
+        completionRate: 0,
+      };
+    }
+  }
+
   async updateCampaign(
     id: string,
     updates: Partial<Campaign>

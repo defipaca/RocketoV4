@@ -111,6 +111,17 @@ export interface Campaigns {
   listPublished(params?: CampaignListParams): Promise<Campaign[]>;
   getCampaign(id: string): Promise<Campaign | null>;
   getCampaignTasks(campaignId: string): Promise<Task[]>;
+  getTaskCompletionCounts(taskIds: string[]): Promise<Record<string, number>>;
+  getQuestStatistics(campaignId: string): Promise<{
+    totalSlots: number;
+    availableSlots: number;
+    completedSlots: number;
+    totalPointsAllocated: number;
+    pointsDistributed: number;
+    pointsRemaining: number;
+    isQuestFull: boolean;
+    completionRate: number;
+  }>;
   updateCampaign(id: string, updates: Partial<Campaign>): Promise<Campaign>;
   deleteCampaign(id: string): Promise<void>;
   checkQuestCompletion(userId: string): Promise<QuestCompletionStatus>;

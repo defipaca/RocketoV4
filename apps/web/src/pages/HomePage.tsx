@@ -211,13 +211,30 @@ export function HomePage() {
     }
   };
 
+  const getTotalSlots = async (campaign: Campaign): Promise<number> => {
+    try {
+      const tasks = await campaignsService.getCampaignTasks(campaign.id);
+      if (tasks.length === 0) {
+        return 0;
+      }
+      
+      // Calculate total max slots across all tasks
+      const totalSlots = tasks.reduce((sum, task) => sum + task.maxCompletions, 0);
+      return totalSlots;
+    } catch (error) {
+      console.warn("Failed to get total slots for campaign:", campaign.id, error);
+      return 0;
+    }
+  };
+
   // Load quest data with proper reward points and slots
   const loadQuestData = async (campaignData: Campaign[], projectsData: StartupProfile[]) => {
     try {
       const questDataPromises = campaignData.map(async (campaign) => {
-        const [displayRewardPoints, availableSlots] = await Promise.all([
+        const [displayRewardPoints, availableSlots, totalSlots] = await Promise.all([
           getDisplayRewardPoints(campaign),
-          getAvailableSlots(campaign)
+          getAvailableSlots(campaign),
+          getTotalSlots(campaign)
         ]);
         const project = projectsData.find(p => p.id === campaign.startupId);
         const startupName = project?.name || "Verified Startup";
@@ -233,6 +250,8 @@ export function HomePage() {
           difficulty: "Medium" as const,
           platform: "Web",
           category: "Growth",
+          isQuestFull: availableSlots <= 0,
+          totalSlots: totalSlots,
         };
       });
       

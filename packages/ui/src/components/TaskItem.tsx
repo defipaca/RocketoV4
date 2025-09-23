@@ -83,6 +83,11 @@ export function TaskItem({
       return <Badge variant="default" className="bg-blue-600 text-white">Join to Start</Badge>;
     }
     
+    // Check if quest is full first
+    if (isQuestFull && !submission) {
+      return <Badge variant="error" className="bg-red-600 text-red-100">🔴 Quest Full</Badge>;
+    }
+    
     if (!submission) {
       return <Badge variant="default" className="bg-gray-600 text-gray-200 border-gray-500">Not Started</Badge>;
     }
@@ -116,6 +121,11 @@ export function TaskItem({
   const isCompleted = submission?.status === 'approved';
   const isPending = submission?.status === 'pending';
   const canInteract = !showSignupPrompt && !submission;
+  
+  // Calculate quest status based on slots and points
+  const remainingSlots = typeof task.remainingSlots === 'number' ? task.remainingSlots : task.maxCompletions;
+  const isQuestFull = remainingSlots <= 0;
+  const isQuestActive = remainingSlots > 0;
 
   return (
     <div id={`task-${task.id}`}>
@@ -124,6 +134,8 @@ export function TaskItem({
           ? 'border-l-emerald-500 bg-emerald-900/10 shadow-emerald-500/20' 
           : isPending 
           ? 'border-l-yellow-500 bg-yellow-900/10 shadow-yellow-500/20' 
+          : isQuestFull
+          ? 'border-l-red-500 bg-red-900/10 shadow-red-500/20 opacity-75'
           : canInteract
           ? 'border-l-blue-500 bg-gray-800 hover:bg-gray-750 hover:border-l-blue-400' 
           : 'border-l-gray-500 bg-gray-800'
@@ -136,6 +148,8 @@ export function TaskItem({
                   ? 'bg-emerald-900/30 shadow-emerald-500/20' 
                   : isPending
                   ? 'bg-yellow-900/30 shadow-yellow-500/20'
+                  : isQuestFull
+                  ? 'bg-red-900/30 shadow-red-500/20'
                   : 'bg-blue-900/30'
               }`}>
                 {getTaskTypeIcon()}
@@ -151,10 +165,12 @@ export function TaskItem({
                   {task.maxCompletions && (
                     <div className="flex items-center gap-2">
                       <Clock className="h-4 w-4" />
-                      <span>
-                        {typeof task.remainingSlots === 'number' 
-                          ? `${task.remainingSlots} spots left` 
-                          : `${task.maxCompletions} spots left`
+                      <span className={isQuestFull ? "text-red-400 font-medium" : "text-gray-400"}>
+                        {isQuestFull 
+                          ? "🔴 Quest Full" 
+                          : typeof task.remainingSlots === 'number' 
+                            ? `${task.remainingSlots} spots left` 
+                            : `${task.maxCompletions} spots left`
                         }
                       </span>
                     </div>
