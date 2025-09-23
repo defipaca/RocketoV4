@@ -5,7 +5,7 @@ import {
 import type { Campaign, StartupProfile } from "@rocketo/domain";
 import { Button, MarkdownText } from "@rocketo/ui";
 import { SEOHead, SEOConfigs } from "../../components/SEOHead";
-import { Search, TrendingUp, Trophy, Star, Gamepad2, Crown, Users, Building } from "lucide-react";
+import { Search, TrendingUp, Trophy, Star, Gamepad2, Crown, Users, Building, CheckCircle, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -22,6 +22,13 @@ export function BrowseQuestsPage() {
   // Removed difficulty filter as it's redundant (not calculated from real data)
   const [industryFilter, setIndustryFilter] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"quests" | "projects">("quests");
+  const [questTab, setQuestTab] = useState<"active" | "completed">("active");
+  const [questStats, setQuestStats] = useState<Record<string, {
+    totalSlots: number;
+    availableSlots: number;
+    completedSlots: number;
+    isQuestFull: boolean;
+  }>>({});
 
   useEffect(() => {
     // Load data based on current view mode
@@ -51,11 +58,51 @@ export function BrowseQuestsPage() {
       });
       
       setCampaigns(data || []);
+      
+      // Load quest statistics for each campaign
+      if (data && data.length > 0) {
+        await loadQuestStatistics(data);
+      }
     } catch (err) {
       console.error("Failed to load campaigns:", err);
       setCampaigns([]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadQuestStatistics = async (campaigns: Campaign[]) => {
+    try {
+      console.log("📊 Loading quest statistics for browse page...");
+      const statsPromises = campaigns.map(async (campaign) => {
+        try {
+          const stats = await campaignsService.getQuestStatistics(campaign.id);
+          return { campaignId: campaign.id, stats };
+        } catch (error) {
+          console.error(`Failed to get stats for campaign ${campaign.id}:`, error);
+          return { 
+            campaignId: campaign.id, 
+            stats: {
+              totalSlots: 0,
+              availableSlots: 0,
+              completedSlots: 0,
+              isQuestFull: true
+            }
+          };
+        }
+      });
+
+      const results = await Promise.all(statsPromises);
+      const statsMap: Record<string, any> = {};
+      
+      results.forEach(({ campaignId, stats }) => {
+        statsMap[campaignId] = stats;
+      });
+
+      setQuestStats(statsMap);
+      console.log("📊 Browse page quest statistics loaded:", statsMap);
+    } catch (error) {
+      console.error("Failed to load quest statistics:", error);
     }
   };
 
@@ -98,8 +145,17 @@ export function BrowseQuestsPage() {
 
 
 
-  // Removed difficulty filtering as it was redundant
-  const filteredCampaigns = campaigns;
+  // Filter campaigns based on quest tab (active vs completed)
+  const filteredCampaigns = campaigns.filter(campaign => {
+    const stats = questStats[campaign.id];
+    if (!stats) return true; // Show all if stats not loaded yet
+    
+    if (questTab === "active") {
+      return !stats.isQuestFull; // Show only active quests
+    } else {
+      return stats.isQuestFull; // Show only completed quests
+    }
+  });
 
   const handleQuestClick = (questId: string) => {
     if (user) {
@@ -188,6 +244,38 @@ export function BrowseQuestsPage() {
                 </div>
               </div>
             </div>
+
+            {/* Quest Status Tabs (only show when in quests view) */}
+            {viewMode === "quests" && (
+              <div className="flex items-center justify-center mb-6">
+                <div className="bg-gray-800/40 backdrop-blur-sm rounded-xl p-1 border border-gray-700">
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => setQuestTab("active")}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 ${
+                        questTab === "active"
+                          ? "bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-lg"
+                          : "text-gray-400 hover:text-white hover:bg-gray-700/50"
+                      }`}
+                    >
+                      <CheckCircle className="h-4 w-4" />
+                      <span className="font-semibold">Active Quests</span>
+                    </button>
+                    <button
+                      onClick={() => setQuestTab("completed")}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 ${
+                        questTab === "completed"
+                          ? "bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg"
+                          : "text-gray-400 hover:text-white hover:bg-gray-700/50"
+                      }`}
+                    >
+                      <XCircle className="h-4 w-4" />
+                      <span className="font-semibold">Completed</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {!user && (
               <div className="bg-gradient-to-r from-emerald-900/30 to-cyan-900/30 rounded-xl p-6 border border-emerald-500/30 mb-8 max-w-lg mx-auto">
@@ -303,7 +391,12 @@ export function BrowseQuestsPage() {
           ) : viewMode === "quests" ? (
             <div className="space-y-3">
               {filteredCampaigns.map((campaign, index) => {
-                console.log("🔍 Rendering campaign:", campaign.id, "with startupId:", campaign.startupId);
+                const stats = questStats[campaign.id];
+                const isQuestFull = stats?.isQuestFull || false;
+                const availableSlots = stats?.availableSlots || 0;
+                const totalSlots = stats?.totalSlots || 0;
+                
+                console.log("🔍 Rendering campaign:", campaign.id, "with startupId:", campaign.startupId, "isQuestFull:", isQuestFull);
                 return (
                 <div
                   key={campaign.id}
@@ -311,21 +404,38 @@ export function BrowseQuestsPage() {
                   onClick={() => handleQuestClick(campaign.id)}
                 >
                   <div className={`relative bg-gradient-to-r ${
+                    isQuestFull ? 'from-red-900/40 to-orange-900/40 border-red-500/50 opacity-75 grayscale-[0.3]' :
                     index === 0 ? 'from-yellow-900/40 to-orange-900/40 border-yellow-500/50' :
                     index === 1 ? 'from-gray-700/40 to-gray-600/40 border-gray-400/50' :
                     index === 2 ? 'from-orange-900/40 to-red-900/40 border-orange-500/50' :
                     'from-gray-800/40 to-gray-700/40 border-gray-600/30'
                   } backdrop-blur-sm rounded-2xl border p-4 sm:p-6 hover:scale-[1.02] transition-all duration-500 shadow-lg hover:shadow-2xl touch-manipulation`}>
                     
-                    {/* Ranking Badge */}
-                    <div className={`absolute -left-4 -top-4 w-12 h-12 rounded-full flex items-center justify-center font-black text-lg shadow-lg ${
-                      index === 0 ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white animate-pulse' :
-                      index === 1 ? 'bg-gradient-to-r from-gray-400 to-gray-500 text-white' :
-                      index === 2 ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white' :
-                      'bg-gradient-to-r from-blue-500 to-purple-500 text-white'
-                    }`}>
-                      {index < 3 ? ['🥇', '🥈', '🥉'][index] : `#${index + 1}`}
-                    </div>
+                    {/* Quest Status Badge */}
+                    {isQuestFull ? (
+                      <div className="absolute -left-4 -top-4 w-12 h-12 rounded-full flex items-center justify-center font-black text-lg shadow-lg bg-gradient-to-r from-red-500 to-orange-500 text-white">
+                        ✅
+                      </div>
+                    ) : (
+                      <div className={`absolute -left-4 -top-4 w-12 h-12 rounded-full flex items-center justify-center font-black text-lg shadow-lg ${
+                        index === 0 ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white animate-pulse' :
+                        index === 1 ? 'bg-gradient-to-r from-gray-400 to-gray-500 text-white' :
+                        index === 2 ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white' :
+                        'bg-gradient-to-r from-blue-500 to-purple-500 text-white'
+                      }`}>
+                        {index < 3 ? ['🥇', '🥈', '🥉'][index] : `#${index + 1}`}
+                      </div>
+                    )}
+
+                    {/* Quest Completed Overlay */}
+                    {isQuestFull && (
+                      <div className="absolute top-4 right-4 z-10">
+                        <div className="bg-red-600/90 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                          <span>🔴</span>
+                          <span>Quest Full</span>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="flex items-center justify-between">
                       <div className="flex-1 ml-6 sm:ml-8">
@@ -377,32 +487,41 @@ export function BrowseQuestsPage() {
                             <Trophy className="h-4 w-4" />
                             <span className="font-bold">{campaign.budgetPoints.toLocaleString()} points</span>
                           </div>
-                          <div className="flex items-center gap-2 text-cyan-400">
+                          <div className={`flex items-center gap-2 ${isQuestFull ? 'text-red-400' : 'text-cyan-400'}`}>
                             <Users className="h-4 w-4" />
-                            <span className="font-bold">Open</span>
+                            <span className="font-bold">
+                              {isQuestFull 
+                                ? `🔴 Quest Full (${totalSlots}/${totalSlots})` 
+                                : `${availableSlots} Slots Left`
+                              }
+                            </span>
                           </div>
-                          <div className="flex items-center gap-2 text-purple-400">
+                          <div className={`flex items-center gap-2 ${isQuestFull ? 'text-red-400' : 'text-purple-400'}`}>
                             <Star className="h-4 w-4" />
-                            <span className="font-bold">Active</span>
+                            <span className="font-bold">{isQuestFull ? 'Completed' : 'Active'}</span>
                           </div>
-                          <div className="text-orange-400 font-bold text-sm">
-                            ⏱️ Ongoing
+                          <div className={`font-bold text-sm ${isQuestFull ? 'text-red-400' : 'text-orange-400'}`}>
+                            {isQuestFull ? '✅ Finished' : '⏱️ Ongoing'}
                           </div>
                         </div>
                       </div>
 
                       {/* Action Button */}
                       <div className="ml-6">
-                        <div className="bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white shadow-lg hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110 px-6 py-3 font-bold rounded-xl">
+                        <div className={`${
+                          isQuestFull 
+                            ? 'bg-gradient-to-r from-gray-500 to-gray-600 text-gray-300 cursor-not-allowed' 
+                            : 'bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white shadow-lg hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110'
+                        } px-6 py-3 font-bold rounded-xl`}>
                           <span className="flex items-center gap-2">
-                            🚀 {user ? 'Join Quest' : 'View Details'}
+                            {isQuestFull ? '✅ Quest Completed' : '🚀 ' + (user ? 'Join Quest' : 'View Details')}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Trending Indicator for Top 3 */}
-                    {index < 3 && (
+                    {/* Trending Indicator for Top 3 (only for active quests) */}
+                    {index < 3 && !isQuestFull && (
                       <div className="absolute top-2 right-2">
                         <div className="bg-red-500/20 text-red-300 px-2 py-1 rounded-full text-xs font-bold border border-red-500/50 animate-pulse">
                           🔥 TRENDING
@@ -502,19 +621,33 @@ export function BrowseQuestsPage() {
           {/* Empty States */}
           {viewMode === "quests" && filteredCampaigns.length === 0 && !loading && (
             <div className="text-center py-12">
-              <div className="text-6xl mb-4">🎯</div>
-              <h3 className="text-xl font-bold text-white mb-2">No quests available</h3>
-              <p className="text-gray-400 mb-6">No quests are currently available. Check back later for new opportunities!</p>
+              <div className="text-6xl mb-4">{questTab === "active" ? "🎯" : "✅"}</div>
+              <h3 className="text-xl font-bold text-white mb-2">
+                {questTab === "active" ? "No active quests available" : "No completed quests yet"}
+              </h3>
+              <p className="text-gray-400 mb-6">
+                {questTab === "active" 
+                  ? "No active quests are currently available. Check back later for new opportunities!"
+                  : "No quests have been completed yet. Complete some quests to see them here!"
+                }
+              </p>
               {campaigns.length === 0 && (
                 <p className="text-sm text-gray-500 mb-4">
                   Showing demo data for beta experience. Real quests will appear here when available.
                 </p>
               )}
-              <Button onClick={() => {
-                setSearchQuery("");
-              }} className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold">
-                Reset Filters
-              </Button>
+              <div className="flex gap-3 justify-center">
+                <Button onClick={() => {
+                  setSearchQuery("");
+                }} className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold">
+                  Reset Filters
+                </Button>
+                {questTab === "completed" && (
+                  <Button onClick={() => setQuestTab("active")} className="bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-semibold">
+                    View Active Quests
+                  </Button>
+                )}
+              </div>
             </div>
           )}
 
