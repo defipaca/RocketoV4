@@ -125,7 +125,6 @@ export function TaskItem({
   // Calculate quest status based on slots and points
   const remainingSlots = typeof task.remainingSlots === 'number' ? task.remainingSlots : task.maxCompletions;
   const isQuestFull = remainingSlots <= 0;
-  const isQuestActive = remainingSlots > 0;
 
   return (
     <div id={`task-${task.id}`}>
