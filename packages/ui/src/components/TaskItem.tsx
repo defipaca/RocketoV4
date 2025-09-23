@@ -127,14 +127,24 @@ export function TaskItem({
   const isQuestFull = remainingSlots <= 0;
 
   return (
-    <div id={`task-${task.id}`}>
+    <div id={`task-${task.id}`} className="relative">
+      {/* Quest Completed Overlay */}
+      {isQuestFull && !isCompleted && (
+        <div className="absolute top-4 right-4 z-20">
+          <div className="bg-red-600/90 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-lg">
+            <span>🔴</span>
+            <span>Quest Full</span>
+          </div>
+        </div>
+      )}
+      
       <Card className={`border-l-4 transition-all duration-300 hover:shadow-lg ${
         isCompleted 
           ? 'border-l-emerald-500 bg-emerald-900/10 shadow-emerald-500/20' 
           : isPending 
           ? 'border-l-yellow-500 bg-yellow-900/10 shadow-yellow-500/20' 
           : isQuestFull
-          ? 'border-l-red-500 bg-red-900/10 shadow-red-500/20 opacity-75'
+          ? 'border-l-red-500 bg-red-900/10 shadow-red-500/20 opacity-60 grayscale-[0.2]'
           : canInteract
           ? 'border-l-blue-500 bg-gray-800 hover:bg-gray-750 hover:border-l-blue-400' 
           : 'border-l-gray-500 bg-gray-800'

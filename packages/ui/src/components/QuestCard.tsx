@@ -59,10 +59,22 @@ export function QuestCard({
   return (
     <Card
       hover
-      className={`overflow-hidden h-full group bg-gradient-to-br ${getDifficultyColor(difficulty)} backdrop-blur-sm border hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-500 cursor-pointer relative`}
+      className={`overflow-hidden h-full group bg-gradient-to-br ${getDifficultyColor(difficulty)} backdrop-blur-sm border hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-500 cursor-pointer relative ${
+        isQuestFull ? 'opacity-75 grayscale-[0.3]' : ''
+      }`}
     >
       {/* Gaming Glow Effect */}
       <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+      
+      {/* Quest Completed Overlay */}
+      {isQuestFull && (
+        <div className="absolute top-4 right-4 z-10">
+          <div className="bg-red-600/90 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+            <span>✅</span>
+            <span>Quest Completed</span>
+          </div>
+        </div>
+      )}
       
       <CardContent className="p-0 relative">
         <div className="p-6">

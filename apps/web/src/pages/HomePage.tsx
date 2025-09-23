@@ -255,8 +255,24 @@ export function HomePage() {
         };
       });
       
-      const questData = await Promise.all(questDataPromises);
-      setQuestData(questData);
+      const allQuestData = await Promise.all(questDataPromises);
+      
+      // Filter out fully completed quests (availableSlots = 0) and prioritize available ones
+      const availableQuests = allQuestData.filter(quest => quest.spotsLeft > 0);
+      const completedQuests = allQuestData.filter(quest => quest.spotsLeft <= 0);
+      
+      console.log("🏠 Quest filtering results:", {
+        total: allQuestData.length,
+        available: availableQuests.length,
+        completed: completedQuests.length
+      });
+      
+      // Show available quests first, then completed ones if we need more
+      const questsToShow = availableQuests.length >= 3 
+        ? availableQuests.slice(0, 3)
+        : [...availableQuests, ...completedQuests].slice(0, 3);
+      
+      setQuestData(questsToShow);
     } catch (error) {
       console.error("Failed to load quest data:", error);
       setQuestData([]);
