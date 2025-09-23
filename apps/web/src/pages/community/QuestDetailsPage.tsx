@@ -92,6 +92,18 @@ export function QuestDetailsPage() {
           remainingSlots: Math.max(0, task.maxCompletions - (completionCounts[task.id] || 0))
         }));
         
+        console.log("🔍 QuestDetailsPage task completion data:", {
+          campaignId: campaignData.id,
+          completionCounts,
+          tasksWithCounts: tasksWithCounts.map(t => ({
+            id: t.id,
+            title: t.title,
+            maxCompletions: t.maxCompletions,
+            completionCount: t.completionCount,
+            remainingSlots: t.remainingSlots
+          }))
+        });
+        
         setTasks(tasksWithCounts);
         
         // Load startup profile information
@@ -757,56 +769,6 @@ export function QuestDetailsPage() {
           </div>
         </CardContent>
       </Card>
-
-      {/* Quest Completion Statistics */}
-      {tasks.length > 0 && (
-        <Card className="mb-8 bg-gradient-to-br from-gray-800/80 to-blue-900/20 border-blue-500/30 shadow-lg">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
-                <span className="text-xl">📊</span>
-              </div>
-              <h3 className="text-xl font-bold text-white">Quest Statistics</h3>
-            </div>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="text-center p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
-                <div className="text-lg font-bold text-blue-400">
-                  {tasks.reduce((sum, task) => sum + task.maxCompletions, 0)}
-                </div>
-                <div className="text-xs text-blue-300">Total Slots</div>
-              </div>
-              <div className="text-center p-3 bg-emerald-900/30 rounded-lg border border-emerald-500/30">
-                <div className="text-lg font-bold text-emerald-400">
-                  {tasks.reduce((sum, task) => sum + (task.completionCount || 0), 0)}
-                </div>
-                <div className="text-xs text-emerald-300">Completed</div>
-              </div>
-              <div className="text-center p-3 bg-yellow-900/30 rounded-lg border border-yellow-500/30">
-                <div className="text-lg font-bold text-yellow-400">
-                  {tasks.reduce((sum, task) => sum + (task.remainingSlots || task.maxCompletions), 0)}
-                </div>
-                <div className="text-xs text-yellow-300">Available</div>
-              </div>
-              <div className="text-center p-3 bg-purple-900/30 rounded-lg border border-purple-500/30">
-                <div className="text-lg font-bold text-purple-400">
-                  {tasks.reduce((sum, task) => sum + (task.rewardPoints * (task.completionCount || 0)), 0)}
-                </div>
-                <div className="text-xs text-purple-300">Points Distributed</div>
-              </div>
-            </div>
-            
-            {/* Quest Status Indicator */}
-            {tasks.some(task => (task.remainingSlots || task.maxCompletions) <= 0) && (
-              <div className="mt-4 p-3 bg-orange-900/30 border border-orange-500/30 rounded-lg">
-                <p className="text-orange-200 text-sm font-medium">
-                  🎯 This quest has completed tasks! Completed tasks are shown below with reduced opacity to indicate they're full but still show activity.
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
 
       {/* Epic Mission List */}
       <div className="mb-8">

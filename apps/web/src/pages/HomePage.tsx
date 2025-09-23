@@ -264,13 +264,15 @@ export function HomePage() {
       console.log("🏠 Quest filtering results:", {
         total: allQuestData.length,
         available: availableQuests.length,
-        completed: completedQuests.length
+        completed: completedQuests.length,
+        availableQuests: availableQuests.map(q => ({ id: q.id, title: q.title, spotsLeft: q.spotsLeft })),
+        completedQuests: completedQuests.map(q => ({ id: q.id, title: q.title, spotsLeft: q.spotsLeft }))
       });
       
-      // Show available quests first, then completed ones if we need more
-      const questsToShow = availableQuests.length >= 3 
-        ? availableQuests.slice(0, 3)
-        : [...availableQuests, ...completedQuests].slice(0, 3);
+      // Only show available quests, never show completed ones on landing page
+      const questsToShow = availableQuests.slice(0, 3);
+      
+      console.log("🏠 Final quests to show:", questsToShow.map(q => ({ id: q.id, title: q.title, spotsLeft: q.spotsLeft })));
       
       setQuestData(questsToShow);
     } catch (error) {
