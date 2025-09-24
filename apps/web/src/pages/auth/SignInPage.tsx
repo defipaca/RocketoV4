@@ -17,6 +17,7 @@ export function SignInPage() {
   
   // Get redirect URL from query params
   const redirectUrl = searchParams.get('redirect');
+  const roleParam = searchParams.get('role');
 
   // Check if user is already signed in and redirect them
   useEffect(() => {
@@ -39,9 +40,14 @@ export function SignInPage() {
 
   // Set initial role in localStorage when component mounts
   React.useEffect(() => {
+    // Pre-select role based on URL parameter
+    if (roleParam === "startup_unverified") {
+      setSelectedRole("startup_unverified");
+      console.log("SignInPage: Pre-selecting startup role from URL parameter");
+    }
     localStorage.setItem("selectedRole", selectedRole);
     console.log("SignInPage: Initial role set to:", selectedRole);
-  }, []);
+  }, [roleParam]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">

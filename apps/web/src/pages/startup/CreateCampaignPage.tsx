@@ -80,6 +80,18 @@ const questTemplates = [
   },
   {
     id: 6,
+    title: "Visit our website",
+    description: "Check out our website and explore our content",
+    verification: "simple" as const,
+    rewardAmount: 30,
+    cashAmount: 3,
+    category: "Website",
+    icon: "🌐",
+    autoVerify: true,
+    verificationQuestion: "Have you visited our website?"
+  },
+  {
+    id: 7,
     title: "Subscribe to newsletter",
     description: "Subscribe to our newsletter for updates",
     verification: "simple" as const,
@@ -91,7 +103,7 @@ const questTemplates = [
     verificationQuestion: "Have you subscribed to our newsletter?"
   },
   {
-    id: 7,
+    id: 8,
     title: "Custom Quest",
     description: "Create your own custom quest",
     verification: "simple" as const,
@@ -509,13 +521,13 @@ export function CreateCampaignPage() {
         {/* Template Selection */}
         <div className="mb-8">
           <h2 className="text-xl font-semibold text-white mb-4">Choose a Template</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {questTemplates.map((template) => (
               <button
                 key={template.id}
                 type="button"
                 onClick={() => handleTemplateSelect(template.id)}
-                className={`p-4 rounded-xl border text-left transition-all hover:scale-105 ${
+                className={`p-4 rounded-xl border text-left transition-all hover:scale-105 touch-manipulation min-h-[120px] ${
                   questData.selectedTemplate === template.id
                     ? 'border-blue-500 bg-blue-900/20 text-blue-300 ring-2 ring-blue-500/20'
                     : 'border-gray-600 bg-gray-800 text-gray-300 hover:border-gray-500 hover:bg-gray-700'
@@ -636,6 +648,23 @@ export function CreateCampaignPage() {
                           value={questData.productUrl}
                           onChange={(e) => updateQuestData('productUrl', e.target.value)}
                           placeholder="https://yourproduct.com"
+                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    {/* Website URL for website visit quests */}
+                    {questData.selectedTemplate === 6 && (
+                      <div className="mb-4">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">
+                          Website URL *
+                        </label>
+                        <Input
+                          type="url"
+                          value={questData.productUrl}
+                          onChange={(e) => updateQuestData('productUrl', e.target.value)}
+                          placeholder="https://yourwebsite.com"
                           className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
                           required
                         />
@@ -806,6 +835,8 @@ export function CreateCampaignPage() {
                           min="1"
                           max="1000"
                           className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
                         />
                       </div>
                       <div>
@@ -819,6 +850,8 @@ export function CreateCampaignPage() {
                           min="1"
                           max="1000"
                           className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
                         />
                       </div>
                     </div>

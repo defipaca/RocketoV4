@@ -461,6 +461,8 @@ export function HomePage() {
   };
 
   const handlePricingAction = (action: string, planName: string, price: string) => {
+    console.log("🔧 handlePricingAction called:", { action, planName, price, user: user ? { id: user.id, role: user.role, clerkRole: user.clerkRole } : null });
+    
     trackClick('pricing_plan_click', {
       plan: planName,
       price: price,
@@ -470,23 +472,31 @@ export function HomePage() {
 
     switch (action) {
       case 'signup':
+        console.log("🚀 Navigating to /auth/signup");
         navigate("/auth/signup");
         break;
       case 'og_lifetime':
+        console.log("🚀 OG Lifetime action triggered");
         if (user) {
+          console.log("👤 User found:", { id: user.id, role: user.role, clerkRole: user.clerkRole });
           // Check if user has startup role, if not redirect to signup with proper redirect
-          if (user.role === "startup_unverified" || user.role === "startup_verified") {
+          const userRole = user.role || user.clerkRole;
+          if (userRole === "startup_unverified" || userRole === "startup_verified") {
+            console.log("🚀 User has startup role, navigating to subscription page");
             navigate("/startup/subscribe?plan=og_lifetime");
           } else {
             // User is logged in but not a startup, redirect to signup with proper redirect
-            navigate("/auth/signup?redirect=/startup/subscribe?plan=og_lifetime");
+            console.log("🚀 User doesn't have startup role, redirecting to signup with redirect");
+            navigate("/auth/signup?redirect=/startup/subscribe?plan=og_lifetime&role=startup_unverified");
           }
         } else {
-          navigate("/auth/signup?redirect=/startup/subscribe?plan=og_lifetime");
+          console.log("🚀 No user found, redirecting to signup with redirect");
+          navigate("/auth/signup?redirect=/startup/subscribe?plan=og_lifetime&role=startup_unverified");
         }
         break;
       case 'waitlist':
         // For now, redirect to signup with waitlist flag
+        console.log("🚀 Navigating to signup with waitlist flag");
         navigate("/auth/signup?waitlist=enterprise");
         break;
       default:

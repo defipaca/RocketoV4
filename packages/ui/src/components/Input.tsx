@@ -29,6 +29,7 @@ export function Input({
           block w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 
           placeholder-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 
           focus:ring-blue-500 transition-colors duration-200
+          text-base min-h-[44px] touch-manipulation
           ${error ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
           ${className}
         `}
@@ -73,6 +74,7 @@ export function Textarea({
           block w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 
           placeholder-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 
           focus:ring-blue-500 transition-colors duration-200 resize-vertical
+          text-base min-h-[44px] touch-manipulation
           ${error ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
           ${className}
         `}

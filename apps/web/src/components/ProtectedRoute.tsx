@@ -38,8 +38,10 @@ export function ProtectedRoute({ children, roles }: ProtectedRouteProps) {
   }
 
   const userClerkRole = authUser.clerkRole;
-  console.log("User clerk role determined:", userClerkRole);
-  console.log("Required roles:", roles);
+  console.log("🔧 ProtectedRoute - User clerk role determined:", userClerkRole);
+  console.log("🔧 ProtectedRoute - Required roles:", roles);
+  console.log("🔧 ProtectedRoute - Auth user:", { id: authUser.id, role: authUser.role, clerkRole: authUser.clerkRole });
+  console.log("🔧 ProtectedRoute - Current path:", window.location.pathname);
 
   // Check if user has required role
   if (roles && roles.length > 0) {
@@ -63,7 +65,7 @@ export function ProtectedRoute({ children, roles }: ProtectedRouteProps) {
 
     if (!hasAccess) {
       console.log(
-        "User does not have required role. User role:",
+        "🔧 ProtectedRoute - User does not have required role. User role:",
         userClerkRole,
         "Required roles:",
         roles
@@ -72,14 +74,20 @@ export function ProtectedRoute({ children, roles }: ProtectedRouteProps) {
       switch (userClerkRole) {
         case "startup_unverified":
         case "startup_verified":
+          console.log("🔧 ProtectedRoute - Redirecting startup user to /startup");
           return <Navigate to="/startup" replace />;
         case "admin":
+          console.log("🔧 ProtectedRoute - Redirecting admin user to /admin");
           return <Navigate to="/admin" replace />;
         case "community":
+          console.log("🔧 ProtectedRoute - Redirecting community user to /community");
           return <Navigate to="/community" replace />;
         default:
+          console.log("🔧 ProtectedRoute - Redirecting unknown role to /");
           return <Navigate to="/" replace />;
       }
+    } else {
+      console.log("🔧 ProtectedRoute - User has access, rendering children");
     }
   }
 

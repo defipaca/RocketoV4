@@ -14,6 +14,12 @@ export function SubscribePage() {
   const [startupLoading, setStartupLoading] = useState(true);
   const selectedPlan = searchParams.get('plan') || 'starter';
 
+  console.log("🔧 SubscribePage loaded:", { 
+    user: user ? { id: user.id, role: user.role, clerkRole: user.clerkRole } : null, 
+    selectedPlan,
+    searchParams: Object.fromEntries(searchParams.entries())
+  });
+
   useEffect(() => {
     (async () => {
       if (!user) return;

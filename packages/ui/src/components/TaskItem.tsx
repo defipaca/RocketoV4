@@ -33,7 +33,7 @@ export function TaskItem({
     const instructions = task.instructionsMd.toLowerCase();
     
     // Extract URLs from markdown instructions using regex
-    const urlRegex = /(https?:\/\/[^\s\)]+)/g;
+    const urlRegex = /(https?:\/\/[^\s)]+)/g;
     const urls = instructions.match(urlRegex);
     
     if (urls && urls.length > 0) {
