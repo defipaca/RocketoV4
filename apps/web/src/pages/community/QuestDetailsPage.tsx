@@ -46,6 +46,17 @@ export function QuestDetailsPage() {
     }
   }, [id, user]);
 
+  // Auto-refresh quest stats every 30 seconds to keep counters live
+  useEffect(() => {
+    if (!id || !tasks.length) return;
+
+    const interval = setInterval(() => {
+      refreshQuestStats();
+    }, 30000); // 30 seconds
+
+    return () => clearInterval(interval);
+  }, [id, tasks.length]);
+
   const refreshQuestStats = async () => {
     if (!id || !tasks.length) return;
     
@@ -55,16 +66,29 @@ export function QuestDetailsPage() {
       const completionCounts = await campaignsService.getTaskCompletionCounts(taskIds);
       
       // Update tasks with new completion counts
-      const updatedTasks = tasks.map(task => ({
-        ...task,
-        completionCount: completionCounts[task.id] || 0,
-        remainingSlots: Math.max(0, task.maxCompletions - (completionCounts[task.id] || 0))
-      }));
+      const updatedTasks = tasks.map(task => {
+        const completedCount = completionCounts[task.id] || 0;
+        const remainingSlots = Math.max(0, task.maxCompletions - completedCount);
+        
+        console.log(`Task ${task.id}: ${completedCount}/${task.maxCompletions} completed, ${remainingSlots} remaining`);
+        
+        return {
+          ...task,
+          completionCount: completedCount,
+          remainingSlots: remainingSlots
+        };
+      });
       
       setTasks(updatedTasks);
-      console.log("✅ Quest stats refreshed");
+      console.log("✅ Quest stats refreshed:", {
+        totalTasks: updatedTasks.length,
+        totalCompleted: Object.values(completionCounts).reduce((sum, count) => sum + count, 0),
+        totalSlots: updatedTasks.reduce((sum, task) => sum + task.maxCompletions, 0),
+        remainingSlots: updatedTasks.reduce((sum, task) => sum + task.remainingSlots, 0)
+      });
     } catch (error) {
       console.error("Failed to refresh quest stats:", error);
+      // Don't throw error, just log it to avoid breaking the UI
     }
   };
 

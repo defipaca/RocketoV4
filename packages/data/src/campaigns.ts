@@ -569,28 +569,36 @@ async deleteTask(taskId: string): Promise<void> {
     try {
       const { data, error } = await supabase
         .from("submissions")
-        .select("task_id")
+        .select("task_id, status")
         .in("task_id", taskIds)
         .eq("status", "approved");
 
       if (error) {
         console.error("Failed to get task completion counts:", error);
-        return {};
+        // Return zero counts for all tasks instead of empty object
+        const counts: Record<string, number> = {};
+        taskIds.forEach(taskId => counts[taskId] = 0);
+        return counts;
       }
 
-      // Count submissions per task
+      // Count approved submissions per task
       const counts: Record<string, number> = {};
       taskIds.forEach(taskId => counts[taskId] = 0);
       
       data?.forEach(submission => {
-        counts[submission.task_id] = (counts[submission.task_id] || 0) + 1;
+        if (submission.status === "approved") {
+          counts[submission.task_id] = (counts[submission.task_id] || 0) + 1;
+        }
       });
 
       console.log("📊 Task completion counts:", counts);
       return counts;
     } catch (error) {
       console.error("Failed to get task completion counts:", error);
-      return {};
+      // Return zero counts for all tasks instead of empty object
+      const counts: Record<string, number> = {};
+      taskIds.forEach(taskId => counts[taskId] = 0);
+      return counts;
     }
   }
 
@@ -941,7 +949,7 @@ async deleteTask(taskId: string): Promise<void> {
     }
   }
 
-  private async getAvailableQuestsFallback(userId: string): Promise<AvailableQuest[]> {
+  private async getAvailableQuestsFallback(_userId: string): Promise<AvailableQuest[]> {
     console.log("🔄 Using fallback method to get available quests");
     
     try {

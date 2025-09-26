@@ -81,10 +81,23 @@ export function HomePage() {
     // Update stats every 30 seconds with real data
     const interval = setInterval(async () => {
       try {
+        console.log('🔄 Updating live stats...');
         const freshStats = await metricsService.getSiteStats();
-        setStats(freshStats);
+        setStats(prevStats => {
+          // Only update if stats actually changed to avoid unnecessary re-renders
+          if (!prevStats || 
+              prevStats.totalMembers !== freshStats.totalMembers ||
+              prevStats.activeCampaigns !== freshStats.activeCampaigns ||
+              prevStats.verifiedStartups !== freshStats.verifiedStartups ||
+              prevStats.totalRewardsPaid !== freshStats.totalRewardsPaid) {
+            console.log('✅ Live stats updated:', freshStats);
+            return freshStats;
+          }
+          return prevStats;
+        });
       } catch (error) {
         console.warn('Failed to update live stats:', error);
+        // Don't clear the interval on error, keep trying
       }
     }, 30000);
     
@@ -180,8 +193,8 @@ export function HomePage() {
     try {
       const tasks = await campaignsService.getCampaignTasks(campaign.id);
       if (tasks.length === 0) {
-        // Fallback to a reasonable default if no tasks
-        return 50;
+        console.warn("No tasks found for campaign:", campaign.id);
+        return 0;
       }
       
       // Get completion counts for all tasks
@@ -192,22 +205,29 @@ export function HomePage() {
       const remainingSlots = tasks.reduce((sum, task) => {
         const completedCount = completionCounts[task.id] || 0;
         const remaining = Math.max(0, task.maxCompletions - completedCount);
+        console.log(`Task ${task.id}: ${completedCount}/${task.maxCompletions} completed, ${remaining} remaining`);
         return sum + remaining;
       }, 0);
       
+      const totalMaxSlots = tasks.reduce((sum, task) => sum + task.maxCompletions, 0);
+      const totalCompleted = Object.values(completionCounts).reduce((sum, count) => sum + count, 0);
+      
       console.log("📊 Campaign slots calculation:", {
         campaignId: campaign.id,
+        campaignTitle: campaign.title,
         tasks: tasks.length,
-        totalMaxSlots: tasks.reduce((sum, task) => sum + task.maxCompletions, 0),
+        totalMaxSlots,
+        totalCompleted,
         completionCounts,
-        remainingSlots
+        remainingSlots,
+        isQuestFull: remainingSlots <= 0
       });
       
       return remainingSlots;
     } catch (error) {
-      console.warn("Failed to get task slots for campaign:", campaign.id, error);
-      // Fallback to a reasonable default
-      return 50;
+      console.error("Failed to get task slots for campaign:", campaign.id, error);
+      // Return 0 instead of fallback to be more accurate
+      return 0;
     }
   };
 

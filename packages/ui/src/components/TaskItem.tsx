@@ -126,15 +126,17 @@ export function TaskItem({
   const remainingSlots = typeof task.remainingSlots === 'number' ? task.remainingSlots : task.maxCompletions;
   const isQuestFull = remainingSlots <= 0;
   
-  // Debug logging for quest status
-  console.log(`🔍 TaskItem ${task.id}:`, {
-    title: task.title,
-    maxCompletions: task.maxCompletions,
-    remainingSlots: task.remainingSlots,
-    calculatedRemainingSlots: remainingSlots,
-    isQuestFull,
-    submission: submission?.status
-  });
+  // Debug logging for quest status (only in development)
+  if (process.env.NODE_ENV === 'development') {
+    console.log(`🔍 TaskItem ${task.id}:`, {
+      title: task.title,
+      maxCompletions: task.maxCompletions,
+      remainingSlots: task.remainingSlots,
+      calculatedRemainingSlots: remainingSlots,
+      isQuestFull,
+      submission: submission?.status
+    });
+  }
 
   return (
     <div id={`task-${task.id}`} className="relative">
@@ -181,14 +183,14 @@ export function TaskItem({
                     <Award className="h-4 w-4 text-yellow-400" />
                     <span className="font-medium text-yellow-400">{task.rewardPoints} points</span>
                   </div>
-                  {task.maxCompletions && (
+                  {task.maxCompletions && task.maxCompletions > 0 && (
                     <div className="flex items-center gap-2">
                       <Clock className="h-4 w-4" />
                       <span className={isQuestFull ? "text-red-400 font-medium" : "text-gray-400"}>
                         {isQuestFull 
                           ? "🔴 Quest Full" 
                           : typeof task.remainingSlots === 'number' 
-                            ? `${task.remainingSlots} spots left` 
+                            ? `${Math.max(0, task.remainingSlots)} spots left` 
                             : `${task.maxCompletions} spots left`
                         }
                       </span>

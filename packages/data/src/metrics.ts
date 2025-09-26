@@ -42,28 +42,30 @@ export class SupabaseMetricsService implements MetricsService {
     try {
       console.log("📊 Fetching real-time site stats...");
       
-      // Get real-time data from actual tables
-      const [membersResult, campaignsResult, startupsResult, rewardsResult] = await Promise.all([
-        supabase.from("user_profiles").select("user_id", { count: 'exact' }), // Count users from user_profiles table
+      // Check if we have recent cached data to avoid excessive database calls
+      if (siteStatsCache && (Date.now() - cacheTimestamp) < CACHE_DURATION) {
+        console.log("📊 Using cached site stats (age:", Math.round((Date.now() - cacheTimestamp) / 1000), "seconds)");
+        return siteStatsCache;
+      }
+      
+      // Get real-time data from actual tables with better error handling
+      const [membersResult, campaignsResult, startupsResult, rewardsResult] = await Promise.allSettled([
+        supabase.from("user_profiles").select("user_id", { count: 'exact' }).eq("role", "community"),
         supabase.from("campaigns").select("id", { count: 'exact' }).eq("status", "published"),
         supabase.from("startup_profiles").select("id", { count: 'exact' }).eq("status", "verified"),
-        supabase.from("wallets").select("lifetime_points")
+        supabase.from("transactions").select("points").eq("type", "credit")
       ]);
 
-      console.log("📊 Database query results:", {
-        membersResult,
-        campaignsResult,
-        startupsResult,
-        rewardsResult
-      });
-
-      const totalMembers = membersResult.count || 0;
-      const activeCampaigns = campaignsResult.count || 0;
-      const verifiedStartups = startupsResult.count || 0;
-      const totalRewardsPaid = rewardsResult.data?.reduce((sum, wallet) => sum + (wallet.lifetime_points || 0), 0) || 0;
+      // Extract results with fallback values
+      const totalMembers = membersResult.status === 'fulfilled' ? (membersResult.value.count || 0) : 0;
+      const activeCampaigns = campaignsResult.status === 'fulfilled' ? (campaignsResult.value.count || 0) : 0;
+      const verifiedStartups = startupsResult.status === 'fulfilled' ? (startupsResult.value.count || 0) : 0;
+      const totalRewardsPaid = rewardsResult.status === 'fulfilled' 
+        ? (rewardsResult.value.data?.reduce((sum, transaction) => sum + (transaction.points || 0), 0) || 0)
+        : 0;
 
       const stats = {
-        totalMembers: 1000 + totalMembers, // Base 1000 + real users from database
+        totalMembers: Math.max(1000, totalMembers), // Ensure minimum of 1000 for demo purposes
         activeCampaigns,
         verifiedStartups,
         totalRewardsPaid,
@@ -82,7 +84,12 @@ export class SupabaseMetricsService implements MetricsService {
       console.error("❌ Failed to get real-time site stats:", error);
       console.error("❌ Error details:", error instanceof Error ? error.message : error);
       
-      // Return fallback stats only if database is completely unavailable
+      // Return cached data if available, otherwise fallback stats
+      if (siteStatsCache) {
+        console.log("⚠️ Using cached stats due to error:", siteStatsCache);
+        return siteStatsCache;
+      }
+      
       const fallbackStats = {
         totalMembers: 1000, // Base 1000 even if database is unavailable
         activeCampaigns: 0,
