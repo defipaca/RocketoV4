@@ -65,7 +65,7 @@ export class SupabaseMetricsService implements MetricsService {
         : 0;
 
       const stats = {
-        totalMembers: Math.max(1000, totalMembers), // Ensure minimum of 1000 for demo purposes
+        totalMembers: 1000 + totalMembers, // Base 1000 + real users from database
         activeCampaigns,
         verifiedStartups,
         totalRewardsPaid,
