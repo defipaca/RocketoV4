@@ -498,17 +498,8 @@ export function HomePage() {
       case 'og_lifetime':
         console.log("🚀 OG Lifetime action triggered");
         if (user) {
-          console.log("👤 User found:", { id: user.id, role: user.role, clerkRole: user.clerkRole });
-          // Check if user has startup role, if not redirect to signup with proper redirect
-          const userRole = user.role || user.clerkRole;
-          if (userRole === "startup_unverified" || userRole === "startup_verified") {
-            console.log("🚀 User has startup role, navigating to subscription page");
-            navigate("/startup/subscribe?plan=og_lifetime");
-          } else {
-            // User is logged in but not a startup, redirect to signup with proper redirect
-            console.log("🚀 User doesn't have startup role, redirecting to signup with redirect");
-            navigate("/auth/signup?redirect=/startup/subscribe?plan=og_lifetime&role=startup_unverified");
-          }
+          console.log("👤 User found, navigating to subscription page");
+          navigate("/startup/subscribe?plan=og_lifetime");
         } else {
           console.log("🚀 No user found, redirecting to signup with redirect");
           navigate("/auth/signup?redirect=/startup/subscribe?plan=og_lifetime&role=startup_unverified");

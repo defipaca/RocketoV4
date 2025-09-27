@@ -272,8 +272,17 @@ function App() {
                       <Route path="campaigns/:id/edit" element={<EditCampaignPage />} />
                       <Route path="campaigns/:id/submissions" element={<ViewSubmissionsPage />} />
                       <Route path="wallet" element={<StartupWalletPage />} />
-                      <Route path="subscribe" element={<SubscribePage />} />
                     </Route>
+                    
+                    {/* Subscription page - accessible to all authenticated users */}
+                    <Route 
+                      path="startup/subscribe" 
+                      element={
+                        <ProtectedRoute roles={["community", "startup_unverified", "startup_verified", "admin"]}>
+                          <SubscribePage />
+                        </ProtectedRoute>
+                      } 
+                    />
 
                     {/* Admin routes */}
                     <Route

@@ -6,7 +6,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
 export function SubscribePage() {
-  const { user } = useAuth();
+  const { user, updateUserRole } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
@@ -20,6 +20,14 @@ export function SubscribePage() {
     selectedPlan,
     searchParams: Object.fromEntries(searchParams.entries())
   });
+
+  // Auto-assign startup role if user doesn't have it
+  useEffect(() => {
+    if (user && user.clerkRole !== "startup_unverified" && user.clerkRole !== "startup_verified") {
+      console.log("🔧 User doesn't have startup role, auto-assigning startup_unverified");
+      updateUserRole("startup_unverified");
+    }
+  }, [user, updateUserRole]);
 
   useEffect(() => {
     (async () => {
