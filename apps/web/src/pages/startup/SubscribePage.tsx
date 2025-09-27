@@ -154,7 +154,7 @@ export function SubscribePage() {
         <div className="flex justify-center">
           <div className="max-w-md w-full">
             {plans.map((plan) => (
-              <Card key={plan.id} className={`relative ${plan.popular ? 'ring-2 ring-emerald-500 scale-105' : ''} bg-gray-800 border-gray-700`}>
+              <Card key={plan.id} className={`relative ${plan.popular ? 'ring-2 ring-emerald-500 scale-105' : ''} bg-gray-800 border-gray-700 flex flex-col h-full`}>
                 {plan.popular && (
                   <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                     <div className="flex items-center gap-2 px-4 py-1 bg-emerald-500 rounded-full">
@@ -164,7 +164,7 @@ export function SubscribePage() {
                   </div>
                 )}
               
-              <CardContent className="p-8">
+              <CardContent className="p-8 flex flex-col h-full">
                 <div className="text-center mb-6">
                   <h3 className="text-xl font-bold text-white mb-2">{plan.name}</h3>
                   <div className="flex items-baseline justify-center gap-1 mb-2">
@@ -190,7 +190,7 @@ export function SubscribePage() {
                   </div>
                 </div>
 
-                <ul className="space-y-3 mb-8">
+                <ul className="space-y-3 mb-8 flex-grow">
                   {plan.features.map((feature, index) => (
                     <li key={index} className="flex items-center gap-3">
                       <CheckCircle className="h-5 w-5 text-emerald-400 flex-shrink-0" />
@@ -199,29 +199,31 @@ export function SubscribePage() {
                   ))}
                 </ul>
 
-                <Button 
-                  onClick={() => handleSubscribe(plan.id, plan.priceId)}
-                  disabled={loading || !startupId || plan.slotsLeft <= 0}
-                  className={`w-full py-3 font-semibold ${
-                    plan.popular 
-                      ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500' 
-                      : 'bg-blue-600 hover:bg-blue-500'
-                  } ${!startupId || plan.slotsLeft <= 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
-                >
-                  {loading ? 'Processing...' : 
-                   !startupId ? 'Create Profile First' : 
-                   plan.slotsLeft <= 0 ? 'Sold Out' :
-                   `Secure Your OG Access - $${plan.price}`}
-                </Button>
+                <div className="mt-auto">
+                  <Button 
+                    onClick={() => handleSubscribe(plan.id, plan.priceId)}
+                    disabled={loading || !startupId || plan.slotsLeft <= 0}
+                    className={`w-full py-4 font-semibold ${
+                      plan.popular 
+                        ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500' 
+                        : 'bg-blue-600 hover:bg-blue-500'
+                    } ${!startupId || plan.slotsLeft <= 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  >
+                    {loading ? 'Processing...' : 
+                     !startupId ? 'Create Profile First' : 
+                     plan.slotsLeft <= 0 ? 'Sold Out' :
+                     `Secure Your OG Access - $${plan.price}`}
+                  </Button>
 
-                {plan.popular && (
-                  <div className="text-center mt-4">
-                    <div className="flex items-center justify-center gap-2 text-emerald-400 text-sm">
-                      <Star className="h-4 w-4" />
-                      <span>Limited time beta pricing</span>
+                  {plan.popular && (
+                    <div className="text-center mt-4">
+                      <div className="flex items-center justify-center gap-2 text-emerald-400 text-sm">
+                        <Star className="h-4 w-4" />
+                        <span>Limited time beta pricing</span>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </CardContent>
             </Card>
             ))}

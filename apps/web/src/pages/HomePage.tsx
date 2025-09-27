@@ -1035,7 +1035,7 @@ export function HomePage() {
             ].map((plan, index) => (
               <div
                 key={index}
-                className={`p-8 bg-gray-800/40 backdrop-blur-sm rounded-2xl border transition-all duration-300 hover:bg-gray-800/60 ${
+                className={`p-8 bg-gray-800/40 backdrop-blur-sm rounded-2xl border transition-all duration-300 hover:bg-gray-800/60 flex flex-col h-full ${
                   plan.popular
                     ? "border-emerald-500/50 ring-2 ring-emerald-500/20 scale-105"
                     : "border-gray-700/50 hover:border-gray-600"
@@ -1069,7 +1069,7 @@ export function HomePage() {
                   )}
                   <p className="text-gray-300 text-sm">{plan.description}</p>
                 </div>
-                <ul className="space-y-4 mb-8">
+                <ul className="space-y-4 mb-8 flex-grow">
                   {plan.features.map((feature, featureIndex) => (
                     <li key={featureIndex} className="flex items-center gap-3">
                       <CheckCircle className="h-5 w-5 text-emerald-400 flex-shrink-0" />
@@ -1077,17 +1077,19 @@ export function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <Button
-                  size="lg"
-                  onClick={() => handlePricingAction(plan.action, plan.name, plan.price)}
-                  className={`w-full py-3 font-semibold rounded-xl transition-all duration-300 ${
-                    plan.popular
-                      ? "bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white shadow-lg hover:shadow-xl"
-                      : "bg-gray-700 hover:bg-gray-600 text-white border border-gray-600"
-                  }`}
-                >
-                  {plan.buttonText}
-                </Button>
+                <div className="mt-auto">
+                  <Button
+                    size="lg"
+                    onClick={() => handlePricingAction(plan.action, plan.name, plan.price)}
+                    className={`w-full py-4 font-semibold rounded-xl transition-all duration-300 ${
+                      plan.popular
+                        ? "bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white shadow-lg hover:shadow-xl"
+                        : "bg-gray-700 hover:bg-gray-600 text-white border border-gray-600"
+                    }`}
+                  >
+                    {plan.buttonText}
+                  </Button>
+                </div>
               </div>
             ))}
           </div>

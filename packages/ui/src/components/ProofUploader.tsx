@@ -297,14 +297,20 @@ export function ProofUploader({
         )}
 
         <div className="flex gap-3 pt-4">
-          <Button type="button" variant="outline" onClick={onClose} className="flex-1">
+          <Button 
+            type="button" 
+            variant="outline" 
+            onClick={onClose} 
+            className="flex-1 py-3 font-medium border-gray-600 text-gray-300 hover:bg-gray-700 hover:border-gray-500"
+            disabled={loading}
+          >
             Cancel
           </Button>
           <Button 
             type="submit" 
             loading={loading}
             disabled={(!proofUrl && !proofText && !selectedFile && !uploadedImageUrl) || (collectEmail && !participantEmail)}
-            className="flex-1"
+            className="flex-1 py-3 font-medium bg-blue-600 hover:bg-blue-700 text-white"
           >
             {loading && selectedFile && !uploadedImageUrl ? 'Uploading...' : 'Submit Proof'}
           </Button>
