@@ -515,9 +515,15 @@ export function HomePage() {
         }
         break;
       case 'waitlist':
-        // For now, redirect to signup with waitlist flag
-        console.log("🚀 Navigating to signup with waitlist flag");
-        navigate("/auth/signup?waitlist=enterprise");
+        // Scroll to the footer mailing list section
+        console.log("🚀 Scrolling to waitlist section");
+        const footerElement = document.querySelector('footer');
+        if (footerElement) {
+          footerElement.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          // Fallback: scroll to bottom of page
+          window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
         break;
       default:
         navigate("/auth/signup");

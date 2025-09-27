@@ -13,6 +13,7 @@ export function SubscribePage() {
   const [startupId, setStartupId] = useState<string | null>(null);
   const [startupLoading, setStartupLoading] = useState(true);
   const selectedPlan = searchParams.get('plan') || 'starter';
+  const isSuccess = searchParams.get('success') === 'subscription';
 
   console.log("🔧 SubscribePage loaded:", { 
     user: user ? { id: user.id, role: user.role, clerkRole: user.clerkRole } : null, 
@@ -63,7 +64,7 @@ export function SubscribePage() {
         startupId,
         planId,
         priceId,
-        successUrl: window.location.origin + "/startup?success=subscription",
+        successUrl: window.location.origin + "/startup/subscribe?success=subscription",
         cancelUrl: window.location.href,
       });
       console.log("✅ Checkout session created:", session);
@@ -129,6 +130,14 @@ export function SubscribePage() {
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-white mb-2">OG Lifetime Access</h1>
           <p className="text-gray-300">Limited to 100 slots - Secure your lifetime access now</p>
+          
+          {isSuccess && (
+            <div className="mt-4 p-4 bg-green-900/30 border border-green-500/30 rounded-lg">
+              <p className="text-green-300 text-sm">
+                🎉 <strong>Subscription Successful!</strong> Welcome to the OG community. Your lifetime access is now active.
+              </p>
+            </div>
+          )}
           
           <div className="mt-4 p-3 bg-green-900/30 border border-green-500/30 rounded-lg">
             <p className="text-green-300 text-sm">
