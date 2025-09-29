@@ -401,6 +401,7 @@ export function ViewSubmissionsPage() {
                     <tr className="border-b border-gray-700">
                       <th className="text-left py-3 px-4 text-gray-300">Task</th>
                       <th className="text-left py-3 px-4 text-gray-300">User ID</th>
+                      <th className="text-left py-3 px-4 text-gray-300">Email</th>
                       <th className="text-left py-3 px-4 text-gray-300">Proof</th>
                       <th className="text-left py-3 px-4 text-gray-300">Status</th>
                       <th className="text-left py-3 px-4 text-gray-300">Submitted</th>
@@ -424,9 +425,15 @@ export function ViewSubmissionsPage() {
                             <div className="text-gray-300 text-sm">
                               {submission.userId}
                             </div>
-                            {submission.participantEmail && (
-                              <div className="text-blue-400 text-xs">
+                          </td>
+                          <td className="py-3 px-4">
+                            {submission.participantEmail ? (
+                              <div className="text-blue-400 text-sm">
                                 {submission.participantEmail}
+                              </div>
+                            ) : (
+                              <div className="text-gray-500 text-sm italic">
+                                No email
                               </div>
                             )}
                           </td>
