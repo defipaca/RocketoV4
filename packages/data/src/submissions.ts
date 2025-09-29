@@ -300,8 +300,6 @@ export class SupabaseSubmissions implements Submissions {
 
     if (error) throw new Error(error.message);
 
-    console.log("📊 Raw submissions data from database:", data);
-    console.log("📊 Sample submission with email:", data.find(item => item.participant_email));
 
     return data.map((item) => ({
       id: item.id,
