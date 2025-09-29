@@ -643,14 +643,29 @@ export function CreateCampaignPage() {
                         <label className="block text-sm font-medium text-gray-300 mb-2">
                           Product/Website URL *
                         </label>
-                        <Input
-                          type="url"
-                          value={questData.productUrl}
-                          onChange={(e) => updateQuestData('productUrl', e.target.value)}
-                          placeholder="https://yourproduct.com"
-                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
-                          required
-                        />
+                        <div className="relative">
+                          <Input
+                            type="url"
+                            value={questData.productUrl}
+                            onChange={(e) => {
+                              let value = e.target.value;
+                              // Auto-add https://www. if user doesn't include protocol
+                              if (value && !value.match(/^https?:\/\//)) {
+                                value = `https://www.${value}`;
+                              }
+                              updateQuestData('productUrl', value);
+                            }}
+                            placeholder="yourproduct.com"
+                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 pl-20"
+                            required
+                          />
+                          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
+                            https://www.
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">
+                          💡 These details will be included in the quest description for participants
+                        </p>
                       </div>
                     )}
 
@@ -660,14 +675,29 @@ export function CreateCampaignPage() {
                         <label className="block text-sm font-medium text-gray-300 mb-2">
                           Website URL *
                         </label>
-                        <Input
-                          type="url"
-                          value={questData.productUrl}
-                          onChange={(e) => updateQuestData('productUrl', e.target.value)}
-                          placeholder="https://yourwebsite.com"
-                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
-                          required
-                        />
+                        <div className="relative">
+                          <Input
+                            type="url"
+                            value={questData.productUrl}
+                            onChange={(e) => {
+                              let value = e.target.value;
+                              // Auto-add https://www. if user doesn't include protocol
+                              if (value && !value.match(/^https?:\/\//)) {
+                                value = `https://www.${value}`;
+                              }
+                              updateQuestData('productUrl', value);
+                            }}
+                            placeholder="yourwebsite.com"
+                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 pl-20"
+                            required
+                          />
+                          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
+                            https://www.
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">
+                          💡 These details will be included in the quest description for participants
+                        </p>
                       </div>
                     )}
 
@@ -693,31 +723,61 @@ export function CreateCampaignPage() {
                         <label className="block text-sm font-medium text-gray-300 mb-2">
                           Discord Invite Link *
                         </label>
-                        <Input
-                          type="url"
-                          value={questData.discordInvite}
-                          onChange={(e) => updateQuestData('discordInvite', e.target.value)}
-                          placeholder="https://discord.gg/yourinvite"
-                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
-                          required
-                        />
+                        <div className="relative">
+                          <Input
+                            type="url"
+                            value={questData.discordInvite}
+                            onChange={(e) => {
+                              let value = e.target.value;
+                              // Auto-add https://discord.gg/ if user doesn't include protocol
+                              if (value && !value.match(/^https?:\/\//)) {
+                                value = `https://discord.gg/${value}`;
+                              }
+                              updateQuestData('discordInvite', value);
+                            }}
+                            placeholder="yourinvite"
+                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 pl-24"
+                            required
+                          />
+                          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
+                            https://discord.gg/
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">
+                          💡 These details will be included in the quest description for participants
+                        </p>
                       </div>
                     )}
 
                     {/* Newsletter URL for subscription quests */}
-                    {questData.selectedTemplate === 6 && (
+                    {questData.selectedTemplate === 7 && (
                       <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-300 mb-2">
                           Newsletter Signup URL *
                         </label>
-                        <Input
-                          type="url"
-                          value={questData.newsletterUrl}
-                          onChange={(e) => updateQuestData('newsletterUrl', e.target.value)}
-                          placeholder="https://yournewsletter.com/subscribe"
-                          className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
-                          required
-                        />
+                        <div className="relative">
+                          <Input
+                            type="url"
+                            value={questData.newsletterUrl}
+                            onChange={(e) => {
+                              let value = e.target.value;
+                              // Auto-add https://www. if user doesn't include protocol
+                              if (value && !value.match(/^https?:\/\//)) {
+                                value = `https://www.${value}`;
+                              }
+                              updateQuestData('newsletterUrl', value);
+                            }}
+                            placeholder="yournewsletter.com/subscribe"
+                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 pl-20"
+                            required
+                          />
+                          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
+                            https://www.
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">
+                          💡 These details will be included in the quest description for participants
+                        </p>
                       </div>
                     )}
 

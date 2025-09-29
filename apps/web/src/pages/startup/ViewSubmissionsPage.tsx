@@ -106,6 +106,8 @@ export function ViewSubmissionsPage() {
 
       setSubmissions(allSubmissions);
       console.log("📊 Loaded submissions:", allSubmissions.length);
+      console.log("📊 Submissions with emails:", allSubmissions.filter(s => s.participantEmail).length);
+      console.log("📊 Sample submission emails:", allSubmissions.filter(s => s.participantEmail).map(s => ({ id: s.id, email: s.participantEmail })));
     } catch (error) {
       console.error("Failed to load submissions:", error);
     }
@@ -121,6 +123,14 @@ export function ViewSubmissionsPage() {
       alert('No submissions to export');
       return;
     }
+
+    console.log("📊 CSV Export - Total submissions:", submissions.length);
+    console.log("📊 CSV Export - Submissions with emails:", submissions.filter(s => s.participantEmail).length);
+    console.log("📊 CSV Export - Sample data:", submissions.slice(0, 3).map(s => ({ 
+      id: s.id, 
+      email: s.participantEmail, 
+      hasEmail: !!s.participantEmail 
+    })));
 
     // Create CSV headers
     const headers = [

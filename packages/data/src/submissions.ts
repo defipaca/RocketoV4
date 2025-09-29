@@ -55,17 +55,22 @@ export class SupabaseSubmissions implements Submissions {
 
     // Collect email if campaign requires it and email was provided
     if (proof.email) {
+      console.log("📧 Email provided in submission:", proof.email);
       try {
         // Get campaign info to check if it collects emails
-        const { data: campaignData } = await supabase
+        const { data: campaignData, error: campaignError } = await supabase
           .from("tasks")
-          .select("campaign_id, campaigns!inner(collect_emails)")
+          .select("campaign_id, campaigns(collect_emails)")
           .eq("id", taskId)
           .single();
 
-        if (campaignData?.campaigns?.[0]?.collect_emails) {
+        console.log("📧 Campaign data for email collection:", campaignData);
+        console.log("📧 Campaign error:", campaignError);
+
+        if (campaignData?.campaigns && (campaignData.campaigns as any).collect_emails) {
+          console.log("📧 Campaign has email collection enabled, inserting email...");
           // Insert email collection record
-          await supabase
+          const { error: insertError } = await supabase
             .from("campaign_email_collections")
             .insert({
               campaign_id: campaignData.campaign_id,
@@ -74,12 +79,20 @@ export class SupabaseSubmissions implements Submissions {
               submission_id: data.id,
             });
           
-          console.log("📧 Email collected for campaign:", campaignData.campaign_id, "Email:", proof.email);
+          if (insertError) {
+            console.error("📧 Failed to insert email collection:", insertError);
+          } else {
+            console.log("📧 Email collected successfully for campaign:", campaignData.campaign_id, "Email:", proof.email);
+          }
+        } else {
+          console.log("📧 Campaign does not have email collection enabled");
         }
       } catch (emailError) {
-        console.warn("Failed to collect email:", emailError);
+        console.warn("📧 Failed to collect email:", emailError);
         // Don't fail the submission if email collection fails
       }
+    } else {
+      console.log("📧 No email provided in submission");
     }
 
     // Beta mode: Auto-approve ALL submissions for frictionless experience
@@ -298,6 +311,7 @@ export class SupabaseSubmissions implements Submissions {
       reviewNote: item.review_note,
       createdAt: new Date(item.created_at),
       reviewedAt: item.reviewed_at ? new Date(item.reviewed_at) : undefined,
+      participantEmail: item.participant_email,
     }));
   }
 

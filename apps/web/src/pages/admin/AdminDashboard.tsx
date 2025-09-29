@@ -81,9 +81,9 @@ export function AdminDashboard() {
   const [selectedFeedback, setSelectedFeedback] = useState<any>(null);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   
-  // Project modal state
-  const [selectedProject, setSelectedProject] = useState<StartupProfile | null>(null);
-  const [showProjectModal, setShowProjectModal] = useState(false);
+  // Project modal state (for future use)
+  // const [selectedProject, setSelectedProject] = useState<StartupProfile | null>(null);
+  // const [showProjectModal, setShowProjectModal] = useState(false);
   
   const [adminStats, setAdminStats] = useState<AdminStats>({
     totalUsers: 0,
@@ -151,6 +151,13 @@ export function AdminDashboard() {
       setAllStartups(allStartupsData);
       setAllCampaigns(allCampaignsData);
       setAllSubmissions(allSubmissionsData);
+      
+      // Debug logging for loaded data
+      console.log('📊 Admin data loaded:');
+      console.log('  - Startups:', allStartupsData.length);
+      console.log('  - Campaigns:', allCampaignsData.length);
+      console.log('  - Submissions:', allSubmissionsData.length);
+      console.log('  - Campaigns data:', allCampaignsData);
       setAllMailingList(mailingListData);
       setAllBetaFeedback(betaFeedbackData);
       setMailingListStats(mailingListStatsData);
@@ -273,14 +280,89 @@ export function AdminDashboard() {
   };
 
   const handleDeleteCampaign = async (campaignId: string) => {
+    console.log('🗑️ Delete campaign clicked:', campaignId);
+    
+    const campaign = allCampaigns.find(c => c.id === campaignId);
+    if (!campaign) {
+      console.error('Campaign not found:', campaignId);
+      return;
+    }
+    
+    const confirmed = window.confirm(
+      `Are you sure you want to delete the quest "${campaign.title}"?\n\nThis action cannot be undone and will remove all associated tasks and submissions.`
+    );
+    
+    if (!confirmed) {
+      console.log('Delete cancelled by user');
+      return;
+    }
+    
     try {
+      console.log('Deleting campaign:', campaign.title);
       await campaignsService.unpublishCampaign(campaignId);
-      alert('Campaign deleted successfully');
+      alert('Quest deleted successfully');
       loadAdminData();
     } catch (error) {
       console.error('Failed to delete campaign:', error);
-      alert('Failed to delete campaign');
+      alert('Failed to delete quest. Please try again.');
     }
+  };
+
+  const handleViewCampaign = (campaign: Campaign) => {
+    console.log('🔍 View campaign clicked:', campaign.title);
+    
+    const startup = allStartups.find(s => s.id === campaign.startupId);
+    const tasks = campaignTasks[campaign.id] || [];
+    const taskIds = tasks.map(task => task.id);
+    const submissions = allSubmissions.filter(s => taskIds.includes(s.taskId));
+    
+    const details = `Quest Details:
+    
+Title: ${campaign.title}
+Project: ${startup?.name || 'Unknown'}
+Status: ${campaign.status}
+Budget Points: ${campaign.budgetPoints}
+Tasks: ${tasks.length}
+Submissions: ${submissions.length}
+Created: ${campaign.createdAt.toLocaleDateString()}
+Updated: ${campaign.updatedAt.toLocaleDateString()}
+
+Summary: ${campaign.summary || 'No summary available'}
+
+Tasks:
+${tasks.map((task, index) => `${index + 1}. ${task.title} (${task.rewardPoints} points)`).join('\n') || 'No tasks available'}`;
+    
+    alert(details);
+  };
+
+  const handleEditCampaign = (campaign: Campaign) => {
+    console.log('🔧 Edit campaign clicked:', campaign.title);
+    
+    // For now, show campaign details in a modal-like alert
+    // In the future, this could navigate to a dedicated admin edit page
+    
+    const startup = allStartups.find(s => s.id === campaign.startupId);
+    const tasks = campaignTasks[campaign.id] || [];
+    
+    const editInfo = `Campaign Edit Options for "${campaign.title}":
+
+Current Details:
+- Project: ${startup?.name || 'Unknown'}
+- Status: ${campaign.status}
+- Budget Points: ${campaign.budgetPoints}
+- Tasks: ${tasks.length}
+- Created: ${campaign.createdAt.toLocaleDateString()}
+
+Available Actions:
+1. Change Status (Draft/Published/Closed)
+2. Update Budget Points
+3. Add/Remove Tasks
+4. Update Description
+
+Note: Full editing capabilities will be available in a future update.
+For now, you can view details and delete campaigns.`;
+    
+    alert(editInfo);
   };
 
   const downloadCampaignData = () => {
@@ -716,6 +798,16 @@ export function AdminDashboard() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="w-64"
                   />
+                  <Button 
+                    onClick={() => {
+                      console.log('🧪 Test button clicked!');
+                      alert('Test button is working!');
+                    }} 
+                    variant="outline"
+                    className="bg-green-600 hover:bg-green-700 text-white"
+                  >
+                    🧪 Test Button
+                  </Button>
                   <Button onClick={downloadCampaignData} variant="outline">
                     <Download className="h-4 w-4 mr-2" />
                     Export Quests
@@ -725,70 +817,123 @@ export function AdminDashboard() {
 
               <Card className="bg-gray-800 border-gray-700">
                 <CardContent className="p-0">
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-gray-700/50">
-                        <tr>
-                          <th className="text-left py-3 px-4 text-gray-300">Quest Title</th>
-                          <th className="text-left py-3 px-4 text-gray-300">Project</th>
-                          <th className="text-left py-3 px-4 text-gray-300">Status</th>
-                          <th className="text-left py-3 px-4 text-gray-300">Submissions</th>
-                          <th className="text-left py-3 px-4 text-gray-300">Points</th>
-                          <th className="text-left py-3 px-4 text-gray-300">Actions</th>
-                        </tr>
-                      </thead>
+                  {loading ? (
+                    <div className="p-8 text-center">
+                      <div className="flex flex-col items-center gap-4">
+                        <RefreshCw className="h-8 w-8 text-gray-400 animate-spin" />
+                        <span className="text-gray-400">Loading quest data...</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead className="bg-gray-700/50">
+                          <tr>
+                            <th className="text-left py-3 px-4 text-gray-300">Quest Title</th>
+                            <th className="text-left py-3 px-4 text-gray-300">Project</th>
+                            <th className="text-left py-3 px-4 text-gray-300">Status</th>
+                            <th className="text-left py-3 px-4 text-gray-300">Submissions</th>
+                            <th className="text-left py-3 px-4 text-gray-300">Points</th>
+                            <th className="text-left py-3 px-4 text-gray-300">Actions</th>
+                          </tr>
+                        </thead>
                       <tbody>
-                        {allCampaigns.map((campaign) => {
-                          const startup = allStartups.find(s => s.id === campaign.startupId);
-                          const tasks = campaignTasks[campaign.id] || [];
-                          const taskIds = tasks.map(task => task.id);
-                          const submissions = allSubmissions.filter(s => taskIds.includes(s.taskId)).length;
-                          
-                          // Debug logging for submission counts
-                          if (tasks.length > 0) {
-                            console.log(`📊 Campaign "${campaign.title}": ${tasks.length} tasks, ${submissions} submissions`);
-                          }
-                          return (
-                            <tr key={campaign.id} className="border-b border-gray-700 hover:bg-gray-700/50">
-                              <td className="py-3 px-4 text-white font-medium">{campaign.title}</td>
-                              <td className="py-3 px-4 text-gray-300">{startup?.name || 'Unknown'}</td>
-                              <td className="py-3 px-4">
-                                <Badge variant={campaign.status === 'published' ? 'success' : 'warning'}>
-                                  {campaign.status}
-                                </Badge>
-                              </td>
-                              <td className="py-3 px-4 text-white">
-                                {tasksLoading ? (
-                                  <span className="text-gray-400">Loading...</span>
-                                ) : (
-                                  <span className="font-medium">{submissions}</span>
-                                )}
-                              </td>
-                              <td className="py-3 px-4 text-white">{campaign.budgetPoints}</td>
-                              <td className="py-3 px-4">
-                                <div className="flex items-center gap-2">
-                                  <Button size="sm" variant="outline">
-                                    <Eye className="h-3 w-3" />
-                                  </Button>
-                                  <Button size="sm" variant="outline">
-                                    <Edit className="h-3 w-3" />
-                                  </Button>
-                                  <Button 
-                                    size="sm" 
-                                    variant="outline" 
-                                    className="text-red-400 border-red-400"
-                                    onClick={() => handleDeleteCampaign(campaign.id)}
-                                  >
-                                    <Trash2 className="h-3 w-3" />
-                                  </Button>
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
+                        {allCampaigns.length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="py-8 px-4 text-center text-gray-400">
+                              <div className="flex flex-col items-center gap-2">
+                                <Award className="h-8 w-8 text-gray-500" />
+                                <span>No quests found</span>
+                                <span className="text-sm">Create your first quest to get started</span>
+                              </div>
+                            </td>
+                          </tr>
+                        ) : (
+                          allCampaigns.map((campaign) => {
+                            const startup = allStartups.find(s => s.id === campaign.startupId);
+                            const tasks = campaignTasks[campaign.id] || [];
+                            const taskIds = tasks.map(task => task.id);
+                            const submissions = allSubmissions.filter(s => taskIds.includes(s.taskId)).length;
+                            
+                            // Debug logging for campaigns and buttons
+                            console.log(`📊 Rendering campaign: "${campaign.title}" (ID: ${campaign.id})`);
+                            console.log(`📊 Campaign data:`, { startup: startup?.name, tasks: tasks.length, submissions });
+                            
+                            // Debug logging for submission counts
+                            if (tasks.length > 0) {
+                              console.log(`📊 Campaign "${campaign.title}": ${tasks.length} tasks, ${submissions} submissions`);
+                            }
+                            return (
+                              <tr key={campaign.id} className="border-b border-gray-700 hover:bg-gray-700/50">
+                                <td className="py-3 px-4 text-white font-medium">{campaign.title}</td>
+                                <td className="py-3 px-4 text-gray-300">{startup?.name || 'Unknown'}</td>
+                                <td className="py-3 px-4">
+                                  <Badge variant={campaign.status === 'published' ? 'success' : 'warning'}>
+                                    {campaign.status}
+                                  </Badge>
+                                </td>
+                                <td className="py-3 px-4 text-white">
+                                  {tasksLoading ? (
+                                    <span className="text-gray-400">Loading...</span>
+                                  ) : (
+                                    <span className="font-medium">{submissions}</span>
+                                  )}
+                                </td>
+                                <td className="py-3 px-4 text-white">{campaign.budgetPoints}</td>
+                                <td className="py-3 px-4">
+                                  <div className="flex items-center gap-2">
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        console.log('🔍 View button clicked for campaign:', campaign.title);
+                                        handleViewCampaign(campaign);
+                                      }}
+                                      title="View quest details"
+                                      className="text-blue-400 border-blue-400 hover:bg-blue-400/10"
+                                    >
+                                      <Eye className="h-3 w-3" />
+                                    </Button>
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        console.log('🔧 Edit button clicked for campaign:', campaign.title);
+                                        handleEditCampaign(campaign);
+                                      }}
+                                      title="Edit quest"
+                                      className="text-yellow-400 border-yellow-400 hover:bg-yellow-400/10"
+                                    >
+                                      <Edit className="h-3 w-3" />
+                                    </Button>
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline" 
+                                      className="text-red-400 border-red-400 hover:bg-red-400/10"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        console.log('🗑️ Delete button clicked for campaign:', campaign.title);
+                                        handleDeleteCampaign(campaign.id);
+                                      }}
+                                      title="Delete quest"
+                                    >
+                                      <Trash2 className="h-3 w-3" />
+                                    </Button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
                       </tbody>
                     </table>
-                  </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
