@@ -557,18 +557,18 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* SEO-Optimized Main Heading */}
+            {/* Clean Community-Focused Branding */}
             <h1 className="text-3xl sm:text-4xl lg:text-7xl font-black text-white mb-4 leading-tight">
               <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent relative">
-                The Ultimate Gamified Traction Platform for Startups
-                <div className="absolute -top-2 sm:-top-4 -right-2 sm:-right-4 text-lg sm:text-2xl animate-pulse">🚀</div>
+                GROW WITH COMMUNITY
+                <div className="absolute -top-2 sm:-top-4 -right-2 sm:-right-4 text-lg sm:text-2xl animate-pulse">🤝</div>
               </span>
             </h1>
             
             <p className="text-base sm:text-lg lg:text-xl text-gray-300 max-w-3xl mx-auto mb-6 leading-relaxed px-4">
-              Join <span className="font-bold text-emerald-400">2,847+ community members</span> discovering innovative startups through gamified quests, earning rewards, and helping founders achieve <span className="font-bold text-cyan-400">product-market fit</span> faster.
+              The platform where <span className="font-bold text-emerald-400">communities discover</span> amazing projects, earn rewards & <span className="font-bold text-cyan-400">founders build</span> with real users.
               <br />
-              <span className="text-sm text-emerald-400 mt-2 block font-medium">🎯 Gamified User Acquisition • 💰 Earn Real Rewards • 🤝 Community-Driven Growth </span>
+              <span className="text-sm text-emerald-400 mt-2 block font-medium">💎 Discover Projects • Earn Rewards • Grow Together </span>
             </p>
 
             {/* Streamlined Action Buttons */}
@@ -642,7 +642,7 @@ export function HomePage() {
 
             <h2 className="text-3xl lg:text-4xl font-black text-white mb-4 leading-tight">
               <span className="bg-gradient-to-r from-cyan-400 via-emerald-400 to-teal-400 bg-clip-text text-transparent">
-                Live Startup Quests - Discover & Earn Rewards
+                Live Quests
               </span>
             </h2>
             
@@ -770,15 +770,15 @@ export function HomePage() {
               </span>
             </div>
             <h2 className="text-4xl lg:text-5xl font-bold text-white mb-8 leading-tight">
-              How Gamified Startup{" "}
+              How It{" "}
               <span className="bg-gradient-to-r from-emerald-400 via-blue-400 to-purple-400 bg-clip-text text-transparent relative">
-                Growth Works
+                Works
                 <Sparkles className="absolute -top-2 -right-2 h-5 w-5 text-yellow-400 animate-pulse" />
               </span>
             </h2>
             <p className="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto mb-8 leading-relaxed">
-              Where <span className="font-semibold text-emerald-400">community-driven discovery</span> meets{" "}
-              <span className="font-semibold text-blue-400">startup innovation</span> through gamified user acquisition and product validation.
+              Where <span className="font-semibold text-emerald-400">community discovery</span> meets{" "}
+              <span className="font-semibold text-blue-400">project innovation.</span>
             </p>
 
             {/* Process Benefits */}
@@ -790,34 +790,34 @@ export function HomePage() {
             {[
               {
                 step: "01",
-                title: "Startups Create Gamified Quests",
+                title: "Builders Create Quests",
                 description:
-                  "Founders design engaging discovery missions and beta testing tasks for early adopters to complete",
+                  "Projects design discovery missions for curious explorers",
                 icon: Rocket,
                 color: "blue",
                 gradient: "from-blue-500 to-blue-600",
               },
               {
                 step: "02",
-                title: "Community Discovers & Tests",
-                description: "Early adopters discover innovative products, provide feedback, and help validate startup ideas",
+                title: "Community Explores",
+                description: "Explorers discover new products and share feedback",
                 icon: CheckCircle,
                 color: "emerald",
                 gradient: "from-emerald-500 to-emerald-600",
               },
               {
                 step: "03",
-                title: "Valuable Insights Shared",
-                description: "Real user feedback and product validation data flows back to startups for rapid iteration",
+                title: "Insights Shared",
+                description: "Real feedback flows back to builders for improvement",
                 icon: Zap,
                 color: "purple",
                 gradient: "from-purple-500 to-purple-600",
               },
               {
                 step: "04",
-                title: "Mutual Growth & Rewards",
+                title: "Community Grows",
                 description:
-                  "Community members earn points and rewards, startups gain validated users and product insights",
+                  "Explorers earn points, builders gain users, everyone wins",
                 icon: Award,
                 color: "amber",
                 gradient: "from-amber-500 to-amber-600",
