@@ -113,6 +113,8 @@ export function ViewSubmissionsPage() {
 
       setSubmissions(allSubmissions);
       console.log("📊 Loaded submissions:", allSubmissions.length);
+      console.log("📊 First submission data:", allSubmissions[0]);
+      console.log("📊 Submission has email?", allSubmissions[0]?.participantEmail);
       console.log("📊 Submissions with emails:", allSubmissions.filter(s => s.participantEmail).length);
       console.log("📊 Sample submission emails:", allSubmissions.filter(s => s.participantEmail).map(s => ({ id: s.id, email: s.participantEmail })));
     } catch (error) {
