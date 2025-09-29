@@ -36,6 +36,13 @@ export function ViewSubmissionsPage() {
       // Load campaign details
       const campaignData = await campaignsService.getCampaign(campaignId);
       setCampaign(campaignData);
+      
+      console.log("🔍 Campaign data loaded:", {
+        id: campaignData?.id,
+        title: campaignData?.title,
+        collectEmails: campaignData?.collectEmails,
+        emailCollectionPurpose: campaignData?.emailCollectionPurpose
+      });
 
       // Check if user is the owner of this campaign
       if (campaignData && user) {
@@ -425,11 +432,32 @@ export function ViewSubmissionsPage() {
                             <div className="text-gray-300 text-sm">
                               {submission.userId}
                             </div>
-                            {submission.participantEmail && (
+                            {submission.participantEmail ? (
                               <div className="text-blue-400 text-xs">
                                 {submission.participantEmail}
                               </div>
+                            ) : (
+                              <div className="text-red-400 text-xs">
+                                No email collected
+                              </div>
                             )}
+                            {/* Debug info */}
+                            <div className="text-gray-500 text-xs">
+                              Debug: {JSON.stringify({ 
+                                hasEmail: !!submission.participantEmail, 
+                                email: submission.participantEmail,
+                                campaignCollectsEmails: campaign?.collectEmails 
+                              })}
+                            </div>
+                            <button 
+                              onClick={() => {
+                                console.log("🔍 Full submission data:", submission);
+                                console.log("🔍 Campaign data:", campaign);
+                              }}
+                              className="text-xs text-blue-400 hover:text-blue-300 underline"
+                            >
+                              Log Full Data
+                            </button>
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2">
