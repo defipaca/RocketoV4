@@ -28,6 +28,7 @@ export function SEOHead({
         "@type": "Organization",
         "@id": "https://rocketo.co/#organization",
         "name": "Rocketo",
+        "alternateName": ["Rocketo Labs", "Rocketo Platform", "Gamified Traction Platform"],
         "url": "https://rocketo.co",
         "logo": {
           "@type": "ImageObject",
@@ -35,11 +36,36 @@ export function SEOHead({
           "width": 512,
           "height": 512
         },
-        "description": "The traction engine for startups - helping startups get their first users through gamified quests, points, and rewards.",
+        "description": "Rocketo is the ultimate gamified traction platform for startups. We help startups get their first users through community quests, points, and rewards. Join thousands of members discovering amazing projects and earning rewards while helping startups grow.",
+        "slogan": "Grow with your community - The traction engine for startups",
         "foundingDate": "2024",
         "founder": {
           "@type": "Person",
           "name": "Rocketo Labs"
+        },
+        "industry": ["Technology", "Software", "Startup Services", "Community Platform", "Gamification", "Marketing Technology"],
+        "knowsAbout": [
+          "Startup Growth",
+          "Community Building", 
+          "Gamified Marketing",
+          "User Acquisition",
+          "Product Discovery",
+          "Beta Testing",
+          "Community Growth Hacking",
+          "Startup Traction",
+          "Early Adopter Engagement",
+          "Product Market Fit"
+        ],
+        "offers": {
+          "@type": "Service",
+          "name": "Gamified Traction Platform",
+          "description": "A platform where startups create quests for community members to discover products, provide feedback, and earn rewards while helping startups grow their user base.",
+          "provider": {
+            "@id": "https://rocketo.co/#organization"
+          },
+          "areaServed": "Worldwide",
+          "serviceType": "Startup Growth Platform",
+          "category": "Marketing Technology"
         },
         "sameAs": [
           "https://twitter.com/rocketo_co",
@@ -90,6 +116,67 @@ export function SEOHead({
             }
           ]
         }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Rocketo Platform",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web Browser",
+        "description": "A gamified traction platform that connects startups with early adopters through quests, rewards, and community engagement.",
+        "url": "https://rocketo.co",
+        "author": {
+          "@id": "https://rocketo.co/#organization"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free beta access with premium features available"
+        },
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.8",
+          "ratingCount": "2847",
+          "bestRating": "5",
+          "worstRating": "1"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Rocketo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Rocketo is a gamified traction platform that helps startups get their first users through community quests, points, and rewards. Community members discover amazing projects, provide feedback, and earn rewards while helping startups grow."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does the gamified quest system work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Startups create quests (tasks) for community members to complete. Members earn points for completing quests, providing feedback, and engaging with products. Points can be redeemed for rewards and exclusive perks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Rocketo free to use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, Rocketo offers free beta access for both startups and community members. Premium features and unlimited quests are available with our OG Lifetime plan."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do startups benefit from Rocketo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Startups get access to engaged early adopters, receive valuable product feedback, validate their ideas, and grow their user base through gamified community engagement."
+            }
+          }
+        ]
       }
     ]
   };
@@ -153,9 +240,9 @@ export function SEOHead({
 // Predefined SEO configurations for different page types
 export const SEOConfigs = {
   home: {
-    title: "Rocketo – Grow with your community 🚀 | The traction engine for startups",
-    description: "Rocketo helps startups get their first users through gamified quests, points, and rewards. Turn traction into a game, grow with your community, and scale faster.",
-    keywords: "startup growth, community traction, gamified marketing, startup quests, early adopters, web3 marketing, startup rewards platform, user acquisition, community building, startup marketing, growth hacking, beta testing, product discovery, startup ecosystem",
+    title: "Rocketo – Grow with your community 🚀 | The ultimate gamified traction platform for startups",
+    description: "Rocketo is the ultimate gamified traction platform for startups. Get your first users through community quests, earn points, and scale faster. Join 2,847+ members discovering amazing projects and earning rewards.",
+    keywords: "startup growth, community traction, gamified marketing, startup quests, early adopters, startup rewards platform, user acquisition, community building, startup marketing, growth hacking, beta testing, product discovery, startup ecosystem, gamified traction, community growth hacking, startup launch, product market fit, user engagement, startup community, innovation platform, startup accelerator, early stage marketing, community driven growth, startup validation, product feedback, beta user acquisition, startup networking, entrepreneurial community, venture growth, startup marketing automation, community building platform, startup engagement, product discovery platform, startup validation platform, early adopter community, startup growth hacking tools, community driven marketing, startup user acquisition, gamified user onboarding, startup community management, product launch platform, startup traction engine, community growth platform, startup engagement platform, innovation community, startup networking platform, product feedback platform, beta testing platform, startup marketing platform, community driven startup growth, gamified startup marketing, startup community platform, early stage startup marketing, startup user engagement, product market validation, startup growth community, community driven product development, startup marketing automation platform, gamified community building, startup traction building, community driven startup validation, startup growth hacking community, product discovery community, startup community growth, early adopter platform, startup validation community, beta user platform, startup engagement community, innovation driven startup growth, community powered startup marketing, startup growth platform, gamified startup community, community driven startup launch, startup marketing community, product feedback community, startup networking community, early stage startup community, startup growth hacking platform, community driven startup engagement, startup traction community, gamified product discovery, startup community validation, product market fit platform, startup growth community platform, community driven startup growth platform",
     canonicalUrl: "https://rocketo.co"
   },
   

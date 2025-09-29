@@ -1,0 +1,26 @@
+User-agent: *
+Allow: /
+
+# Optimize crawling for key pages
+Allow: /browse
+Allow: /community
+Allow: /auth/signup
+Allow: /auth/signin
+
+# Block admin and private areas
+Disallow: /admin/
+Disallow: /startup/
+Disallow: /api/
+Disallow: /_vercel/
+
+# Allow search engines to access static assets
+Allow: /images/
+Allow: /icons/
+Allow: /og-image.png
+Allow: /logo.png
+
+# Sitemap location
+Sitemap: https://rocketo.co/sitemap.xml
+
+# Crawl delay to be respectful
+Crawl-delay: 1

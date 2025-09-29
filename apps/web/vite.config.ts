@@ -23,14 +23,29 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true,
+        drop_debugger: true,
+      },
+    },
     rollupOptions: {
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom'],
           router: ['react-router-dom'],
           clerk: ['@clerk/clerk-react'],
+          ui: ['lucide-react'],
         },
+        // Optimize chunk sizes for better loading
+        chunkFileNames: 'assets/js/[name]-[hash].js',
+        entryFileNames: 'assets/js/[name]-[hash].js',
+        assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
       },
     },
+    // Enable compression for better performance
+    reportCompressedSize: true,
+    chunkSizeWarningLimit: 1000,
   },
 });

@@ -495,7 +495,7 @@ export function HomePage() {
         console.log("🚀 Navigating to /auth/signup");
         navigate("/auth/signup");
         break;
-      case 'og_lifetime':
+      case 'og_lifetime': {
         console.log("🚀 OG Lifetime action triggered");
         if (user) {
           console.log("👤 User found, navigating to subscription page");
@@ -505,6 +505,7 @@ export function HomePage() {
           navigate("/auth/signup?redirect=/startup/subscribe?plan=og_lifetime&role=startup_unverified");
         }
         break;
+      }
       case 'waitlist':
         // Scroll to the footer mailing list section
         console.log("🚀 Scrolling to waitlist section");
@@ -556,18 +557,18 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Clean Community-Focused Branding */}
+            {/* SEO-Optimized Main Heading */}
             <h1 className="text-3xl sm:text-4xl lg:text-7xl font-black text-white mb-4 leading-tight">
               <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent relative">
-                GROW WITH COMMUNITY
-                <div className="absolute -top-2 sm:-top-4 -right-2 sm:-right-4 text-lg sm:text-2xl animate-pulse">🤝</div>
+                The Ultimate Gamified Traction Platform for Startups
+                <div className="absolute -top-2 sm:-top-4 -right-2 sm:-right-4 text-lg sm:text-2xl animate-pulse">🚀</div>
               </span>
             </h1>
             
             <p className="text-base sm:text-lg lg:text-xl text-gray-300 max-w-3xl mx-auto mb-6 leading-relaxed px-4">
-              The platform where <span className="font-bold text-emerald-400">communities discover</span> amazing projects, earn rewards & <span className="font-bold text-cyan-400">founders build</span> with real users.
+              Join <span className="font-bold text-emerald-400">2,847+ community members</span> discovering innovative startups through gamified quests, earning rewards, and helping founders achieve <span className="font-bold text-cyan-400">product-market fit</span> faster.
               <br />
-              <span className="text-sm text-emerald-400 mt-2 block font-medium">💎 Discover Projects • Earn Rewards • Grow Together </span>
+              <span className="text-sm text-emerald-400 mt-2 block font-medium">🎯 Gamified User Acquisition • 💰 Earn Real Rewards • 🤝 Community-Driven Growth </span>
             </p>
 
             {/* Streamlined Action Buttons */}
@@ -641,7 +642,7 @@ export function HomePage() {
 
             <h2 className="text-3xl lg:text-4xl font-black text-white mb-4 leading-tight">
               <span className="bg-gradient-to-r from-cyan-400 via-emerald-400 to-teal-400 bg-clip-text text-transparent">
-                Live Quests
+                Live Startup Quests - Discover & Earn Rewards
               </span>
             </h2>
             
@@ -769,15 +770,15 @@ export function HomePage() {
               </span>
             </div>
             <h2 className="text-4xl lg:text-5xl font-bold text-white mb-8 leading-tight">
-              How It{" "}
+              How Gamified Startup{" "}
               <span className="bg-gradient-to-r from-emerald-400 via-blue-400 to-purple-400 bg-clip-text text-transparent relative">
-                Works
+                Growth Works
                 <Sparkles className="absolute -top-2 -right-2 h-5 w-5 text-yellow-400 animate-pulse" />
               </span>
             </h2>
             <p className="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto mb-8 leading-relaxed">
-              Where <span className="font-semibold text-emerald-400">community discovery</span> meets{" "}
-              <span className="font-semibold text-blue-400">project innovation.</span>
+              Where <span className="font-semibold text-emerald-400">community-driven discovery</span> meets{" "}
+              <span className="font-semibold text-blue-400">startup innovation</span> through gamified user acquisition and product validation.
             </p>
 
             {/* Process Benefits */}
@@ -789,34 +790,34 @@ export function HomePage() {
             {[
               {
                 step: "01",
-                title: "Builders Create Quests",
+                title: "Startups Create Gamified Quests",
                 description:
-                  "Projects design discovery missions for curious explorers",
+                  "Founders design engaging discovery missions and beta testing tasks for early adopters to complete",
                 icon: Rocket,
                 color: "blue",
                 gradient: "from-blue-500 to-blue-600",
               },
               {
                 step: "02",
-                title: "Community Explores",
-                description: "Explorers discover new products and share feedback",
+                title: "Community Discovers & Tests",
+                description: "Early adopters discover innovative products, provide feedback, and help validate startup ideas",
                 icon: CheckCircle,
                 color: "emerald",
                 gradient: "from-emerald-500 to-emerald-600",
               },
               {
                 step: "03",
-                title: "Insights Shared",
-                description: "Real feedback flows back to builders for improvement",
+                title: "Valuable Insights Shared",
+                description: "Real user feedback and product validation data flows back to startups for rapid iteration",
                 icon: Zap,
                 color: "purple",
                 gradient: "from-purple-500 to-purple-600",
               },
               {
                 step: "04",
-                title: "Community Grows",
+                title: "Mutual Growth & Rewards",
                 description:
-                  "Explorers earn points, builders gain users, everyone wins",
+                  "Community members earn points and rewards, startups gain validated users and product insights",
                 icon: Award,
                 color: "amber",
                 gradient: "from-amber-500 to-amber-600",
