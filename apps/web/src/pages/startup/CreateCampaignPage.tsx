@@ -358,7 +358,8 @@ export function CreateCampaignPage() {
             break;
           case 3: // Join Discord
             if (questData.discordInvite) {
-              description += `\n\n**💬 Join our Discord community:**\n[Click here to join our Discord](https://discord.gg/${questData.discordInvite.replace('https://discord.gg/', '')})\n\n**Steps:**\n1. Click the link above\n2. Join our Discord server\n3. Introduce yourself in the welcome channel\n4. Return here and click "Start Task" to claim your reward!`;
+              const cleanInvite = questData.discordInvite.replace('https://discord.gg/', '');
+              description += `\n\n**💬 Join our Discord community:**\n[Click here to join our Discord](https://discord.gg/${cleanInvite})\n\n**Steps:**\n1. Click the link above\n2. Join our Discord server\n3. Introduce yourself in the welcome channel\n4. Return here and click "Start Task" to claim your reward!`;
             }
             break;
           case 4: // Write review
