@@ -80,7 +80,7 @@ export function TaskItem({
   const externalLink = getExternalLink(task);
   const getStatusBadge = () => {
     if (showSignupPrompt) {
-      return <Badge variant="default" className="bg-blue-600 text-white">Join to Start</Badge>;
+      return <Badge variant="default" className="bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold shadow-lg">Sign Up Required</Badge>;
     }
     
     // Check if quest is full first
@@ -332,21 +332,23 @@ export function TaskItem({
 
           {showSignupPrompt && (
             <div className="pt-4 border-t border-gray-700">
-              <div className="bg-gradient-to-r from-blue-900/20 to-purple-900/20 border border-blue-700 rounded-lg p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-blue-200 mb-2">
-                      <strong>Join to earn {task.rewardPoints} points!</strong>
-                    </p>
-                    <p className="text-xs text-gray-300">
-                      Sign up to complete this task and start earning rewards
+              <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 border-2 border-blue-500/50 rounded-xl p-6 shadow-lg">
+                <div className="text-center">
+                  <div className="mb-4">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full mb-3 shadow-lg">
+                      <span className="text-2xl">🚀</span>
+                    </div>
+                    <h3 className="text-lg font-bold text-white mb-2">Ready to Earn {task.rewardPoints} Points?</h3>
+                    <p className="text-sm text-gray-300 mb-4">
+                      Join our community to complete this quest and start earning rewards
                     </p>
                   </div>
                   <Button
                     onClick={onSignUp}
-                    className="bg-blue-600 hover:bg-blue-700"
+                    size="lg"
+                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold px-8 py-3 shadow-lg hover:shadow-blue-500/25 transition-all duration-300 transform hover:scale-105"
                   >
-                    Join Now
+                    Join Community & Start Quest
                   </Button>
                 </div>
               </div>
