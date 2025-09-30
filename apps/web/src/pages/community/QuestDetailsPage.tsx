@@ -732,24 +732,7 @@ export function QuestDetailsPage() {
         </Card>
       )}
 
-      {/* Quest Briefing */}
-      <Card className="mb-6 bg-gradient-to-br from-gray-800/80 to-indigo-900/20 border-indigo-500/30 shadow-lg">
-        <CardContent className="p-6">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center">
-              <span className="text-lg">📋</span>
-            </div>
-            <h2 className="text-xl font-bold text-white">Mission Briefing</h2>
-          </div>
-          <div className="prose max-w-none text-gray-300 leading-relaxed">
-            <MarkdownText className="text-base">
-              {campaign.detailsMd}
-            </MarkdownText>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Mission List */}
+      {/* Epic Missions */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
@@ -757,7 +740,7 @@ export function QuestDetailsPage() {
               <span className="text-lg">⚔️</span>
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-white">Missions</h2>
+              <h2 className="text-2xl font-bold text-white">Epic Missions</h2>
               <p className="text-cyan-300 text-sm">Complete all tasks to finish this quest</p>
             </div>
           </div>
