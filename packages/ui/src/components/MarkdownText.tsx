@@ -38,9 +38,12 @@ export function MarkdownText({ children, className = '' }: MarkdownTextProps) {
                   href={urlPart} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-blue-400 hover:text-blue-300 underline"
+                  className="inline-flex items-center gap-1 px-2 py-1 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 hover:text-blue-200 rounded border border-blue-500/30 hover:border-blue-400/50 transition-all duration-200 font-medium"
                 >
-                  {urlPart}
+                  🔗 {urlPart}
+                  <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
                 </a>
               );
             }

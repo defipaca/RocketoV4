@@ -215,22 +215,47 @@ export function TaskItem({
           {canInteract && (
             <div className="pt-4 border-t border-gray-700">
               <div className="flex flex-col gap-3">
-                {/* External link button for social media tasks */}
+                {/* Prominent external link button - always visible for better UX */}
                 {externalLink && (
-                  <div className="mb-3">
+                  <div className="mb-4 p-4 bg-gradient-to-r from-blue-900/20 to-purple-900/20 border border-blue-700/50 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <h5 className="text-sm font-semibold text-white mb-1">🎯 Action Required</h5>
+                        <p className="text-xs text-gray-300 mb-3">
+                          Click the button below to complete this task on {externalLink.platform}
+                        </p>
+                      </div>
+                    </div>
                     <a
                       href={externalLink.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white rounded-lg font-medium transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-blue-500/25"
+                      className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-blue-500/25 w-full justify-center"
                     >
-                      <externalLink.icon className="h-4 w-4" />
-                      Open {externalLink.platform}
-                      <ExternalLink className="h-3 w-3" />
+                      <externalLink.icon className="h-5 w-5" />
+                      Go to {externalLink.platform}
+                      <ExternalLink className="h-4 w-4" />
                     </a>
-                    <p className="text-xs text-gray-400 mt-1">
-                      Complete the action on {externalLink.platform}, then come back to claim your reward!
+                    <p className="text-xs text-gray-400 mt-2 text-center">
+                      ⚡ Complete the action, then return here to claim your {task.rewardPoints} points!
                     </p>
+                  </div>
+                )}
+
+                {/* Fallback CTA for tasks without detected external links */}
+                {!externalLink && (
+                  <div className="mb-4 p-4 bg-gradient-to-r from-emerald-900/20 to-blue-900/20 border border-emerald-700/50 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <h5 className="text-sm font-semibold text-white mb-1">📋 Task Instructions</h5>
+                        <p className="text-xs text-gray-300 mb-3">
+                          Follow the instructions above, then click "Start Task" to submit your proof
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-xs text-gray-400 text-center">
+                      💡 Look for clickable links in the instructions above, or follow the steps manually
+                    </div>
                   </div>
                 )}
                 
