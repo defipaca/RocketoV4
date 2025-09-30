@@ -33,7 +33,7 @@ const questTemplates = [
   {
     id: 2,
     title: "Follow us on Twitter/X",
-    description: "Follow our account and engage with our content",
+    description: "Follow our Twitter/X account to stay updated with our latest news and updates",
     verification: "simple" as const,
     rewardAmount: 25,
     cashAmount: 2.5,
@@ -69,7 +69,7 @@ const questTemplates = [
   {
     id: 5,
     title: "Share on social media",
-    description: "Post about us on your social media with your thoughts",
+    description: "Post about us on your social media and tag us to help spread the word",
     verification: "link" as const,
     rewardAmount: 75,
     cashAmount: 7.5,
@@ -346,42 +346,46 @@ export function CreateCampaignPage() {
         switch (questData.selectedTemplate) {
           case 1: // Sign up
             if (questData.productUrl) {
-              const fullUrl = `https://www.${questData.productUrl}`;
-              description += `\n\n**🔗 Sign up here:** ${fullUrl}`;
+              description += `\n\n**🔗 Sign up for our product:**\n[Click here to sign up](https://www.${questData.productUrl})\n\n**Steps:**\n1. Click the link above\n2. Create an account\n3. Complete the onboarding process\n4. Return here and click "Start Task" to claim your reward!`;
             }
             break;
           case 2: // Follow Twitter
             if (questData.twitterHandle) {
               const handle = questData.twitterHandle.startsWith('@') ? questData.twitterHandle : `@${questData.twitterHandle}`;
-              description += `\n\n**🐦 Follow us:** https://twitter.com/${handle.replace('@', '')}`;
+              const cleanHandle = handle.replace('@', '');
+              description += `\n\n**🐦 Follow us on Twitter/X:**\n[Click here to follow @${cleanHandle}](https://twitter.com/${cleanHandle})\n\n**Steps:**\n1. Click the link above\n2. Follow our account\n3. Return here and click "Start Task" to claim your reward!`;
             }
             break;
           case 3: // Join Discord
             if (questData.discordInvite) {
-              description += `\n\n**💬 Join our Discord:** ${questData.discordInvite}`;
+              description += `\n\n**💬 Join our Discord community:**\n[Click here to join our Discord](https://discord.gg/${questData.discordInvite.replace('https://discord.gg/', '')})\n\n**Steps:**\n1. Click the link above\n2. Join our Discord server\n3. Introduce yourself in the welcome channel\n4. Return here and click "Start Task" to claim your reward!`;
             }
             break;
           case 4: // Write review
             if (questData.productUrl) {
-              const fullUrl = `https://www.${questData.productUrl}`;
-              description += `\n\n**⭐ Try our product:** ${fullUrl}`;
+              description += `\n\n**⭐ Try our product and write a review:**\n[Click here to visit our product](https://www.${questData.productUrl})\n\n**Steps:**\n1. Click the link above\n2. Try our product\n3. Write an honest review\n4. Share the review link when you submit your task`;
             }
             break;
           case 5: // Share on social
             if (questData.twitterHandle) {
               const handle = questData.twitterHandle.startsWith('@') ? questData.twitterHandle : `@${questData.twitterHandle}`;
-              description += `\n\n**📱 Tag us:** ${handle}`;
+              const cleanHandle = handle.replace('@', '');
+              description += `\n\n**📱 Share on social media and tag us:**\n\n**Our social media:**\n- Twitter/X: [@${cleanHandle}](https://twitter.com/${cleanHandle})\n\n**Steps:**\n1. Post about us on your social media (Twitter/X, LinkedIn, or Instagram)\n2. Share why you're excited to try our product\n3. Tag us: ${handle}\n4. Share the link to your post when you submit your task`;
             }
             break;
           case 6: // Newsletter
             if (questData.newsletterUrl) {
-              const fullUrl = `https://www.${questData.newsletterUrl}`;
-              description += `\n\n**📧 Subscribe here:** ${fullUrl}`;
+              description += `\n\n**📧 Subscribe to our newsletter:**\n[Click here to subscribe](https://www.${questData.newsletterUrl})\n\n**Steps:**\n1. Click the link above\n2. Enter your email address\n3. Confirm your subscription\n4. Return here and click "Start Task" to claim your reward!`;
             }
             break;
           case 7: // Custom
             if (questData.customInstructions) {
               description += `\n\n**📝 Additional Instructions:**\n${questData.customInstructions}`;
+            }
+            break;
+          case 8: // Visit website
+            if (questData.productUrl) {
+              description += `\n\n**🌐 Visit our website:**\n[Click here to visit our website](https://www.${questData.productUrl})\n\n**Steps:**\n1. Click the link above\n2. Explore our website and content\n3. Return here and click "Start Task" to claim your reward!`;
             }
             break;
         }
