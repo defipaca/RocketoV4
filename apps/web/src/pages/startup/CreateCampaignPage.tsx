@@ -346,7 +346,8 @@ export function CreateCampaignPage() {
         switch (questData.selectedTemplate) {
           case 1: // Sign up
             if (questData.productUrl) {
-              description += `\n\n**🔗 Sign up here:** ${questData.productUrl}`;
+              const fullUrl = `https://www.${questData.productUrl}`;
+              description += `\n\n**🔗 Sign up here:** ${fullUrl}`;
             }
             break;
           case 2: // Follow Twitter
@@ -362,7 +363,8 @@ export function CreateCampaignPage() {
             break;
           case 4: // Write review
             if (questData.productUrl) {
-              description += `\n\n**⭐ Try our product:** ${questData.productUrl}`;
+              const fullUrl = `https://www.${questData.productUrl}`;
+              description += `\n\n**⭐ Try our product:** ${fullUrl}`;
             }
             break;
           case 5: // Share on social
@@ -373,7 +375,8 @@ export function CreateCampaignPage() {
             break;
           case 6: // Newsletter
             if (questData.newsletterUrl) {
-              description += `\n\n**📧 Subscribe here:** ${questData.newsletterUrl}`;
+              const fullUrl = `https://www.${questData.newsletterUrl}`;
+              description += `\n\n**📧 Subscribe here:** ${fullUrl}`;
             }
             break;
           case 7: // Custom
@@ -643,28 +646,26 @@ export function CreateCampaignPage() {
                         <label className="block text-sm font-medium text-gray-300 mb-2">
                           Product/Website URL *
                         </label>
-                        <div className="relative">
+                        <div className="flex items-center">
+                          <div className="flex items-center bg-gray-700 border border-gray-600 rounded-l-md px-3 py-2 text-gray-400 text-sm border-r-0">
+                            https://www.
+                          </div>
                           <Input
-                            type="url"
+                            type="text"
                             value={questData.productUrl}
                             onChange={(e) => {
                               let value = e.target.value;
-                              // Auto-add https://www. if user doesn't include protocol
-                              if (value && !value.match(/^https?:\/\//)) {
-                                value = `https://www.${value}`;
-                              }
+                              // Remove any protocol if user accidentally includes it
+                              value = value.replace(/^https?:\/\/(www\.)?/, '');
                               updateQuestData('productUrl', value);
                             }}
-                            placeholder="yourproduct.com"
-                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 pl-20"
+                            placeholder="example.com"
+                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 rounded-l-none border-l-0"
                             required
                           />
-                          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
-                            https://www.
-                          </div>
                         </div>
                         <p className="text-xs text-gray-400 mt-1">
-                          💡 These details will be included in the quest description for participants
+                          💡 This URL will be shown to participants in the quest
                         </p>
                       </div>
                     )}
@@ -755,28 +756,26 @@ export function CreateCampaignPage() {
                         <label className="block text-sm font-medium text-gray-300 mb-2">
                           Newsletter Signup URL *
                         </label>
-                        <div className="relative">
+                        <div className="flex items-center">
+                          <div className="flex items-center bg-gray-700 border border-gray-600 rounded-l-md px-3 py-2 text-gray-400 text-sm border-r-0">
+                            https://www.
+                          </div>
                           <Input
-                            type="url"
+                            type="text"
                             value={questData.newsletterUrl}
                             onChange={(e) => {
                               let value = e.target.value;
-                              // Auto-add https://www. if user doesn't include protocol
-                              if (value && !value.match(/^https?:\/\//)) {
-                                value = `https://www.${value}`;
-                              }
+                              // Remove any protocol if user accidentally includes it
+                              value = value.replace(/^https?:\/\/(www\.)?/, '');
                               updateQuestData('newsletterUrl', value);
                             }}
-                            placeholder="yournewsletter.com/subscribe"
-                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 pl-20"
+                            placeholder="example.com/subscribe"
+                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 rounded-l-none border-l-0"
                             required
                           />
-                          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
-                            https://www.
-                          </div>
                         </div>
                         <p className="text-xs text-gray-400 mt-1">
-                          💡 These details will be included in the quest description for participants
+                          💡 This URL will be shown to participants in the quest
                         </p>
                       </div>
                     )}
@@ -799,7 +798,7 @@ export function CreateCampaignPage() {
                     )}
 
                     <div className="text-xs text-gray-400">
-                      💡 These details will be included in the quest instructions for participants
+                      💡 Custom instructions will be added to the quest for participants
                     </div>
                   </div>
                 )}
