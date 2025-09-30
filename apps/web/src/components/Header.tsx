@@ -383,14 +383,14 @@ console.log("🔍 Role switching debug:", {
                   className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-500 rounded-xl transition-all duration-300 group "
                 >
                   <Search className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                  <span className="font-medium">🎮 Explore Quests</span>
+                  <span className="font-medium">Explore Quests</span>
                 </Link>
                 <Link
                   to="/rewards"
                   className="flex items-center gap-2 px-5 py-3 text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-yellow-500 hover:to-orange-500 rounded-xl transition-all duration-300 group "
                 >
                   <Trophy className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                  <span className="font-medium">🎁 Redeem Rewards</span>
+                  <span className="font-medium">Redeem Rewards</span>
                 </Link>
                 <div className="flex items-center gap-4 ml-6 pl-6 border-l border-gradient-to-b from-transparent via-gray-600 to-transparent">
                   <Link
@@ -455,7 +455,7 @@ console.log("🔍 Role switching debug:", {
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Search className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold text-base">🎮 Explore Quests</span>
+                      <span className="font-semibold text-base">Explore Quests</span>
                     </Link>
                     <Link
                       to="/rewards"
@@ -463,7 +463,7 @@ console.log("🔍 Role switching debug:", {
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Trophy className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold text-base">🎁 Redeem Rewards</span>
+                      <span className="font-semibold text-base">Redeem Rewards</span>
                     </Link>
                     <Link
                       to={getDashboardPath()}
@@ -506,7 +506,7 @@ console.log("🔍 Role switching debug:", {
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Search className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold text-base">🎮 Explore Quests</span>
+                      <span className="font-semibold text-base">Explore Quests</span>
                     </Link>
                     <Link
                       to="/rewards"
@@ -514,7 +514,7 @@ console.log("🔍 Role switching debug:", {
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Trophy className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                      <span className="font-semibold text-base">🎁 Redeem Rewards</span>
+                      <span className="font-semibold text-base">Redeem Rewards</span>
                     </Link>
                   </div>
 
