@@ -681,28 +681,26 @@ export function CreateCampaignPage() {
                         <label className="block text-sm font-medium text-gray-300 mb-2">
                           Website URL *
                         </label>
-                        <div className="relative">
+                        <div className="flex items-center">
+                          <div className="flex items-center bg-gray-700 border border-gray-600 rounded-l-md px-3 py-2 text-gray-400 text-sm border-r-0 select-none">
+                            https://www.
+                          </div>
                           <Input
-                            type="url"
+                            type="text"
                             value={questData.productUrl}
                             onChange={(e) => {
                               let value = e.target.value;
-                              // Auto-add https://www. if user doesn't include protocol
-                              if (value && !value.match(/^https?:\/\//)) {
-                                value = `https://www.${value}`;
-                              }
+                              // Remove any protocol if user accidentally includes it
+                              value = value.replace(/^https?:\/\/(www\.)?/, '');
                               updateQuestData('productUrl', value);
                             }}
-                            placeholder="yourwebsite.com"
-                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 pl-20"
+                            placeholder="example.com"
+                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 rounded-l-none border-l-0"
                             required
                           />
-                          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
-                            https://www.
-                          </div>
                         </div>
                         <p className="text-xs text-gray-400 mt-1">
-                          💡 These details will be included in the quest description for participants
+                          💡 This URL will be shown to participants in the quest
                         </p>
                       </div>
                     )}
@@ -729,28 +727,26 @@ export function CreateCampaignPage() {
                         <label className="block text-sm font-medium text-gray-300 mb-2">
                           Discord Invite Link *
                         </label>
-                        <div className="relative">
+                        <div className="flex items-center">
+                          <div className="flex items-center bg-gray-700 border border-gray-600 rounded-l-md px-3 py-2 text-gray-400 text-sm border-r-0 select-none">
+                            https://discord.gg/
+                          </div>
                           <Input
-                            type="url"
+                            type="text"
                             value={questData.discordInvite}
                             onChange={(e) => {
                               let value = e.target.value;
-                              // Auto-add https://discord.gg/ if user doesn't include protocol
-                              if (value && !value.match(/^https?:\/\//)) {
-                                value = `https://discord.gg/${value}`;
-                              }
+                              // Remove any protocol if user accidentally includes it
+                              value = value.replace(/^https?:\/\/discord\.gg\//, '');
                               updateQuestData('discordInvite', value);
                             }}
                             placeholder="yourinvite"
-                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 pl-24"
+                            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400 rounded-l-none border-l-0"
                             required
                           />
-                          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
-                            https://discord.gg/
-                          </div>
                         </div>
                         <p className="text-xs text-gray-400 mt-1">
-                          💡 These details will be included in the quest description for participants
+                          💡 This invite link will be shown to participants in the quest
                         </p>
                       </div>
                     )}
