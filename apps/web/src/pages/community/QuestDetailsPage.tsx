@@ -46,13 +46,13 @@ export function QuestDetailsPage() {
     }
   }, [id, user]);
 
-  // Auto-refresh quest stats every 30 seconds to keep counters live
+  // Auto-refresh quest stats every 60 seconds to keep counters live (reduced frequency)
   useEffect(() => {
     if (!id || !tasks.length) return;
 
     const interval = setInterval(() => {
       refreshQuestStats();
-    }, 30000); // 30 seconds
+    }, 60000); // 60 seconds
 
     return () => clearInterval(interval);
   }, [id, tasks.length]);
@@ -477,93 +477,62 @@ export function QuestDetailsPage() {
         </div>
       )}
 
-      {/* Epic Quest Header */}
-      <Card className="mb-8 bg-gradient-to-br from-gray-800/80 to-purple-900/20 border-purple-500/30 shadow-lg hover:shadow-purple-500/25 transition-all duration-300">
-        <CardContent className="p-8">
-          <div className="flex items-start gap-6">
-            <div className="w-20 h-20 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg animate-pulse">
-              <span className="text-3xl">🏆</span>
+      {/* Streamlined Quest Header */}
+      <Card className="mb-6 bg-gradient-to-br from-gray-800/80 to-purple-900/20 border-purple-500/30 shadow-lg">
+        <CardContent className="p-6">
+          <div className="flex items-start gap-4">
+            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg">
+              <span className="text-2xl">🏆</span>
             </div>
             <div className="flex-1">
-              <div className="flex items-center gap-3 mb-2">
-                <span className="text-2xl">⚡</span>
-                <h1 className="text-4xl font-black text-white">
+              <div className="flex items-center gap-3 mb-3">
+                <h1 className="text-3xl font-bold text-white">
                   {campaign.title}
                 </h1>
-              </div>
-              
-              {/* Startup Information */}
-              {startup && (
-                <div className="flex items-center gap-3 mb-4">
+                {startup && (
                   <div className="flex items-center gap-2 px-3 py-1 bg-emerald-900/30 border border-emerald-500/30 rounded-full">
-                    <Building className="h-4 w-4 text-emerald-400" />
+                    <Building className="h-3 w-3 text-emerald-400" />
                     <span className="text-emerald-300 font-medium text-sm">
-                      by {startup.name}
+                      {startup.name}
                     </span>
                     {startup.status === "verified" && (
-                      <span className="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-full">
-                        ✓ Verified
+                      <span className="text-xs bg-emerald-600 text-white px-1.5 py-0.5 rounded-full">
+                        ✓
                       </span>
                     )}
                   </div>
-                  <a
-                    href={`/community/project/${startup.id}`}
-                    className="text-blue-400 hover:text-blue-300 text-sm transition-colors"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    View Profile →
-                  </a>
-                  {startup.website && (
-                    <a
-                      href={startup.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-400 hover:text-blue-300 text-sm transition-colors"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      Visit Website →
-                    </a>
-                  )}
-                </div>
-              )}
-              
-              <div className="text-xl text-gray-300 mb-6 leading-relaxed">
-                <MarkdownText className="text-xl text-gray-300">{campaign.summary}</MarkdownText>
+                )}
               </div>
               
-              {/* Gaming Stats Bar */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                <div className="text-center p-3 bg-emerald-900/30 rounded-lg border border-emerald-500/30">
-                  <div className="text-xl md:text-2xl mb-1">💎</div>
-                  <div className="text-base md:text-lg font-bold text-emerald-400">
-                    {campaign.budgetPoints.toLocaleString()}
-                  </div>
-                  <div className="text-xs text-emerald-300">Quest Budget</div>
+              <div className="text-lg text-gray-300 mb-4 leading-relaxed">
+                <MarkdownText className="text-lg text-gray-300">{campaign.summary}</MarkdownText>
+              </div>
+              
+              {/* Compact Stats */}
+              <div className="flex items-center gap-6 text-sm">
+                <div className="flex items-center gap-2 text-emerald-400">
+                  <span className="text-lg">💎</span>
+                  <span className="font-semibold">{campaign.budgetPoints.toLocaleString()} points</span>
                 </div>
-                
-                <div className="text-center p-3 bg-cyan-900/30 rounded-lg border border-cyan-500/30">
-                  <div className="text-xl md:text-2xl mb-1">🎯</div>
-                  <div className="text-base md:text-lg font-bold text-cyan-400">
-                    {tasks.length}
-                  </div>
-                  <div className="text-xs text-cyan-300">Missions</div>
+                <div className="flex items-center gap-2 text-cyan-400">
+                  <span className="text-lg">🎯</span>
+                  <span className="font-semibold">{tasks.length} tasks</span>
                 </div>
-                
-                <div className="text-center p-3 bg-purple-900/30 rounded-lg border border-purple-500/30">
-                  <div className="text-xl md:text-2xl mb-1">⭐</div>
-                  <div className="text-base md:text-lg font-bold text-purple-400">
-                    {Math.max(1, Math.floor(campaign.budgetPoints / 200))}
-                  </div>
-                  <div className="text-xs text-purple-300">Difficulty</div>
+                <div className="flex items-center gap-2 text-blue-400">
+                  <span className="text-lg">🚀</span>
+                  <span className="font-semibold">LIVE</span>
                 </div>
-                
-                <div className="text-center p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
-                  <div className="text-xl md:text-2xl mb-1">🚀</div>
-                  <div className="text-base md:text-lg font-bold text-blue-400">
-                    LIVE
-                  </div>
-                  <div className="text-xs text-blue-300">Status</div>
-                </div>
+                {startup?.website && (
+                  <a
+                    href={startup.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 text-blue-400 hover:text-blue-300 transition-colors"
+                  >
+                    <span className="text-sm">Visit Website</span>
+                    <span>→</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -715,100 +684,86 @@ export function QuestDetailsPage() {
         </Card>
       )}
 
-      {/* Epic Progress Tracker */}
+      {/* Compact Progress Tracker */}
       {user && !isOwner && (
-        <Card className="mb-8 bg-gradient-to-r from-emerald-900/40 to-cyan-900/40 border-emerald-500/50 shadow-lg hover:shadow-emerald-500/25 transition-all duration-300">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
+        <Card className="mb-6 bg-gradient-to-r from-emerald-900/40 to-cyan-900/40 border-emerald-500/50 shadow-lg">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-xl flex items-center justify-center">
-                  <span className="text-2xl">🎮</span>
+                <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-lg flex items-center justify-center">
+                  <span className="text-lg">🎮</span>
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-white">
-                    🏆 Your Quest Progress
-                  </h3>
-                  <p className="text-emerald-300 text-sm">Level up by completing missions!</p>
+                  <h3 className="text-lg font-bold text-white">Your Progress</h3>
+                  <p className="text-emerald-300 text-sm">{stats.completedTasks}/{stats.totalTasks} tasks completed</p>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-3xl font-black text-emerald-400 animate-pulse">
+                <div className="text-2xl font-bold text-emerald-400">
                   {stats.totalTasks > 0 ? Math.round((stats.completedTasks / stats.totalTasks) * 100) : 0}%
                 </div>
-                <div className="text-sm text-emerald-300 font-bold">Complete</div>
+                <div className="text-xs text-emerald-300">Complete</div>
               </div>
             </div>
             
             {/* Progress Bar */}
-            <div className="mb-4">
-              <div className="bg-gray-700 rounded-full h-3 overflow-hidden">
+            <div className="mb-3">
+              <div className="bg-gray-700 rounded-full h-2 overflow-hidden">
                 <div 
-                  className="bg-gradient-to-r from-emerald-400 to-cyan-400 h-3 rounded-full transition-all duration-500 ease-out"
+                  className="bg-gradient-to-r from-emerald-400 to-cyan-400 h-2 rounded-full transition-all duration-500 ease-out"
                   style={{width: `${stats.totalTasks > 0 ? (stats.completedTasks / stats.totalTasks) * 100 : 0}%`}}
                 ></div>
               </div>
             </div>
             
-            {/* Gaming Stats */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="text-center p-3 bg-emerald-900/30 rounded-lg border border-emerald-500/30">
-                <div className="text-lg font-bold text-emerald-400">
-                  {stats.completedTasks}/{stats.totalTasks}
-                </div>
-                <div className="text-xs text-emerald-300">Missions Complete</div>
+            {/* Compact Stats */}
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-2 text-emerald-400">
+                <span className="text-lg">💎</span>
+                <span className="font-semibold">+{stats.earnedPoints} points earned</span>
               </div>
-              <div className="text-center p-3 bg-cyan-900/30 rounded-lg border border-cyan-500/30">
-                <div className="text-lg font-bold text-cyan-400">
-                  +{stats.earnedPoints} points
+              {stats.completedTasks === stats.totalTasks && stats.totalTasks > 0 && (
+                <div className="text-emerald-300 font-medium">
+                  🎉 Quest Complete!
                 </div>
-                <div className="text-xs text-cyan-300">Points Earned</div>
-              </div>
+              )}
             </div>
-            {stats.completedTasks === stats.totalTasks && stats.totalTasks > 0 && (
-              <div className="mt-4 p-3 bg-emerald-900/30 border border-emerald-700 rounded-lg">
-                <p className="text-emerald-200 font-medium">
-                  🎉 Congratulations! You've completed all tasks and earned {stats.earnedPoints} points!
-                </p>
-              </div>
-            )}
           </CardContent>
         </Card>
       )}
 
-      {/* Epic Quest Briefing */}
-      <Card className="mb-8 bg-gradient-to-br from-gray-800/80 to-indigo-900/20 border-indigo-500/30 shadow-lg hover:shadow-indigo-500/25 transition-all duration-300">
-        <CardContent className="p-8">
+      {/* Quest Briefing */}
+      <Card className="mb-6 bg-gradient-to-br from-gray-800/80 to-indigo-900/20 border-indigo-500/30 shadow-lg">
+        <CardContent className="p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center">
-              <span className="text-2xl">📋</span>
+            <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center">
+              <span className="text-lg">📋</span>
             </div>
-            <h2 className="text-2xl font-bold text-white">
-              📜 Mission Briefing
-            </h2>
+            <h2 className="text-xl font-bold text-white">Mission Briefing</h2>
           </div>
           <div className="prose max-w-none text-gray-300 leading-relaxed">
-            <MarkdownText className="text-lg">
+            <MarkdownText className="text-base">
               {campaign.detailsMd}
             </MarkdownText>
           </div>
         </CardContent>
       </Card>
 
-      {/* Epic Mission List */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between mb-6">
+      {/* Mission List */}
+      <div className="mb-6">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-xl flex items-center justify-center">
-              <span className="text-2xl">⚔️</span>
+            <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-lg flex items-center justify-center">
+              <span className="text-lg">⚔️</span>
             </div>
             <div>
-              <h2 className="text-3xl font-black text-white">Epic Missions</h2>
-              <p className="text-cyan-300 text-sm">Complete all missions to conquer this quest!</p>
+              <h2 className="text-2xl font-bold text-white">Missions</h2>
+              <p className="text-cyan-300 text-sm">Complete all tasks to finish this quest</p>
             </div>
           </div>
           {features.betaFrictionless && user && !isOwner && (
-            <div className="text-sm text-emerald-400 bg-emerald-900/30 px-4 py-2 rounded-full border border-emerald-500/50 font-bold animate-pulse">
-              ⚡ BETA MODE: Instant rewards!
+            <div className="text-sm text-emerald-400 bg-emerald-900/30 px-3 py-1.5 rounded-full border border-emerald-500/50 font-medium">
+              ⚡ BETA MODE
             </div>
           )}
         </div>
@@ -829,14 +784,14 @@ export function QuestDetailsPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {tasks.map((task, index) => (
               <div key={task.id} className="relative">
-                {/* Epic Mission Number Badge */}
-                <div className="absolute -left-2 top-4 w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-black text-lg z-10 shadow-lg border-4 border-gray-900 animate-pulse">
+                {/* Mission Number Badge */}
+                <div className="absolute -left-1 top-3 w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-sm z-10 shadow-lg border-2 border-gray-900">
                   {index + 1}
                 </div>
-                <div className="ml-6">
+                <div className="ml-4">
                   <TaskItem
                     task={task}
                     submission={submissions[task.id]}
@@ -856,55 +811,48 @@ export function QuestDetailsPage() {
         )}
       </div>
 
-      {/* Call to Action for Incomplete Quests */}
-           {user && !isOwner && stats.completedTasks < stats.totalTasks && stats.totalTasks > 0 && (
-        <Card className="bg-gradient-to-r from-blue-900/20 to-purple-900/20 border-blue-700">
+      {/* Quest Completion Status */}
+      {user && !isOwner && stats.totalTasks > 0 && (
+        <Card className={`${stats.completedTasks >= stats.totalTasks 
+          ? 'bg-gradient-to-r from-emerald-900/20 to-blue-900/20 border-emerald-700' 
+          : 'bg-gradient-to-r from-blue-900/20 to-purple-900/20 border-blue-700'
+        }`}>
           <CardContent className="p-6 text-center">
-            <h3 className="text-lg font-semibold text-white mb-2">
-              Keep Going! 🚀
-            </h3>
-            <p className="text-gray-300 mb-4">
-              Complete {stats.totalTasks - stats.completedTasks} more tasks to earn {stats.totalPoints - stats.earnedPoints} points!
-            </p>
-            <Button onClick={() => {
-              // Find first incomplete task (no submission or not approved)
-              const incompleteTask = tasks.find(task => 
-                !submissions[task.id] || submissions[task.id].status !== "approved"
-              );
-              if (incompleteTask) {
-                document.getElementById(`task-${incompleteTask.id}`)?.scrollIntoView({ behavior: 'smooth' });
-              }
-            }}>
-              Continue Quest
-            </Button>
+            {stats.completedTasks >= stats.totalTasks ? (
+              <>
+                <div className="text-4xl mb-3">🎉</div>
+                <h3 className="text-2xl font-bold text-white mb-2">Quest Complete!</h3>
+                <p className="text-lg text-emerald-300 mb-4">
+                  <strong>+{stats.earnedPoints} points</strong> earned!
+                </p>
+                <div className="flex gap-3 justify-center">
+                  <Button onClick={() => navigate("/community")} className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
+                    Find More Quests
+                  </Button>
+                  <Button variant="outline" onClick={() => navigate("/rewards")} className="border-emerald-600 text-white hover:bg-emerald-900/20 font-semibold">
+                    View Wallet
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h3 className="text-lg font-semibold text-white mb-2">Keep Going! 🚀</h3>
+                <p className="text-gray-300 mb-4">
+                  {stats.totalTasks - stats.completedTasks} more tasks to earn {stats.totalPoints - stats.earnedPoints} points
+                </p>
+                <Button onClick={() => {
+                  const incompleteTask = tasks.find(task => 
+                    !submissions[task.id] || submissions[task.id].status !== "approved"
+                  );
+                  if (incompleteTask) {
+                    document.getElementById(`task-${incompleteTask.id}`)?.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}>
+                  Continue Quest
+                </Button>
+              </>
+            )}
           </CardContent>
-        </Card>
-      )}
-
-      {/* Success Message When Quest is Complete */}
-      {user && !isOwner && stats.completedTasks >= stats.totalTasks && stats.totalTasks > 0 && (
-        <Card className="bg-gradient-to-r from-emerald-900/20 to-blue-900/20 border-emerald-700">
-          <CardContent className="p-8 text-center">
-            <div className="text-6xl mb-4">🎉</div>
-            <h3 className="text-3xl font-bold text-white mb-3">
-              Quest Complete!
-            </h3>
-            <p className="text-xl text-emerald-300 mb-2">
-              <strong>+{stats.earnedPoints} points</strong> earned instantly!
-            </p>
-            <p className="text-gray-300 mb-6">
-              Amazing work! Your points have been added to your wallet.
-            </p>
-            <div className="flex gap-4 justify-center">
-              <Button size="lg" onClick={() => navigate("/community")} className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
-                🎯 Find More Quests
-              </Button>
-              <Button size="lg" variant="outline" onClick={() => navigate("/rewards")} className="border-emerald-600 text-white hover:bg-emerald-900/20 font-semibold">
-                💰 View My Wallet
-              </Button>
-            </div>
-          </CardContent>
-    
         </Card>
       )}
 
