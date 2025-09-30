@@ -374,19 +374,19 @@ export function CreateCampaignPage() {
               description += `\n\n**📱 Share on social media and tag us:**\n\n**Our social media:**\n- Twitter/X: [@${cleanHandle}](https://twitter.com/${cleanHandle})\n\n**Steps:**\n1. Post about us on your social media (Twitter/X, LinkedIn, or Instagram)\n2. Share why you're excited to try our product\n3. Tag us: ${handle}\n4. Share the link to your post when you submit your task`;
             }
             break;
-          case 6: // Newsletter
+          case 6: // Visit website
+            if (questData.productUrl) {
+              description += `\n\n**🌐 Visit our website:**\n[Click here to visit our website](https://www.${questData.productUrl})\n\n**Steps:**\n1. Click the link above\n2. Explore our website and content\n3. Return here and click "Start Task" to claim your reward!`;
+            }
+            break;
+          case 7: // Subscribe to newsletter
             if (questData.newsletterUrl) {
               description += `\n\n**📧 Subscribe to our newsletter:**\n[Click here to subscribe](https://www.${questData.newsletterUrl})\n\n**Steps:**\n1. Click the link above\n2. Enter your email address\n3. Confirm your subscription\n4. Return here and click "Start Task" to claim your reward!`;
             }
             break;
-          case 7: // Custom
+          case 8: // Custom
             if (questData.customInstructions) {
               description += `\n\n**📝 Additional Instructions:**\n${questData.customInstructions}`;
-            }
-            break;
-          case 8: // Visit website
-            if (questData.productUrl) {
-              description += `\n\n**🌐 Visit our website:**\n[Click here to visit our website](https://www.${questData.productUrl})\n\n**Steps:**\n1. Click the link above\n2. Explore our website and content\n3. Return here and click "Start Task" to claim your reward!`;
             }
             break;
         }
@@ -782,7 +782,7 @@ export function CreateCampaignPage() {
                     )}
 
                     {/* Custom Instructions for custom quests */}
-                    {questData.selectedTemplate === 7 && (
+                    {questData.selectedTemplate === 8 && (
                       <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-300 mb-2">
                           Custom Instructions *
