@@ -437,8 +437,70 @@ For now, you can view details and delete campaigns.`;
   const handleViewProject = (startup: StartupProfile) => {
     // Navigate to project details page or open modal
     console.log('Viewing project:', startup.name);
-    // For now, show an alert with project details
-    alert(`Project Details:\n\nName: ${startup.name}\nIndustry: ${startup.industry}\nStatus: ${startup.status}\nOwner: ${startup.ownerUserId}\nCreated: ${startup.createdAt.toLocaleDateString()}\n\nWebsite: ${startup.website || 'N/A'}\nDescription: ${startup.description || 'N/A'}`);
+    
+    const projectDetails = `Project Details:
+
+Name: ${startup.name}
+Owner Email: ${startup.ownerEmail || 'N/A'}
+Industry: ${startup.industry || 'N/A'}
+Status: ${startup.status}
+Owner User ID: ${startup.ownerUserId}
+Created: ${startup.createdAt.toLocaleDateString()}
+Updated: ${startup.updatedAt.toLocaleDateString()}
+
+Website: ${startup.website || 'N/A'}
+Description: ${startup.description || 'N/A'}
+
+Campaigns: ${allCampaigns.filter(c => c.startupId === startup.id).length}`;
+
+    // Create a modal-like interface with copy functionality
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+    modal.innerHTML = `
+      <div class="bg-gray-800 border border-gray-700 rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-xl font-bold text-white">Project Details</h3>
+          <button class="text-gray-400 hover:text-white" onclick="this.closest('.fixed').remove()">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="bg-gray-900 border border-gray-600 rounded p-4 mb-4">
+          <pre class="text-gray-300 text-sm whitespace-pre-wrap font-mono">${projectDetails}</pre>
+        </div>
+        <div class="flex gap-3">
+          <button 
+            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded font-medium"
+            onclick="navigator.clipboard.writeText(\`${projectDetails.replace(/`/g, '\\`')}\`); alert('Project details copied to clipboard!');"
+          >
+            📋 Copy All Details
+          </button>
+          <button 
+            class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded font-medium"
+            onclick="navigator.clipboard.writeText('${startup.ownerEmail || ''}'); alert('Email copied to clipboard!');"
+            ${!startup.ownerEmail ? 'disabled class="bg-gray-600 cursor-not-allowed"' : ''}
+          >
+            📧 Copy Email
+          </button>
+          <button 
+            class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded font-medium"
+            onclick="this.closest('.fixed').remove()"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Close modal when clicking outside
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.remove();
+      }
+    });
   };
 
   const handleEditProject = (startup: StartupProfile) => {
@@ -714,6 +776,7 @@ For now, you can view details and delete campaigns.`;
                       <thead className="bg-gray-700/50">
                         <tr>
                           <th className="text-left py-3 px-4 text-gray-300">Project Name</th>
+                          <th className="text-left py-3 px-4 text-gray-300">Owner Email</th>
                           <th className="text-left py-3 px-4 text-gray-300">Industry</th>
                           <th className="text-left py-3 px-4 text-gray-300">Status</th>
                           <th className="text-left py-3 px-4 text-gray-300">Campaigns</th>
@@ -724,6 +787,22 @@ For now, you can view details and delete campaigns.`;
                         {allStartups.map((startup) => (
                           <tr key={startup.id} className="border-b border-gray-700 hover:bg-gray-700/50">
                             <td className="py-3 px-4 text-white font-medium">{startup.name}</td>
+                            <td className="py-3 px-4 text-gray-300">
+                              {startup.ownerEmail ? (
+                                <span 
+                                  className="text-blue-400 hover:text-blue-300 cursor-pointer underline"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(startup.ownerEmail!);
+                                    alert(`Email copied to clipboard: ${startup.ownerEmail}`);
+                                  }}
+                                  title="Click to copy email"
+                                >
+                                  {startup.ownerEmail}
+                                </span>
+                              ) : (
+                                <span className="text-gray-500">No email</span>
+                              )}
+                            </td>
                             <td className="py-3 px-4 text-gray-300">{startup.industry}</td>
                             <td className="py-3 px-4">
                               <Badge variant={startup.status === 'verified' ? 'success' : 'warning'}>
@@ -831,6 +910,7 @@ For now, you can view details and delete campaigns.`;
                           <tr>
                             <th className="text-left py-3 px-4 text-gray-300">Quest Title</th>
                             <th className="text-left py-3 px-4 text-gray-300">Project</th>
+                            <th className="text-left py-3 px-4 text-gray-300">Owner Email</th>
                             <th className="text-left py-3 px-4 text-gray-300">Status</th>
                             <th className="text-left py-3 px-4 text-gray-300">Submissions</th>
                             <th className="text-left py-3 px-4 text-gray-300">Points</th>
@@ -840,7 +920,7 @@ For now, you can view details and delete campaigns.`;
                       <tbody>
                         {allCampaigns.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="py-8 px-4 text-center text-gray-400">
+                            <td colSpan={7} className="py-8 px-4 text-center text-gray-400">
                               <div className="flex flex-col items-center gap-2">
                                 <Award className="h-8 w-8 text-gray-500" />
                                 <span>No quests found</span>
@@ -867,6 +947,22 @@ For now, you can view details and delete campaigns.`;
                               <tr key={campaign.id} className="border-b border-gray-700 hover:bg-gray-700/50">
                                 <td className="py-3 px-4 text-white font-medium">{campaign.title}</td>
                                 <td className="py-3 px-4 text-gray-300">{startup?.name || 'Unknown'}</td>
+                                <td className="py-3 px-4 text-gray-300">
+                                  {startup?.ownerEmail ? (
+                                    <span 
+                                      className="text-blue-400 hover:text-blue-300 cursor-pointer underline"
+                                      onClick={() => {
+                                        navigator.clipboard.writeText(startup.ownerEmail!);
+                                        alert(`Email copied to clipboard: ${startup.ownerEmail}`);
+                                      }}
+                                      title="Click to copy email"
+                                    >
+                                      {startup.ownerEmail}
+                                    </span>
+                                  ) : (
+                                    <span className="text-gray-500">No email</span>
+                                  )}
+                                </td>
                                 <td className="py-3 px-4">
                                   <Badge variant={campaign.status === 'published' ? 'success' : 'warning'}>
                                     {campaign.status}
