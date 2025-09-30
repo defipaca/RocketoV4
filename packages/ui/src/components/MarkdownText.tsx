@@ -29,7 +29,7 @@ export function MarkdownText({ children, className = '' }: MarkdownTextProps) {
         
         // Handle links [text](url) or plain URLs
         if (part.includes('http')) {
-          const urlRegex = /(https?:\/\/[^\s]+)/g;
+          const urlRegex = /(https?:\/\/[^\s)]+)(?=\)|$|\s)/g;
           return part.split(urlRegex).map((urlPart, urlIndex) => {
             if (urlPart.match(/^https?:\/\//)) {
               return (
