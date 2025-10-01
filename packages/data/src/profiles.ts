@@ -232,8 +232,11 @@ export class SupabaseProfiles implements Profiles {
 
   async getStartupByOwner(userId: string): Promise<StartupProfile | null> {
     console.log("🔍 getStartupByOwner called with userId:", userId);
+    console.log("🔍 userId type:", typeof userId);
+    console.log("🔍 userId length:", userId?.length);
     
-    const { data, error } = await supabase
+    // First attempt: exact match
+    let { data, error } = await supabase
       .from("startup_profiles")
       .select("*")
       .eq("owner_user_id", userId)
@@ -242,12 +245,54 @@ export class SupabaseProfiles implements Profiles {
     if (error) {
       console.log("❌ getStartupByOwner error:", error);
       console.log("❌ Error details:", JSON.stringify(error, null, 2));
+      
+      // If RLS error, try to see what profiles exist (for debugging)
+      console.log("🔍 Attempting to list all startup profiles for debugging...");
+      const { data: allProfiles, error: listError } = await supabase
+        .from("startup_profiles")
+        .select("id, owner_user_id, name, status")
+        .limit(5);
+      
+      if (!listError && allProfiles) {
+        console.log("🔍 Sample startup profiles in DB:", allProfiles);
+      }
+      
       return null;
     }
 
+    // If no data found with exact match, try alternative lookups
     if (!data) {
-      console.log("ℹ️ No startup profile found for user - this is normal for new users");
-      return null;
+      console.log("ℹ️ No exact match found, trying alternative lookups...");
+      
+      // Try case-insensitive search
+      const { data: altData, error: altError } = await supabase
+        .from("startup_profiles")
+        .select("*")
+        .ilike("owner_user_id", userId)
+        .maybeSingle();
+      
+      if (!altError && altData) {
+        console.log("✅ Found profile with case-insensitive match:", altData);
+        data = altData;
+      } else {
+        // List all profiles for this user to help debug
+        console.log("🔍 Searching for any profiles containing user ID...");
+        const { data: searchData, error: searchError } = await supabase
+          .from("startup_profiles")
+          .select("*")
+          .ilike("owner_user_id", `%${userId}%`)
+          .limit(1);
+        
+        if (!searchError && searchData && searchData.length > 0) {
+          console.log("⚠️ Found profile with partial match:", searchData[0]);
+          console.log("⚠️ Owner ID mismatch - Expected:", userId, "Found:", searchData[0].owner_user_id);
+          data = searchData[0];
+        } else {
+          console.log("ℹ️ No startup profile found for user - user needs to create one");
+          console.log("🔍 Debug info - Checked for userId:", userId);
+          return null;
+        }
+      }
     }
     
     console.log("✅ getStartupByOwner found profile:", data);
