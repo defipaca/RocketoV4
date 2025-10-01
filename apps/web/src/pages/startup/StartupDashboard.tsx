@@ -199,17 +199,26 @@ export function StartupDashboard() {
   }, [searchParams]);
 
   const loadDashboardData = async () => {
-    if (!user) return;
+    if (!user) {
+      console.log("❌ StartupDashboard: No user found");
+      setLoading(false);
+      return;
+    }
   
     try {
-      console.log("Loading startup profile for user:", user.id);
+      console.log("🔍 StartupDashboard: Loading profile for user:", user.id);
+      console.log("🔍 User role:", user.clerkRole);
+      console.log("🔍 User email:", user.email);
+      
       const startupProfile = await profilesService.getStartupByOwner(user.id);
-      console.log("Startup profile loaded:", startupProfile);
+      console.log("✅ StartupDashboard: Startup profile loaded:", startupProfile);
       setStartup(startupProfile);
   
       if (startupProfile) {
         // Load campaigns for this startup
+        console.log("📋 Loading campaigns for startup:", startupProfile.id);
         const campaignList = await campaignsService.listByStartup(startupProfile.id);
+        console.log("✅ Campaigns loaded:", campaignList.length);
         setCampaigns(campaignList);
   
         // Load subscription status
@@ -219,8 +228,9 @@ export function StartupDashboard() {
             sub && sub.status === "active" && (!sub.currentPeriodEnd || sub.currentPeriodEnd > new Date())
           );
           setHasActiveSubscription(active);
+          console.log("💳 Subscription status:", active ? "active" : "inactive");
         } catch (e) {
-          console.warn("Failed to load subscription status", e);
+          console.warn("⚠️ Failed to load subscription status", e);
         }
 
         // Load statistics for all campaigns
@@ -228,9 +238,12 @@ export function StartupDashboard() {
         
         // Load collected emails for campaigns with email collection
         await loadCollectedEmails(campaignList);
+      } else {
+        console.log("ℹ️ No startup profile found - showing create profile screen");
       }
     } catch (error) {
-      console.error("Failed to load dashboard data:", error);
+      console.error("❌ Failed to load dashboard data:", error);
+      console.error("❌ Error details:", error instanceof Error ? error.message : String(error));
       // Don't throw error, just set startup to null so create profile shows
       setStartup(null);
     } finally {
@@ -401,10 +414,26 @@ export function StartupDashboard() {
                 </div>
               </div>
             </div>
+            
+            {/* Debug Info (only visible in development) */}
+            {process.env.NODE_ENV === 'development' && user && (
+              <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 mb-4 text-left text-sm">
+                <div className="text-yellow-400 font-bold mb-2">🔧 Debug Info:</div>
+                <div className="text-gray-300 space-y-1">
+                  <div>User ID: {user.id}</div>
+                  <div>Role: {user.clerkRole}</div>
+                  <div>Email: {user.email}</div>
+                  <div className="text-yellow-300 mt-2">
+                    If you're seeing this screen, it means no startup profile was found for your account.
+                    Check browser console for detailed logs.
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           <div className="space-y-4">
             <Button size="lg" onClick={() => navigate("/startup/profile")} className="px-8 py-4 text-lg">
-              🚀 Start Getting Users Now
+              🚀 Create Your Startup Profile
             </Button>
             <div className="flex items-center justify-center gap-8 text-sm text-gray-400">
               <div className="flex items-center gap-2">
