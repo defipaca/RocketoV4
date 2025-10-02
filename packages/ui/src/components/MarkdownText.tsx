@@ -64,7 +64,7 @@ export function MarkdownText({ children, className = '' }: MarkdownTextProps) {
   };
 
   return (
-    <div className={`${className} break-words overflow-wrap-anywhere`}>
+    <div className={`${className} break-words overflow-wrap-anywhere leading-relaxed`}>
       {parseMarkdown(children)}
     </div>
   );

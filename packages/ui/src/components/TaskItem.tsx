@@ -161,10 +161,10 @@ export function TaskItem({
           ? 'border-l-blue-500 bg-gray-800 hover:bg-gray-750 hover:border-l-blue-400' 
           : 'border-l-gray-500 bg-gray-800'
       } border-gray-700`}>
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           <div className="flex items-start justify-between mb-4">
-            <div className="flex items-start gap-4 flex-1">
-              <div className={`p-3 rounded-lg transition-colors ${
+            <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
+              <div className={`p-2 sm:p-3 rounded-lg transition-colors flex-shrink-0 ${
                 isCompleted 
                   ? 'bg-emerald-900/30 shadow-emerald-500/20' 
                   : isPending
@@ -176,8 +176,10 @@ export function TaskItem({
                 {getTaskTypeIcon()}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-white mb-2 text-lg break-words">{task.title}</h4>
-                <MarkdownText className="text-gray-300 mb-3 leading-relaxed break-words overflow-wrap-anywhere">{task.instructionsMd}</MarkdownText>
+                <h4 className="font-semibold text-white mb-3 text-lg sm:text-xl break-words leading-tight">{task.title}</h4>
+                <div className="mb-4">
+                  <MarkdownText className="text-gray-300 leading-relaxed break-words overflow-wrap-anywhere text-base sm:text-lg">{task.instructionsMd}</MarkdownText>
+                </div>
                 <div className="flex items-center gap-3 sm:gap-6 text-sm text-gray-400 flex-wrap">
                   <div className="flex items-center gap-2">
                     <Award className="h-4 w-4 text-yellow-400" />

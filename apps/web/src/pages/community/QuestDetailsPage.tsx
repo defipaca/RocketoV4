@@ -505,7 +505,7 @@ export function QuestDetailsPage() {
               </div>
               
               <div className="text-base sm:text-lg text-gray-300 mb-4 leading-relaxed">
-                <MarkdownText className="text-base sm:text-lg text-gray-300 break-words">{campaign.summary}</MarkdownText>
+                <MarkdownText className="text-base sm:text-lg text-gray-300 break-words leading-relaxed">{campaign.summary}</MarkdownText>
               </div>
               
               {/* Compact Stats */}

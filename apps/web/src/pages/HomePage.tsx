@@ -647,12 +647,12 @@ export function HomePage() {
             </h2>
             
             
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-orange-600/20 rounded-full border border-orange-500/50">
-                <span className="text-xs font-bold text-orange-300">🚀 BETA: Some features still in development</span>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 mb-6 px-4 sm:px-0">
+              <div className="inline-flex items-center gap-2 px-2 sm:px-3 py-1 bg-orange-600/20 rounded-full border border-orange-500/50">
+                <span className="text-xs font-bold text-orange-300 text-center">🚀 BETA: Some features still in development</span>
               </div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-600/20 rounded-full border border-emerald-500/50">
-                <span className="text-xs font-bold text-emerald-300">💎 Points can be redeemed for real rewards (post-beta)</span>
+              <div className="inline-flex items-center gap-2 px-2 sm:px-3 py-1 bg-emerald-600/20 rounded-full border border-emerald-500/50">
+                <span className="text-xs font-bold text-emerald-300 text-center">💎 Points can be redeemed for real rewards (post-beta)</span>
               </div>
             </div>
 
@@ -683,9 +683,9 @@ export function HomePage() {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <div className="flex-1 ml-8">
-                    <div className="flex items-center gap-4 mb-3">
-                      <h3 className="text-xl font-bold text-white group-hover:text-cyan-400 transition-colors duration-300">
+                  <div className="flex-1 ml-6 sm:ml-8 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-3">
+                      <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-400 transition-colors duration-300 break-words">
                         🎯 {quest.title}
                       </h3>
                       <div className={`px-3 py-1 rounded-full text-xs font-bold ${
@@ -697,10 +697,10 @@ export function HomePage() {
                       </div>
                     </div>
                     
-                    <p className="text-gray-300 mb-4 leading-relaxed">{quest.startupName}</p>
+                    <p className="text-gray-300 mb-4 leading-relaxed break-words">{quest.startupName}</p>
                     
                     {/* Gaming Stats Row */}
-                    <div className="flex items-center gap-6">
+                    <div className="flex flex-wrap items-center gap-3 sm:gap-6">
                       <div className="flex items-center gap-2 text-emerald-400">
                         <Award className="h-4 w-4" />
                         <span className="font-bold">{quest.rewardPoints.toLocaleString()} XP</span>
@@ -713,14 +713,15 @@ export function HomePage() {
                   </div>
 
                   {/* Action Button */}
-                  <div className="ml-6">
+                  <div className="ml-4 sm:ml-6 flex-shrink-0">
                     <Button
                       onClick={() => handleViewQuest(quest.id)}
-                      className="group bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white shadow-lg hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110 px-6 py-3 font-bold"
+                      className="group bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white shadow-lg hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110 px-4 sm:px-6 py-2 sm:py-3 font-bold text-sm sm:text-base"
                     >
-                      <span className="flex items-center gap-2">
-                        🚀 {user ? 'Join Campaign' : 'View Details'}
-                        <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+                      <span className="flex items-center gap-1 sm:gap-2">
+                        🚀 <span className="hidden sm:inline">{user ? 'Join Campaign' : 'View Details'}</span>
+                        <span className="sm:hidden">{user ? 'Join' : 'View'}</span>
+                        <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4 group-hover:translate-x-1 transition-transform duration-300" />
                       </span>
                     </Button>
                   </div>
@@ -1178,22 +1179,22 @@ export function HomePage() {
               Start your journey today.
             </span>
           </p>
-          <div className="flex flex-col sm:flex-row gap-6 justify-center">
+          <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center px-4 sm:px-0">
             <Button
               size="lg"
               onClick={handleProjectCTA}
-              className="text-lg px-10 py-5 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-400 hover:to-purple-400 text-white shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 rounded-2xl font-semibold"
+              className="w-full sm:w-auto text-base sm:text-lg px-6 sm:px-10 py-4 sm:py-5 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-400 hover:to-purple-400 text-white shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 rounded-2xl font-semibold"
             >
-              <Rocket className="h-6 w-6 mr-3" />
+              <Rocket className="h-5 w-5 sm:h-6 sm:w-6 mr-2 sm:mr-3" />
               Start Free
             </Button>
             <Button
               variant="outline"
               size="lg"
               onClick={handleCommunityCTA}
-              className="text-lg px-10 py-5 border-2 border-gray-500 hover:border-blue-400 hover:bg-gray-800/60 backdrop-blur-sm text-white hover:text-white transition-all duration-300 transform hover:scale-105 rounded-2xl font-semibold shadow-lg hover:shadow-xl"
+              className="w-full sm:w-auto text-base sm:text-lg px-6 sm:px-10 py-4 sm:py-5 border-2 border-gray-500 hover:border-blue-400 hover:bg-gray-800/60 backdrop-blur-sm text-white hover:text-white transition-all duration-300 transform hover:scale-105 rounded-2xl font-semibold shadow-lg hover:shadow-xl"
             >
-              <Users className="h-6 w-6 mr-3" />
+              <Users className="h-5 w-5 sm:h-6 sm:w-6 mr-2 sm:mr-3" />
               Join as Community
             </Button>
           </div>
