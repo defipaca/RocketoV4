@@ -175,10 +175,10 @@ export function TaskItem({
               }`}>
                 {getTaskTypeIcon()}
               </div>
-              <div className="flex-1">
-                <h4 className="font-semibold text-white mb-2 text-lg">{task.title}</h4>
-                <MarkdownText className="text-gray-300 mb-3 leading-relaxed">{task.instructionsMd}</MarkdownText>
-                <div className="flex items-center gap-6 text-sm text-gray-400">
+              <div className="flex-1 min-w-0">
+                <h4 className="font-semibold text-white mb-2 text-lg break-words">{task.title}</h4>
+                <MarkdownText className="text-gray-300 mb-3 leading-relaxed break-words overflow-wrap-anywhere">{task.instructionsMd}</MarkdownText>
+                <div className="flex items-center gap-3 sm:gap-6 text-sm text-gray-400 flex-wrap">
                   <div className="flex items-center gap-2">
                     <Award className="h-4 w-4 text-yellow-400" />
                     <span className="font-medium text-yellow-400">{task.rewardPoints} points</span>
