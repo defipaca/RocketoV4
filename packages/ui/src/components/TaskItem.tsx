@@ -67,7 +67,7 @@ export function TaskItem({
     }
     
     if (title.includes('discord') || title.includes('join') || title.includes('server')) {
-      return { url: 'https://discord.gg/acme', platform: 'Discord', icon: MessageCircle };
+      return { url: 'https://discord.gg/PhpqH2bh', platform: 'Discord', icon: MessageCircle };
     }
     
     if (title.includes('instagram') || title.includes('@acme.app')) {
