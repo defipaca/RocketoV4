@@ -23,6 +23,8 @@ export function SignInPage() {
   useEffect(() => {
     if (isSignedIn && user) {
       setShowAlreadySignedInAlert(true);
+      // Scroll to top to show the alert
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       // Use redirect URL if provided, otherwise redirect based on user's role
       const finalRedirectPath = redirectUrl || "/app-dashboard";
       setTimeout(() => {

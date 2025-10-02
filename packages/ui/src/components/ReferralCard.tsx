@@ -17,7 +17,7 @@ export interface ReferralCardProps {
 
 export function ReferralCard({ referralCode, stats, onRefresh }: ReferralCardProps) {
   const [copied, setCopied] = useState(false);
-  const referralUrl = `https://www.rocketo.co/?ref=${referralCode}`;
+  const referralUrl = `https://rocketo.co/?ref=${referralCode}`;
 
   // Debug logging
   useEffect(() => {

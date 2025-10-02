@@ -141,28 +141,25 @@ export function CreateStartupProfilePage() {
   };
 
   const handleWebsiteChange = (value: string) => {
-    const prefix = "https://www.";
-    
-    // If user deletes the prefix, restore it
-    if (!value.startsWith(prefix)) {
-      // If user is trying to clear everything, keep the prefix
-      if (value === "" || value === "https://" || value === "https://www") {
-        setFormData((prev) => ({ ...prev, website: prefix }));
-        return;
-      }
-      
-      // If user pastes a full URL, use it as is
-      if (value.startsWith("http://") || value.startsWith("https://")) {
-        setFormData((prev) => ({ ...prev, website: value }));
-        return;
-      }
-      
-      // Otherwise, prepend the prefix
-      setFormData((prev) => ({ ...prev, website: prefix + value }));
+    // If user pastes a full URL, use it as is
+    if (value.startsWith("http://") || value.startsWith("https://")) {
+      setFormData((prev) => ({ ...prev, website: value }));
       return;
     }
     
-    // Normal update if prefix is preserved
+    // If user clears the field, keep it empty
+    if (value === "") {
+      setFormData((prev) => ({ ...prev, website: "" }));
+      return;
+    }
+    
+    // If user enters just a domain, add https:// prefix (without www)
+    if (!value.includes("://")) {
+      setFormData((prev) => ({ ...prev, website: "https://" + value }));
+      return;
+    }
+    
+    // Normal update for other cases
     setFormData((prev) => ({ ...prev, website: value }));
   };
 

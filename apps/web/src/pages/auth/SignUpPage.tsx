@@ -28,6 +28,9 @@ export function SignUpPage() {
       console.log("🔍 User already signed up, redirecting based on role");
       setShowAlreadySignedUpAlert(true);
       
+      // Scroll to top to show the alert
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      
       // Track successful user registration
       trackConversion('user_registration', 1, {
         user_role: user.clerkRole,

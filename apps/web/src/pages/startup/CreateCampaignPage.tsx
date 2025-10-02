@@ -653,7 +653,7 @@ export function CreateCampaignPage() {
                         </label>
                         <div className="flex items-center">
                           <div className="flex items-center bg-gray-700 border border-gray-600 rounded-l-md px-3 py-2 text-gray-400 text-sm border-r-0">
-                            https://www.
+                            https://
                           </div>
                           <Input
                             type="text"
