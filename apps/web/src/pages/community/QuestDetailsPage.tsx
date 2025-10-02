@@ -486,7 +486,7 @@ export function QuestDetailsPage() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mb-3">
-                <h1 className="text-xl sm:text-3xl font-bold text-white break-words">
+                <h1 className="text-xl sm:text-3xl font-bold text-white break-words mobile-text-wrap">
                   {campaign.title}
                 </h1>
                 {startup && (
@@ -504,15 +504,17 @@ export function QuestDetailsPage() {
                 )}
               </div>
               
-              <div className="text-base sm:text-lg text-gray-300 mb-4 leading-relaxed">
-                <MarkdownText className="text-base sm:text-lg text-gray-300 break-words leading-relaxed">{campaign.summary}</MarkdownText>
+              <div className="text-base sm:text-lg text-gray-300 mb-4 leading-relaxed mobile-text-wrap">
+                <MarkdownText className="text-base sm:text-lg text-gray-300 break-words leading-relaxed mobile-text-wrap">{campaign.summary}</MarkdownText>
               </div>
               
               {/* Compact Stats */}
               <div className="flex flex-wrap items-center gap-3 sm:gap-6 text-sm">
-                <div className="flex items-center gap-2 text-emerald-400">
-                  <span className="text-lg">💎</span>
-                  <span className="font-semibold">{campaign.budgetPoints.toLocaleString()} points</span>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-emerald-400">
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg">💎</span>
+                    <span className="font-semibold">{campaign.budgetPoints.toLocaleString()} points</span>
+                  </div>
                   <span className="text-xs text-emerald-300">total budget</span>
                 </div>
                 <div className="flex items-center gap-2 text-cyan-400">

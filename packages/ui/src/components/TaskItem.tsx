@@ -183,14 +183,16 @@ export function TaskItem({
                 {getTaskTypeIcon()}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-white mb-3 text-lg sm:text-xl break-words leading-tight">{task.title}</h4>
+                <h4 className="font-semibold text-white mb-3 text-lg sm:text-xl break-words leading-tight hyphens-auto">{task.title}</h4>
                 <div className="mb-4">
-                  <MarkdownText className="text-gray-300 leading-relaxed break-words overflow-wrap-anywhere text-base sm:text-lg">{task.instructionsMd}</MarkdownText>
+                  <MarkdownText className="text-gray-300 leading-relaxed break-words overflow-wrap-anywhere text-base sm:text-lg hyphens-auto">{task.instructionsMd}</MarkdownText>
                 </div>
                 <div className="flex items-center gap-3 sm:gap-6 text-sm text-gray-400 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <Award className="h-4 w-4 text-yellow-400" />
-                    <span className="font-medium text-yellow-400">{task.rewardPoints} points</span>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                    <div className="flex items-center gap-2">
+                      <Award className="h-4 w-4 text-yellow-400" />
+                      <span className="font-medium text-yellow-400">{task.rewardPoints} points</span>
+                    </div>
                     <span className="text-xs text-yellow-300">per task</span>
                   </div>
                   {task.maxCompletions && task.maxCompletions > 0 && (

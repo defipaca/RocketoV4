@@ -257,4 +257,27 @@ body {
     @apply leading-relaxed;
     line-height: 1.6;
   }
+  
+  /* Better text wrapping for mobile */
+  .mobile-text-wrap {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    -ms-hyphens: auto;
+  }
+  
+  /* Prevent text overflow on mobile */
+  .mobile-no-overflow {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  
+  /* Better link handling on mobile */
+  .mobile-link {
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
 }
