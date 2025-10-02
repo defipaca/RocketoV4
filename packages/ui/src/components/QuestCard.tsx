@@ -122,6 +122,7 @@ export function QuestCard({
             <div className="flex items-center gap-2 text-yellow-300 bg-yellow-900/30 rounded-lg px-3 py-2 border border-yellow-500/30">
               <Award className="h-4 w-4 text-yellow-400 animate-pulse" />
               <span className="font-bold">{rewardPoints.toLocaleString()} points</span>
+              <span className="text-xs text-yellow-200">per quest</span>
             </div>
             <div className={`flex items-center gap-2 rounded-lg px-3 py-2 border ${
               isQuestFull 

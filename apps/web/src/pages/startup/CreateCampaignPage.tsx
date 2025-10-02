@@ -898,6 +898,9 @@ export function CreateCampaignPage() {
                           inputMode="numeric"
                           pattern="[0-9]*"
                         />
+                        <div className="text-xs text-gray-400 mt-1">
+                          💡 This is how many points each person gets when they complete your quest
+                        </div>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-300 mb-2">
@@ -913,6 +916,9 @@ export function CreateCampaignPage() {
                           inputMode="numeric"
                           pattern="[0-9]*"
                         />
+                        <div className="text-xs text-gray-400 mt-1">
+                          💡 Maximum number of people who can complete your quest
+                        </div>
                       </div>
                     </div>
                   )}
@@ -970,6 +976,15 @@ export function CreateCampaignPage() {
                           ? 'text-red-200' 
                           : 'text-blue-200'
                       }`}>
+                        <div className="mb-3">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-lg">💰</span>
+                            <span className="font-semibold">Quest Budget Breakdown</span>
+                          </div>
+                          <div className="text-xs text-gray-300 mb-2">
+                            Each participant earns <strong>{questData.rewardAmount} points</strong> when they complete your quest
+                          </div>
+                        </div>
                         <div className="flex items-center justify-between mb-2">
                           <span><strong>Total Budget:</strong> {(questData.rewardAmount * questData.maxParticipants).toLocaleString()} points</span>
                           <span className="text-xs">Trial Limit: 500 points</span>
@@ -996,6 +1011,11 @@ export function CreateCampaignPage() {
                             ✅ <span className="ml-1">Within trial limits - {500 - (questData.rewardAmount * questData.maxParticipants)} points remaining</span>
                           </div>
                         )}
+                        <div className="text-xs text-gray-400 mt-2 p-2 bg-gray-800/50 rounded border border-gray-600">
+                          💡 <strong>How it works:</strong> You set aside {(questData.rewardAmount * questData.maxParticipants).toLocaleString()} points total. 
+                          Each person who completes your quest gets {questData.rewardAmount} points. 
+                          Once {questData.maxParticipants} people complete it, your quest is full.
+                        </div>
                       </div>
                     </div>
                   )}
@@ -1015,7 +1035,7 @@ export function CreateCampaignPage() {
 
                   {questData.rewardType === 'both' && (
                     <div className="space-y-3 mb-4">
-                      <div className={`border rounded-lg p-3 ${
+                      <div className={`border rounded-lg p-4 ${
                         (questData.rewardAmount * questData.maxParticipants) > 500 
                           ? 'bg-red-900/20 border-red-500/30' 
                           : 'bg-blue-900/20 border-blue-500/30'
@@ -1025,12 +1045,26 @@ export function CreateCampaignPage() {
                             ? 'text-red-200' 
                             : 'text-blue-200'
                         }`}>
-                          <strong>Points Budget:</strong> {(questData.rewardAmount * questData.maxParticipants).toLocaleString()} points
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-lg">💰</span>
+                            <span className="font-semibold">Points Budget</span>
+                          </div>
+                          <div className="text-xs text-gray-300 mb-2">
+                            Each participant earns <strong>{questData.rewardAmount} points</strong> when they complete your quest
+                          </div>
+                          <div className="mb-2">
+                            <strong>Total Budget:</strong> {(questData.rewardAmount * questData.maxParticipants).toLocaleString()} points
+                          </div>
                           {(questData.rewardAmount * questData.maxParticipants) > 500 && (
                             <div className="text-red-300 text-xs mt-1">
                               ⚠️ Exceeds trial limit of 500 points
                             </div>
                           )}
+                          <div className="text-xs text-gray-400 mt-2 p-2 bg-gray-800/50 rounded border border-gray-600">
+                            💡 <strong>How it works:</strong> You set aside {(questData.rewardAmount * questData.maxParticipants).toLocaleString()} points total. 
+                            Each person who completes your quest gets {questData.rewardAmount} points. 
+                            Once {questData.maxParticipants} people complete it, your quest is full.
+                          </div>
                         </div>
                       </div>
                       <div className="border rounded-lg p-3 bg-purple-900/20 border-purple-500/30">

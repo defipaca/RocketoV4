@@ -184,6 +184,7 @@ export function TaskItem({
                   <div className="flex items-center gap-2">
                     <Award className="h-4 w-4 text-yellow-400" />
                     <span className="font-medium text-yellow-400">{task.rewardPoints} points</span>
+                    <span className="text-xs text-yellow-300">per task</span>
                   </div>
                   {task.maxCompletions && task.maxCompletions > 0 && (
                     <div className="flex items-center gap-2">

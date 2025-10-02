@@ -513,6 +513,7 @@ export function QuestDetailsPage() {
                 <div className="flex items-center gap-2 text-emerald-400">
                   <span className="text-lg">💎</span>
                   <span className="font-semibold">{campaign.budgetPoints.toLocaleString()} points</span>
+                  <span className="text-xs text-emerald-300">total budget</span>
                 </div>
                 <div className="flex items-center gap-2 text-cyan-400">
                   <span className="text-lg">🎯</span>

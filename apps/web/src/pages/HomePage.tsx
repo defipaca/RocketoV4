@@ -704,6 +704,7 @@ export function HomePage() {
                       <div className="flex items-center gap-2 text-emerald-400">
                         <Award className="h-4 w-4" />
                         <span className="font-bold">{quest.rewardPoints.toLocaleString()} XP</span>
+                        <span className="text-xs text-emerald-300">per quest</span>
                       </div>
                       <div className="flex items-center gap-2 text-cyan-400">
                         <Users className="h-4 w-4" />

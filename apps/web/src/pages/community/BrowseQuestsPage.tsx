@@ -486,6 +486,7 @@ export function BrowseQuestsPage() {
                           <div className="flex items-center gap-2 text-emerald-400">
                             <Trophy className="h-4 w-4" />
                             <span className="font-bold">{campaign.budgetPoints.toLocaleString()} points</span>
+                            <span className="text-xs text-emerald-300">total budget</span>
                           </div>
                           <div className={`flex items-center gap-2 ${isQuestFull ? 'text-red-400' : 'text-cyan-400'}`}>
                             <Users className="h-4 w-4" />
