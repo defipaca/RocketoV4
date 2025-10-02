@@ -2,7 +2,7 @@ import type { Task, Submission } from '@rocketo/domain';
 import { Card, CardContent } from './Card';
 import { Badge } from './Badge';
 import { Button } from './Button';
-import { Award, CheckCircle, Clock, ExternalLink, Zap, Play, Twitter, Github, MessageCircle, Instagram } from 'lucide-react';
+import { Award, CheckCircle, Clock, ExternalLink, Zap, Play, Twitter, Github, Instagram } from 'lucide-react';
 import { MarkdownText } from './MarkdownText';
 
 // Discord Icon Component
