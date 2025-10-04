@@ -87,26 +87,26 @@ export function TaskItem({
   const externalLink = getExternalLink(task);
   const getStatusBadge = () => {
     if (showSignupPrompt) {
-      return <Badge variant="default" className="bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold shadow-lg">Sign Up Required</Badge>;
+      return <Badge variant="info" className="bg-gradient-to-r from-cyan-500/30 to-purple-500/30 text-cyan-200 border-cyan-400/50 shadow-cyan-500/20 font-bold">Sign Up Required</Badge>;
     }
     
     // Check if quest is full first
     if (isQuestFull && !submission) {
-      return <Badge variant="error" className="bg-red-600 text-red-100">🔴 Quest Full</Badge>;
+      return <Badge variant="error" className="bg-red-500/20 text-red-300 border-red-400/50 shadow-red-500/20 font-bold">Quest Full</Badge>;
     }
     
     if (!submission) {
-      return <Badge variant="default" className="bg-gray-600 text-gray-200 border-gray-500">Not Started</Badge>;
+      return <Badge variant="default" className="bg-gray-700/50 text-gray-300 border-gray-500/50">Not Started</Badge>;
     }
 
     switch (submission.status) {
       case 'pending':
         // Show pending status with auto-approval note for beta
-        return <Badge variant="warning" className="bg-yellow-600 text-yellow-100 animate-pulse">⏳ Processing... (+{task.rewardPoints} pts)</Badge>;
+        return <Badge variant="warning" className="bg-amber-500/20 text-amber-300 border-amber-400/50 shadow-amber-500/20 animate-pulse font-bold">Processing... (+{task.rewardPoints} pts)</Badge>;
       case 'approved':
-        return <Badge variant="success" className="bg-emerald-600 text-emerald-100">✅ Completed (+{task.rewardPoints} pts)</Badge>;
+        return <Badge variant="success" className="bg-emerald-500/20 text-emerald-300 border-emerald-400/50 shadow-emerald-500/20 font-bold">Completed (+{task.rewardPoints} pts)</Badge>;
       case 'rejected':
-        return <Badge variant="error" className="bg-red-600 text-red-100">❌ Try Again</Badge>;
+        return <Badge variant="error" className="bg-red-500/20 text-red-300 border-red-400/50 shadow-red-500/20 font-bold">Try Again</Badge>;
       default:
         return <Badge variant="default">Unknown</Badge>;
       }
@@ -115,13 +115,13 @@ export function TaskItem({
     const getTaskTypeIcon = () => {
     switch (task.type) {
       case 'visit':
-        return <ExternalLink className="h-5 w-5 text-blue-400" />;
+        return <ExternalLink className="h-5 w-5 text-cyan-400" />;
       case 'signup':
         return <CheckCircle className="h-5 w-5 text-emerald-400" />;
       case 'share':
         return <CheckCircle className="h-5 w-5 text-purple-400" />;
       default:
-        return <Award className="h-5 w-5 text-yellow-400" />;
+        return <Award className="h-5 w-5 text-amber-400" />;
     }
   };
 
@@ -150,35 +150,35 @@ export function TaskItem({
       {/* Quest Completed Overlay */}
       {isQuestFull && !isCompleted && (
         <div className="absolute top-4 right-4 z-20">
-          <div className="bg-red-600/90 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-lg">
-            <span>🔴</span>
+          <div className="bg-red-500/20 backdrop-blur-sm border border-red-400/50 text-red-300 px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 shadow-red-500/20">
+            <div className="w-2 h-2 bg-red-400 rounded-full animate-pulse" />
             <span>Quest Full</span>
           </div>
         </div>
       )}
       
-      <Card className={`border-l-4 transition-all duration-300 hover:shadow-lg ${
+      <Card className={`border-l-4 transition-all duration-300 hover:shadow-xl ${
         isCompleted 
-          ? 'border-l-emerald-500 bg-emerald-900/10 shadow-emerald-500/20' 
+          ? 'border-l-emerald-400 bg-gradient-to-br from-emerald-900/20 via-gray-900 to-gray-800 shadow-emerald-500/10' 
           : isPending 
-          ? 'border-l-yellow-500 bg-yellow-900/10 shadow-yellow-500/20' 
+          ? 'border-l-amber-400 bg-gradient-to-br from-amber-900/20 via-gray-900 to-gray-800 shadow-amber-500/10' 
           : isQuestFull
-          ? 'border-l-red-500 bg-red-900/10 shadow-red-500/20 opacity-60 grayscale-[0.2]'
+          ? 'border-l-red-400 bg-gradient-to-br from-red-900/20 via-gray-900 to-gray-800 shadow-red-500/10 opacity-60 grayscale-[0.2]'
           : canInteract
-          ? 'border-l-blue-500 bg-gray-800 hover:bg-gray-750 hover:border-l-blue-400' 
-          : 'border-l-gray-500 bg-gray-800'
-      } border-gray-700`}>
+          ? 'border-l-cyan-400 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 hover:border-l-cyan-300 hover:shadow-cyan-500/10' 
+          : 'border-l-gray-500 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'
+      } border-gray-600/30`}>
         <CardContent className="p-4 sm:p-6">
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
-              <div className={`p-2 sm:p-3 rounded-lg transition-colors flex-shrink-0 ${
+              <div className={`p-3 sm:p-4 rounded-xl transition-colors flex-shrink-0 backdrop-blur-sm ${
                 isCompleted 
-                  ? 'bg-emerald-900/30 shadow-emerald-500/20' 
+                  ? 'bg-emerald-500/20 border border-emerald-400/30 shadow-emerald-500/20' 
                   : isPending
-                  ? 'bg-yellow-900/30 shadow-yellow-500/20'
+                  ? 'bg-amber-500/20 border border-amber-400/30 shadow-amber-500/20'
                   : isQuestFull
-                  ? 'bg-red-900/30 shadow-red-500/20'
-                  : 'bg-blue-900/30'
+                  ? 'bg-red-500/20 border border-red-400/30 shadow-red-500/20'
+                  : 'bg-cyan-500/20 border border-cyan-400/30'
               }`}>
                 {getTaskTypeIcon()}
               </div>
@@ -187,20 +187,20 @@ export function TaskItem({
                 <div className="mb-4">
                   <MarkdownText className="text-gray-300 leading-relaxed break-words overflow-wrap-anywhere text-base sm:text-lg hyphens-auto">{task.instructionsMd}</MarkdownText>
                 </div>
-                <div className="flex items-center gap-3 sm:gap-6 text-sm text-gray-400 flex-wrap">
+                <div className="flex items-center gap-4 sm:gap-6 text-sm flex-wrap">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                    <div className="flex items-center gap-2">
-                      <Award className="h-4 w-4 text-yellow-400" />
-                      <span className="font-medium text-yellow-400">{task.rewardPoints} points</span>
+                    <div className="flex items-center gap-2 bg-amber-500/10 px-3 py-2 rounded-lg border border-amber-400/20">
+                      <Award className="h-4 w-4 text-amber-400" />
+                      <span className="font-semibold text-amber-300">{task.rewardPoints} points</span>
                     </div>
-                    <span className="text-xs text-yellow-300">per task</span>
+                    <span className="text-xs text-gray-400">per task</span>
                   </div>
                   {task.maxCompletions && task.maxCompletions > 0 && (
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4" />
-                      <span className={isQuestFull ? "text-red-400 font-medium" : "text-gray-400"}>
+                    <div className="flex items-center gap-2 bg-gray-700/30 px-3 py-2 rounded-lg border border-gray-600/30">
+                      <Clock className="h-4 w-4 text-gray-400" />
+                      <span className={isQuestFull ? "text-red-300 font-medium" : "text-gray-300"}>
                         {isQuestFull 
-                          ? "🔴 Quest Full" 
+                          ? "Quest Full" 
                           : typeof task.remainingSlots === 'number' 
                             ? `${Math.max(0, task.remainingSlots)} spots left` 
                             : `${task.maxCompletions} spots left`
@@ -229,11 +229,14 @@ export function TaskItem({
               <div className="flex flex-col gap-3">
                 {/* Prominent external link button - always visible for better UX */}
                 {externalLink && (
-                  <div className="mb-4 p-4 bg-gradient-to-r from-blue-900/20 to-purple-900/20 border border-blue-700/50 rounded-lg">
-                    <div className="flex items-center justify-between">
+                  <div className="mb-4 p-5 bg-gradient-to-br from-cyan-500/10 via-purple-500/10 to-transparent border border-cyan-400/30 rounded-xl backdrop-blur-sm">
+                    <div className="flex items-center justify-between mb-3">
                       <div className="flex-1">
-                        <h5 className="text-sm font-semibold text-white mb-1">🎯 Action Required</h5>
-                        <p className="text-xs text-gray-300 mb-3">
+                        <h5 className="text-sm font-bold text-cyan-200 mb-1 flex items-center gap-2">
+                          <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" />
+                          Action Required
+                        </h5>
+                        <p className="text-xs text-gray-300">
                           Click the button below to complete this task on {externalLink.platform}
                         </p>
                       </div>
@@ -242,31 +245,36 @@ export function TaskItem({
                       href={externalLink.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-blue-500/25 w-full justify-center"
+                      className="inline-flex items-center gap-3 px-6 py-4 bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white rounded-xl font-bold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-cyan-500/25 w-full justify-center border border-cyan-400/30"
                     >
                       <externalLink.icon className="h-5 w-5" />
                       Go to {externalLink.platform}
                       <ExternalLink className="h-4 w-4" />
                     </a>
-                    <p className="text-xs text-gray-400 mt-2 text-center">
-                      ⚡ Complete the action, then return here to claim your {task.rewardPoints} points!
+                    <p className="text-xs text-gray-400 mt-3 text-center flex items-center justify-center gap-1">
+                      <div className="w-1 h-1 bg-amber-400 rounded-full" />
+                      Complete the action, then return here to claim your {task.rewardPoints} points!
                     </p>
                   </div>
                 )}
 
                 {/* Fallback CTA for tasks without detected external links */}
                 {!externalLink && (
-                  <div className="mb-4 p-4 bg-gradient-to-r from-emerald-900/20 to-blue-900/20 border border-emerald-700/50 rounded-lg">
-                    <div className="flex items-center justify-between">
+                  <div className="mb-4 p-5 bg-gradient-to-br from-emerald-500/10 via-cyan-500/10 to-transparent border border-emerald-400/30 rounded-xl backdrop-blur-sm">
+                    <div className="flex items-center justify-between mb-3">
                       <div className="flex-1">
-                        <h5 className="text-sm font-semibold text-white mb-1">📋 Task Instructions</h5>
-                        <p className="text-xs text-gray-300 mb-3">
+                        <h5 className="text-sm font-bold text-emerald-200 mb-1 flex items-center gap-2">
+                          <div className="w-2 h-2 bg-emerald-400 rounded-full" />
+                          Task Instructions
+                        </h5>
+                        <p className="text-xs text-gray-300">
                           Follow the instructions above, then click "Start Task" to submit your proof
                         </p>
                       </div>
                     </div>
-                    <div className="text-xs text-gray-400 text-center">
-                      💡 Look for clickable links in the instructions above, or follow the steps manually
+                    <div className="text-xs text-gray-400 text-center flex items-center justify-center gap-1">
+                      <div className="w-1 h-1 bg-cyan-400 rounded-full" />
+                      Look for clickable links in the instructions above, or follow the steps manually
                     </div>
                   </div>
                 )}
@@ -277,21 +285,17 @@ export function TaskItem({
                     <Button
                       onClick={() => onQuickVerify && onQuickVerify(task.id)}
                       disabled={disabled}
-                      className="flex-1 bg-emerald-600 hover:bg-emerald-700 border-emerald-600 text-white font-medium py-3"
+                      className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-3 shadow-lg hover:shadow-emerald-500/25"
                     >
                       <Zap className="h-4 w-4 mr-2" />
-                      Quick Complete ⚡
+                      Quick Complete
                     </Button>
                   )}
                   <Button
                     variant={quickVerifyEnabled ? "outline" : "primary"}
                     onClick={() => onSubmitProof(task.id)}
                     disabled={disabled}
-                    className={`${quickVerifyEnabled ? 'flex-1' : 'flex-1'} py-3 font-medium ${
-                      quickVerifyEnabled 
-                        ? "text-gray-300 border-gray-600 hover:bg-gray-700" 
-                        : "bg-blue-600 hover:bg-blue-700"
-                    }`}
+                    className={`${quickVerifyEnabled ? 'flex-1' : 'flex-1'} py-3 font-bold`}
                   >
                     <Play className="h-4 w-4 mr-2" />
                     {quickVerifyEnabled ? "Submit Proof" : "Start Task"}
@@ -300,9 +304,9 @@ export function TaskItem({
                 
                 {/* Help text */}
                 {quickVerifyEnabled && (
-                  <div className="bg-blue-900/20 border border-blue-700/50 rounded-lg p-3">
-                    <p className="text-xs text-blue-200 flex items-center gap-2">
-                      <Zap className="h-3 w-3" />
+                  <div className="bg-cyan-500/10 border border-cyan-400/30 rounded-xl p-4 backdrop-blur-sm">
+                    <p className="text-xs text-cyan-200 flex items-center gap-2">
+                      <Zap className="h-3 w-3 text-cyan-400" />
                       <span>
                         <strong>Quick Complete:</strong> Click if you've already done this task. 
                         <strong> Submit Proof:</strong> Upload evidence if needed.
@@ -315,14 +319,14 @@ export function TaskItem({
           )}
 
 {isPending && (
-            <div className="pt-4 border-t border-gray-700">
-              <div className="bg-emerald-900/30 border border-emerald-700 rounded-lg p-4">
+            <div className="pt-4 border-t border-gray-600/30">
+              <div className="bg-emerald-500/10 border border-emerald-400/30 rounded-xl p-5 backdrop-blur-sm">
                 <div className="flex items-center gap-3">
-                  <div className="h-4 w-4 bg-emerald-400 rounded-full flex items-center justify-center">
-                    <span className="text-xs">✓</span>
+                  <div className="h-5 w-5 bg-emerald-400 rounded-full flex items-center justify-center animate-pulse">
+                    <span className="text-xs font-bold text-emerald-900">✓</span>
                   </div>
                   <p className="text-sm text-emerald-200">
-                    🎉 <strong>QUEST COMPLETE!</strong> You've earned <strong>+{task.rewardPoints} points</strong> - Level up your adventure!
+                    <strong>QUEST COMPLETE!</strong> You've earned <strong>+{task.rewardPoints} points</strong> - Level up your adventure!
                   </p>
                 </div>
               </div>
@@ -330,12 +334,12 @@ export function TaskItem({
           )}
 
           {isCompleted && (
-            <div className="pt-4 border-t border-gray-700">
-              <div className="bg-emerald-900/30 border border-emerald-700 rounded-lg p-4">
+            <div className="pt-4 border-t border-gray-600/30">
+              <div className="bg-emerald-500/10 border border-emerald-400/30 rounded-xl p-5 backdrop-blur-sm">
                 <div className="flex items-center gap-3">
                   <CheckCircle className="h-5 w-5 text-emerald-400" />
                   <p className="text-sm text-emerald-200">
-                    🎉 <strong>Task completed!</strong> You earned <strong>{task.rewardPoints} points</strong>!
+                    <strong>Task completed!</strong> You earned <strong>{task.rewardPoints} points</strong>!
                   </p>
                 </div>
               </div>
@@ -343,14 +347,14 @@ export function TaskItem({
           )}
 
           {showSignupPrompt && (
-            <div className="pt-4 border-t border-gray-700">
-              <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 border-2 border-blue-500/50 rounded-xl p-6 shadow-lg">
+            <div className="pt-4 border-t border-gray-600/30">
+              <div className="bg-gradient-to-br from-cyan-500/10 via-purple-500/10 to-transparent border-2 border-cyan-400/50 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
                 <div className="text-center">
                   <div className="mb-4">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full mb-3 shadow-lg">
-                      <span className="text-2xl">🚀</span>
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-2xl mb-3 shadow-lg border border-cyan-400/30">
+                      <span className="text-2xl">⚡</span>
                     </div>
-                    <h3 className="text-lg font-bold text-white mb-2">Ready to Earn {task.rewardPoints} Points?</h3>
+                    <h3 className="text-lg font-bold text-cyan-200 mb-2">Ready to Earn {task.rewardPoints} Points?</h3>
                     <p className="text-sm text-gray-300 mb-4">
                       Join our community to complete this quest and start earning rewards
                     </p>
@@ -358,7 +362,7 @@ export function TaskItem({
                   <Button
                     onClick={onSignUp}
                     size="lg"
-                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold px-8 py-3 shadow-lg hover:shadow-blue-500/25 transition-all duration-300 transform hover:scale-105"
+                    className="bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold px-8 py-4 shadow-lg hover:shadow-cyan-500/25 transition-all duration-300 transform hover:scale-105 border border-cyan-400/30"
                   >
                     Join Community & Start Quest
                   </Button>

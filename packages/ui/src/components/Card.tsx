@@ -8,14 +8,18 @@ export interface CardProps {
 
 export function Card({ children, className = "", hover = false }: CardProps) {
   const hoverClasses = hover
-    ? "hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-1"
+    ? "hover:shadow-2xl hover:shadow-cyan-500/20 hover:-translate-y-2 hover:border-cyan-400/30 hover:bg-gray-800/80"
     : "";
 
   return (
     <div
-      className={`bg-gray-900 border border-gray-800 rounded-xl shadow-lg transition-all duration-200 ${hoverClasses} ${className}`}
+      className={`relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-gray-700/50 rounded-2xl shadow-xl backdrop-blur-sm transition-all duration-300 ${hoverClasses} ${className}`}
     >
-      {children}
+      {/* Subtle inner glow effect */}
+      <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-500/5 rounded-2xl pointer-events-none" />
+      <div className="relative z-10">
+        {children}
+      </div>
     </div>
   );
 }
@@ -28,7 +32,7 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <div className={`px-6 py-4 border-b border-gray-700 ${className}`}>
+    <div className={`px-6 py-4 border-b border-gray-600/30 bg-gradient-to-r from-transparent via-gray-700/20 to-transparent ${className}`}>
       {children}
     </div>
   );
@@ -41,7 +45,7 @@ export function CardContent({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={`px-6 py-4 ${className}`}>{children}</div>;
+  return <div className={`px-6 py-5 ${className}`}>{children}</div>;
 }
 
 export function CardFooter({
@@ -52,7 +56,7 @@ export function CardFooter({
   className?: string;
 }) {
   return (
-    <div className={`px-6 py-4 border-t border-gray-700 ${className}`}>
+    <div className={`px-6 py-4 border-t border-gray-600/30 bg-gradient-to-r from-transparent via-gray-700/20 to-transparent ${className}`}>
       {children}
     </div>
   );
