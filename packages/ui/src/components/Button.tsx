@@ -44,7 +44,7 @@ export function Button({
     >
       {/* Animated background shimmer effect */}
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-      
+
       {loading && (
         <svg
           className="animate-spin -ml-1 mr-2 h-4 w-4"

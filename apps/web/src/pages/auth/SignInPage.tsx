@@ -1,6 +1,8 @@
+/** @format */
+
 import { SignIn, useAuth as useClerkAuth } from "@clerk/clerk-react";
-import { Building, Rocket, User, AlertCircle } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import { AlertCircle, Building, Rocket, User } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
@@ -8,24 +10,22 @@ export function SignInPage() {
   const [selectedRole, setSelectedRole] = useState<
     "community" | "startup_unverified"
   >("community");
-  const [showAlreadySignedInAlert, setShowAlreadySignedInAlert] = useState(false);
-  
+  const [showAlreadySignedInAlert, setShowAlreadySignedInAlert] =
+    useState(false);
+
   const { user } = useAuth();
   const { isSignedIn } = useClerkAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  
-  // Get redirect URL from query params
-  const redirectUrl = searchParams.get('redirect');
-  const roleParam = searchParams.get('role');
 
-  // Check if user is already signed in and redirect them
+  // Get redirect URL from query params
+  const redirectUrl = searchParams.get("redirect");
+  const roleParam = searchParams.get("role");
+
   useEffect(() => {
     if (isSignedIn && user) {
       setShowAlreadySignedInAlert(true);
-      // Scroll to top to show the alert
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      // Use redirect URL if provided, otherwise redirect based on user's role
+      window.scrollTo({ top: 0, behavior: "smooth" });
       const finalRedirectPath = redirectUrl || "/app-dashboard";
       setTimeout(() => {
         navigate(finalRedirectPath);
@@ -37,32 +37,61 @@ export function SignInPage() {
   const handleRoleChange = (role: "community" | "startup_unverified") => {
     setSelectedRole(role);
     localStorage.setItem("selectedRole", role);
-    console.log("SignInPage: Role changed to:", role, "stored in localStorage");
   };
 
   // Set initial role in localStorage when component mounts
   React.useEffect(() => {
-    // Pre-select role based on URL parameter
     if (roleParam === "startup_unverified") {
       setSelectedRole("startup_unverified");
-      console.log("SignInPage: Pre-selecting startup role from URL parameter");
     }
     localStorage.setItem("selectedRole", selectedRole);
-    console.log("SignInPage: Initial role set to:", selectedRole);
   }, [roleParam]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div
+      className="relative flex items-center justify-center min-h-screen px-4 py-12 overflow-hidden sm:px-6 lg:px-8"
+      style={{ backgroundColor: "#0B0B0B" }}
+    >
+      {/* Animated Background */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div
+          className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
+          style={{
+            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            opacity: 0.12,
+          }}
+        ></div>
+        <div
+          className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
+          style={{
+            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            opacity: 0.1,
+            animationDelay: "1s",
+          }}
+        ></div>
+      </div>
 
       {/* Already Signed In Alert */}
       {showAlreadySignedInAlert && (
-        <div className="fixed top-4 right-4 z-50 max-w-md">
-          <div className="bg-amber-900/90 border border-amber-700 rounded-lg p-4 shadow-lg backdrop-blur-sm">
+        <div className="fixed z-50 max-w-md top-4 right-4 animate-slide-in">
+          <div
+            className="p-4 border shadow-lg rounded-xl backdrop-blur-sm"
+            style={{
+              backgroundColor: "rgba(217, 119, 6, 0.15)",
+              borderColor: "rgba(251, 191, 36, 0.5)",
+              boxShadow: "0 0 20px rgba(251, 191, 36, 0.3)",
+            }}
+          >
             <div className="flex items-center gap-3">
-              <AlertCircle className="h-5 w-5 text-amber-400 flex-shrink-0" />
+              <AlertCircle
+                className="flex-shrink-0 w-5 h-5"
+                style={{ color: "#fbbf24" }}
+              />
               <div>
-                <h4 className="text-amber-200 font-medium">Already Signed In!</h4>
-                <p className="text-amber-300 text-sm mt-1">
+                <h4 className="font-semibold" style={{ color: "#fef3c7" }}>
+                  Already Signed In!
+                </h4>
+                <p className="mt-1 text-sm" style={{ color: "#fde68a" }}>
                   You're already signed in. Redirecting you to your dashboard...
                 </p>
               </div>
@@ -70,60 +99,141 @@ export function SignInPage() {
           </div>
         </div>
       )}
-      
-      <div className="max-w-md w-full space-y-8">
+
+      <div className="relative z-10 w-full max-w-md space-y-8">
+        {/* Logo and Header */}
         <div className="text-center">
           <Link
             to="/"
-            className="flex items-center justify-center gap-2 font-bold text-2xl text-white mb-8"
+            className="inline-flex items-center justify-center gap-2 mb-8 text-2xl font-bold text-white transition-transform duration-200 hover:scale-105"
           >
-            <Rocket className="h-8 w-8 text-blue-600" />
-            Rocketo
+            <div
+              className="p-2 rounded-xl"
+              style={{
+                background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+                boxShadow: "0 0 20px rgba(0, 255, 136, 0.4)",
+              }}
+            >
+              <Rocket className="w-6 h-6 text-black" />
+            </div>
+            <span className="text-transparent bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text">
+              Rocketo
+            </span>
           </Link>
-          <h2 className="text-3xl font-bold text-white mb-2">Welcome Back</h2>
-          <p className="text-gray-300">Sign in to your account to continue</p>
+
+          <h1 className="mb-3 text-4xl font-bold text-white">Welcome Back</h1>
+          <p className="text-lg leading-relaxed text-gray-300">
+            Sign in to continue your journey
+          </p>
         </div>
 
-        <div className="bg-gray-800 rounded-xl shadow-lg p-8 border border-gray-700">
+        {/* Main Card */}
+        <div
+          className="p-8 border shadow-2xl rounded-2xl backdrop-blur-sm"
+          style={{
+            backgroundColor: "rgba(17, 17, 17, 0.8)",
+            borderColor: "rgba(0, 255, 136, 0.2)",
+            boxShadow:
+              "0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 255, 136, 0.1)",
+          }}
+        >
           {/* Role Selection */}
-          <div className="space-y-3 mb-6">
-            <label className="block text-sm font-medium text-gray-300">
+          <div className="mb-6 space-y-3">
+            <label className="block text-sm font-semibold text-gray-300">
               I am a:
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => handleRoleChange("community")}
-                className={`p-4 rounded-lg border-2 transition-all duration-200 ${
-                  selectedRole === "community"
-                    ? "border-emerald-500 bg-emerald-900/30 text-emerald-300"
-                    : "border-gray-600 hover:border-gray-500 bg-gray-700/50"
+                className={`p-4 rounded-xl border-2 transition-all duration-200 group ${
+                  selectedRole === "community" ? "scale-105" : "hover:scale-105"
                 }`}
+                style={{
+                  backgroundColor:
+                    selectedRole === "community"
+                      ? "rgba(0, 255, 136, 0.15)"
+                      : "rgba(30, 30, 30, 0.5)",
+                  borderColor:
+                    selectedRole === "community"
+                      ? "#00ff88"
+                      : "rgba(60, 60, 60, 0.5)",
+                  boxShadow:
+                    selectedRole === "community"
+                      ? "0 0 20px rgba(0, 255, 136, 0.3)"
+                      : "none",
+                }}
               >
-                <User className="h-6 w-6 mx-auto mb-2" />
-                <div className="font-medium">Community Member</div>
-                <div className="text-sm text-gray-400">
+                <User
+                  className="w-6 h-6 mx-auto mb-2"
+                  style={{
+                    color: selectedRole === "community" ? "#00ff88" : "#9ca3af",
+                  }}
+                />
+                <div
+                  className="text-sm font-semibold"
+                  style={{
+                    color: selectedRole === "community" ? "#00ff88" : "#e5e7eb",
+                  }}
+                >
+                  Community Member
+                </div>
+                <div className="mt-1 text-xs text-gray-400">
                   Complete quests & earn rewards
                 </div>
               </button>
+
               <button
                 type="button"
                 onClick={() => handleRoleChange("startup_unverified")}
-                className={`p-4 rounded-lg border-2 transition-all duration-200 ${
+                className={`p-4 rounded-xl border-2 transition-all duration-200 group ${
                   selectedRole === "startup_unverified"
-                    ? "border-blue-500 bg-blue-900/30 text-blue-300"
-                    : "border-gray-600 hover:border-gray-500 bg-gray-700/50"
+                    ? "scale-105"
+                    : "hover:scale-105"
                 }`}
+                style={{
+                  backgroundColor:
+                    selectedRole === "startup_unverified"
+                      ? "rgba(0, 255, 170, 0.15)"
+                      : "rgba(30, 30, 30, 0.5)",
+                  borderColor:
+                    selectedRole === "startup_unverified"
+                      ? "#00ffaa"
+                      : "rgba(60, 60, 60, 0.5)",
+                  boxShadow:
+                    selectedRole === "startup_unverified"
+                      ? "0 0 20px rgba(0, 255, 170, 0.3)"
+                      : "none",
+                }}
               >
-                <Building className="h-6 w-6 mx-auto mb-2" />
-                <div className="font-medium">Startup</div>
-                <div className="text-sm text-gray-400">
+                <Building
+                  className="w-6 h-6 mx-auto mb-2"
+                  style={{
+                    color:
+                      selectedRole === "startup_unverified"
+                        ? "#00ffaa"
+                        : "#9ca3af",
+                  }}
+                />
+                <div
+                  className="text-sm font-semibold"
+                  style={{
+                    color:
+                      selectedRole === "startup_unverified"
+                        ? "#00ffaa"
+                        : "#e5e7eb",
+                  }}
+                >
+                  Startup
+                </div>
+                <div className="mt-1 text-xs text-gray-400">
                   Launch growth campaigns
                 </div>
               </button>
             </div>
           </div>
 
+          {/* Clerk Sign In Component */}
           <SignIn
             routing="path"
             path="/auth/signin"
@@ -131,22 +241,55 @@ export function SignInPage() {
             signUpUrl="/auth/signup"
             appearance={{
               elements: {
-                formButtonPrimary:
-                  "bg-blue-600 hover:bg-blue-700 text-sm normal-case",
-                card: "shadow-none",
+                formButtonPrimary: {
+                  background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+                  color: "#000",
+                  fontSize: "14px",
+                  textTransform: "none",
+                  fontWeight: "600",
+                  boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
+                  "&:hover": {
+                    background: "linear-gradient(135deg, #00ffaa, #00ff88)",
+                    boxShadow: "0 4px 20px rgba(0, 255, 136, 0.5)",
+                  },
+                },
+                card: {
+                  boxShadow: "none",
+                  background: "transparent",
+                },
                 headerTitle: "hidden",
                 headerSubtitle: "hidden",
+                formFieldInput: {
+                  backgroundColor: "rgba(30, 30, 30, 0.6)",
+                  borderColor: "rgba(60, 60, 60, 0.5)",
+                  color: "#fff",
+                  "&:focus": {
+                    borderColor: "#00ff88",
+                    boxShadow: "0 0 0 1px #00ff88",
+                  },
+                },
+                formFieldLabel: {
+                  color: "#d1d5db",
+                },
               },
             }}
           />
         </div>
 
+        {/* Sign Up Link */}
         <div className="text-center">
           <p className="text-sm text-gray-300">
             Don't have an account?{" "}
             <Link
               to="/auth/signup"
-              className="text-blue-400 hover:text-blue-300 font-medium"
+              className="font-semibold transition-colors duration-200"
+              style={{ color: "#00ff88" }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = "#00ffaa";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = "#00ff88";
+              }}
             >
               Sign up
             </Link>
