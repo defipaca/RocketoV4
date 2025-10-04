@@ -1,287 +1,549 @@
-import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, ReferralCard, Button, Badge } from '@rocketo/ui';
+/** @format */
+
 import { referralsService } from '@rocketo/data';
-import type { ReferralStats, Referral } from '@rocketo/domain';
-import { useAuth } from '../../contexts/AuthContext';
+import type { Referral, ReferralStats } from '@rocketo/domain';
+import {
+	Badge,
+	Card,
+	CardContent,
+	CardHeader,
+	ReferralCard,
+} from '@rocketo/ui';
+import {
+	ArrowLeft,
+	Award,
+	CheckCircle,
+	Gift,
+	Star,
+	Target,
+	TrendingUp,
+	Users,
+	Zap,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Users, Award, TrendingUp, Calendar, ExternalLink } from 'lucide-react';
-import { SEOHead, SEOConfigs } from '../../components/SEOHead';
+import { SEOConfigs, SEOHead } from '../../components/SEOHead';
+import { useAuth } from '../../contexts/AuthContext';
 
 export function ReferralPage() {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const [referralStats, setReferralStats] = useState<ReferralStats | null>(null);
-  const [referrals, setReferrals] = useState<Referral[]>([]);
-  const [loading, setLoading] = useState(true);
+	const { user } = useAuth();
+	const navigate = useNavigate();
+	const [referralStats, setReferralStats] = useState<ReferralStats | null>(
+		null
+	);
+	const [referrals, setReferrals] = useState<Referral[]>([]);
+	const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (user) {
-      // Set immediate fallback code first
-      const immediateCode = generateSimpleReferralCode(user.id);
-      console.log('🔗 Setting immediate referral code:', immediateCode);
-      
-      setReferralStats({
-        referralCode: immediateCode,
-        clicks: 0,
-        successfulReferrals: 0,
-        totalReferrals: 0,
-        totalPointsEarned: 0,
-        codeActive: true
-      });
-      
-      // Then try to load real data
-      loadReferralData();
-    }
-  }, [user]);
+	useEffect(() => {
+		if (user) {
+			// Set immediate fallback code first
+			const immediateCode = generateSimpleReferralCode(user.id);
 
-  const generateSimpleReferralCode = (userId: string): string => {
-    // Create a simple, reliable referral code from user ID
-    const cleanId = userId.replace(/[^a-zA-Z0-9]/g, '');
-    const lastPart = cleanId.slice(-8).toUpperCase();
-    return `REF${lastPart}`;
-  };
+			setReferralStats({
+				referralCode: immediateCode,
+				clicks: 0,
+				successfulReferrals: 0,
+				totalReferrals: 0,
+				totalPointsEarned: 0,
+				codeActive: true,
+			});
 
-  const loadReferralData = async () => {
-    if (!user) return;
+			// Then try to load real data
+			loadReferralData();
+		}
+	}, [user]);
 
-    try {
-      setLoading(true);
-      console.log('🔗 Loading referral data for user:', user.id);
-      
-      // First, try the database approach
-      try {
-        const [stats, userReferrals] = await Promise.all([
-          referralsService.getReferralStats(user.id),
-          referralsService.getUserReferrals(user.id)
-        ]);
+	const generateSimpleReferralCode = (userId: string): string => {
+		// Create a simple, reliable referral code from user ID
+		const cleanId = userId.replace(/[^a-zA-Z0-9]/g, '');
+		const lastPart = cleanId.slice(-8).toUpperCase();
+		return `REF${lastPart}`;
+	};
 
-        console.log('✅ Database referral data loaded:', stats);
-        console.log('🔍 Referral code from database:', stats.referralCode);
-        console.log('🔍 Full stats object:', JSON.stringify(stats, null, 2));
-        
-        // Ensure we always have a valid referral code
-        const finalCode = stats.referralCode || generateSimpleReferralCode(user.id);
-        console.log('🎯 Final referral code to display:', finalCode);
-        
-        setReferralStats({
-          ...stats,
-          referralCode: finalCode
-        });
-        setReferrals(userReferrals);
-        return;
-      } catch (dbError) {
-        console.warn('⚠️ Database referral functions not available:', dbError);
-      }
+	const loadReferralData = async () => {
+		if (!user) return;
 
-      // Database failed, but we already have immediate code set
-      console.log('🔄 Database failed, keeping immediate fallback code');
-      // Don't override the immediate code we already set
-      
-    } catch (error) {
-      console.error('❌ Failed to load any referral data:', error);
-      // Don't override - we already set immediate code
-      
-    } finally {
-      setLoading(false);
-    }
-  };
+		try {
+			setLoading(true);
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-white mb-4">Sign In Required</h1>
-          <p className="text-gray-400 mb-6">Please sign in to access your referral dashboard.</p>
-          <Button onClick={() => navigate('/auth/signin')}>
-            Sign In
-          </Button>
-        </div>
-      </div>
-    );
-  }
+			// First, try the database approach
+			try {
+				const [stats, userReferrals] = await Promise.all([
+					referralsService.getReferralStats(user.id),
+					referralsService.getUserReferrals(user.id),
+				]);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin h-12 w-12 border-4 border-purple-500 border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p className="text-gray-400">Loading your referral dashboard...</p>
-        </div>
-      </div>
-    );
-  }
+				// Ensure we always have a valid referral code
+				const finalCode =
+					stats.referralCode || generateSimpleReferralCode(user.id);
 
-  return (
-    <div className="min-h-screen bg-gray-900">
-      <SEOHead {...SEOConfigs.community} />
-      
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <Button
-            variant="outline"
-            onClick={() => navigate('/community')}
-            className="mb-4 text-white border-gray-600 hover:bg-gray-700"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Dashboard
-          </Button>
-          
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-white mb-4">
-              <span className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-                Referral Program
-              </span>
-            </h1>
-            <p className="text-gray-300 text-lg">
-              Invite friends and earn <span className="text-purple-400 font-bold">500 points</span> for each successful referral!
-            </p>
-            
-          </div>
-        </div>
+				setReferralStats({
+					...stats,
+					referralCode: finalCode,
+				});
+				setReferrals(userReferrals);
+				return;
+			} catch (dbError) {
+				console.warn('⚠️ Database referral functions not available:', dbError);
+			}
 
-        <div className="grid lg:grid-cols-2 gap-8">
-          {/* Referral Card */}
-          <div>
-            {referralStats ? (
-              <ReferralCard
-                referralCode={referralStats.referralCode}
-                stats={{
-                  clicks: referralStats.clicks,
-                  successfulReferrals: referralStats.successfulReferrals,
-                  totalPointsEarned: referralStats.totalPointsEarned
-                }}
-                onRefresh={loadReferralData}
-              />
-            ) : (
-              <Card className="bg-gradient-to-br from-purple-900/20 to-blue-900/20 border-purple-500/30">
-                <CardContent className="p-8 text-center">
-                  <div className="animate-spin h-8 w-8 border-4 border-purple-500 border-t-transparent rounded-full mx-auto mb-4"></div>
-                  <p className="text-gray-300">Setting up your referral dashboard...</p>
-                  <p className="text-gray-400 text-sm mt-2">
-                    This may take a moment if you're accessing it for the first time.
-                  </p>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+			// Database failed, but we already have immediate code set
+			// Don't override the immediate code we already set
+		} catch (error) {
+			console.error('Failed to load any referral data:', error);
+			// Don't override - we already set immediate code
+		} finally {
+			setLoading(false);
+		}
+	};
 
-          {/* Referral History */}
-          <div>
-            <Card className="bg-gray-800 border-gray-700">
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <Users className="h-6 w-6 text-blue-400" />
-                  <div>
-                    <h3 className="text-xl font-bold text-white">Referral History</h3>
-                    <p className="text-gray-400 text-sm">Your successful referrals</p>
-                  </div>
-                </div>
-              </CardHeader>
-              
-              <CardContent>
-                {referrals.length === 0 ? (
-                  <div className="text-center py-8">
-                    <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-300 mb-2">No referrals yet</p>
-                    <p className="text-gray-400 text-sm">
-                      Share your referral link to start earning points!
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {referrals.slice(0, 10).map((referral) => (
-                      <div
-                        key={referral.id}
-                        className="flex items-center justify-between p-4 bg-gray-700/50 rounded-lg border border-gray-600"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
-                            <Users className="h-5 w-5 text-white" />
-                          </div>
-                          <div>
-                            <div className="text-white font-medium">
-                              User {referral.referredUserId.substring(0, 8)}...
-                            </div>
-                            <div className="text-gray-400 text-sm">
-                              {referral.completedAt?.toLocaleDateString() || 'Pending'}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <Badge
-                            variant={referral.status === 'completed' ? 'success' : 'warning'}
-                          >
-                            {referral.status}
-                          </Badge>
-                          {referral.status === 'completed' && (
-                            <div className="text-emerald-400 font-bold text-sm mt-1">
-                              +{referral.referrerRewardPoints} pts
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+	if (!user) {
+		return (
+			<div
+				className='relative w-full min-h-screen px-4 py-8'
+				style={{ backgroundColor: '#0B0B0B' }}>
+				{/* Animated Background */}
+				<div className='absolute inset-0 overflow-hidden pointer-events-none'>
+					<div
+						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
+						style={{
+							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							opacity: 0.08,
+						}}></div>
+				</div>
 
-        {/* Referral Tips */}
-        <Card className="mt-8 bg-gradient-to-r from-indigo-900/20 to-purple-900/20 border-indigo-500/30">
-          <CardHeader>
-            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-indigo-400" />
-              Maximize Your Referrals
-            </h3>
-          </CardHeader>
-          
-          <CardContent>
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <h4 className="text-white font-semibold mb-3">💡 Best Practices</h4>
-                <ul className="space-y-2 text-gray-300 text-sm">
-                  <li className="flex items-start gap-2">
-                    <span className="text-purple-400">•</span>
-                    <span>Share with friends interested in startups and tech</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-purple-400">•</span>
-                    <span>Post in relevant Discord/Slack communities</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-purple-400">•</span>
-                    <span>Share on social media with context about Rocketo</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-purple-400">•</span>
-                    <span>Explain the value: earn points by helping startups</span>
-                  </li>
-                </ul>
-              </div>
-              
-              <div>
-                <h4 className="text-white font-semibold mb-3">🎁 Reward Structure</h4>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 bg-emerald-900/30 rounded-lg border border-emerald-500/30">
-                    <span className="text-emerald-300">You earn</span>
-                    <span className="text-emerald-400 font-bold">500 points</span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 bg-blue-900/30 rounded-lg border border-blue-500/30">
-                    <span className="text-blue-300">They earn</span>
-                    <span className="text-blue-400 font-bold">250 points</span>
-                  </div>
-                  <div className="text-center text-gray-400 text-sm">
-                    Points are awarded instantly when they sign up!
-                  </div>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
+				<div className='relative z-10 flex items-center justify-center min-h-screen'>
+					<div className='text-center'>
+						<div
+							className='flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full'
+							style={{
+								background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+							}}>
+							<Gift className='w-8 h-8 text-black' />
+						</div>
+						<h1 className='mb-4 text-3xl font-bold text-transparent bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text'>
+							Sign In Required
+						</h1>
+						<p className='mb-8 text-lg text-gray-300'>
+							Please sign in to access your referral dashboard.
+						</p>
+						<button
+							onClick={() => navigate('/auth/signin')}
+							className='inline-flex items-center gap-2 px-6 py-3 font-bold transition-all duration-200 rounded-lg'
+							style={{
+								background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+								color: '#000',
+								boxShadow: '0 2px 10px rgba(0, 255, 136, 0.3)',
+							}}
+							onMouseEnter={(e) => {
+								e.currentTarget.style.boxShadow =
+									'0 4px 20px rgba(0, 255, 136, 0.5)';
+								e.currentTarget.style.transform = 'scale(1.05)';
+							}}
+							onMouseLeave={(e) => {
+								e.currentTarget.style.boxShadow =
+									'0 2px 10px rgba(0, 255, 136, 0.3)';
+								e.currentTarget.style.transform = 'scale(1)';
+							}}>
+							<Zap className='w-5 h-5' />
+							Sign In
+						</button>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	if (loading) {
+		return (
+			<div
+				className='relative w-full min-h-screen px-4 py-8'
+				style={{ backgroundColor: '#0B0B0B' }}>
+				{/* Animated Background */}
+				<div className='absolute inset-0 overflow-hidden pointer-events-none'>
+					<div
+						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
+						style={{
+							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							opacity: 0.08,
+						}}></div>
+					<div
+						className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
+						style={{
+							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							opacity: 0.06,
+							animationDelay: '1s',
+						}}></div>
+				</div>
+
+				<div className='relative z-10 flex items-center justify-center min-h-screen'>
+					<div className='text-center'>
+						<div
+							className='w-12 h-12 mx-auto mb-4 border-4 rounded-full animate-spin border-t-transparent'
+							style={{ borderColor: '#00ff88' }}></div>
+						<p className='text-gray-400'>Loading your referral dashboard...</p>
+					</div>
+				</div>
+			</div>
+		);
+	}
+
+	return (
+		<>
+			<SEOHead {...SEOConfigs.browse} />
+			<div
+				className='transition-all duration-500'
+				style={{ backgroundColor: '#0B0B0B' }}>
+				{/* Hero Section */}
+				<section className='relative py-12 overflow-hidden lg:py-20'>
+					{/* Animated Background */}
+					<div className='absolute inset-0 overflow-hidden'>
+						<div
+							className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
+							style={{
+								background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+								opacity: 0.15,
+							}}></div>
+						<div
+							className='absolute rounded-full -top-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
+							style={{
+								background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+								opacity: 0.12,
+								animationDelay: '1s',
+							}}></div>
+					</div>
+
+					<div className='relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8'>
+						{/* Header */}
+						<div className='mb-8'>
+							<button
+								onClick={() => navigate('/community')}
+								className='inline-flex items-center px-4 py-2 mb-6 text-sm font-semibold transition-all duration-200 border rounded-lg group'
+								style={{
+									color: '#00ff88',
+									borderColor: 'rgba(0, 255, 136, 0.3)',
+									backgroundColor: 'rgba(0, 255, 136, 0.05)',
+								}}
+								onMouseEnter={(e) => {
+									e.currentTarget.style.borderColor = 'rgba(0, 255, 136, 0.5)';
+									e.currentTarget.style.backgroundColor =
+										'rgba(0, 255, 136, 0.1)';
+								}}
+								onMouseLeave={(e) => {
+									e.currentTarget.style.borderColor = 'rgba(0, 255, 136, 0.3)';
+									e.currentTarget.style.backgroundColor =
+										'rgba(0, 255, 136, 0.05)';
+								}}>
+								<ArrowLeft className='w-4 h-4 mr-2 transition-transform duration-300 group-hover:-translate-x-1' />
+								Back to Dashboard
+							</button>
+
+							<div className='mb-8 text-center'>
+								<h1 className='flex items-center justify-center gap-3 mb-4 text-4xl font-black lg:text-5xl'>
+									<div
+										className='flex items-center justify-center w-12 h-12 rounded-xl'
+										style={{
+											background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+										}}>
+										<Gift className='text-black w-7 h-7' />
+									</div>
+									<span className='text-transparent bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text'>
+										Referral Program
+									</span>
+								</h1>
+								<p className='max-w-2xl mx-auto mb-6 text-lg leading-relaxed text-gray-300 lg:text-xl'>
+									Invite friends and earn{' '}
+									<span className='font-semibold text-emerald-400'>
+										500 points
+									</span>{' '}
+									for each successful referral!
+								</p>
+
+								{/* Stats Overview */}
+								{referralStats && (
+									<div className='grid max-w-2xl grid-cols-3 gap-6 mx-auto mb-8'>
+										<div className='text-center group'>
+											<div
+												className='mb-2 text-2xl font-bold text-white transition-colors duration-200 sm:text-3xl'
+												style={{
+													color: '#00ff88',
+												}}>
+												{referralStats.successfulReferrals}
+											</div>
+											<div className='text-xs font-medium text-gray-400 sm:text-sm'>
+												Successful Referrals
+											</div>
+										</div>
+
+										<div className='text-center border-l border-r border-gray-700 group'>
+											<div
+												className='mb-2 text-2xl font-bold text-white transition-colors duration-200 sm:text-3xl'
+												style={{
+													color: '#00ffaa',
+												}}>
+												{referralStats.totalPointsEarned.toLocaleString()}
+											</div>
+											<div className='text-xs font-medium text-gray-400 sm:text-sm'>
+												Points Earned
+											</div>
+										</div>
+
+										<div className='text-center group'>
+											<div
+												className='mb-2 text-2xl font-bold text-white transition-colors duration-200 sm:text-3xl'
+												style={{
+													color: '#00ff55',
+												}}>
+												{referralStats.clicks}
+											</div>
+											<div className='text-xs font-medium text-gray-400 sm:text-sm'>
+												Link Clicks
+											</div>
+										</div>
+									</div>
+								)}
+							</div>
+						</div>
+					</div>
+				</section>
+
+				{/* Main Content */}
+				<section className='relative pb-12 overflow-hidden lg:pb-20'>
+					{/* Background Elements */}
+					<div className='absolute inset-0 overflow-hidden'>
+						<div
+							className='absolute rounded-full top-1/4 -left-40 w-96 h-96 blur-3xl'
+							style={{
+								background:
+									'linear-gradient(135deg, rgba(0, 255, 136, 0.08), rgba(0, 255, 170, 0.06), rgba(0, 255, 85, 0.04))',
+							}}></div>
+						<div
+							className='absolute rounded-full top-1/3 -right-40 w-96 h-96 blur-3xl'
+							style={{
+								background:
+									'linear-gradient(225deg, rgba(0, 255, 170, 0.08), rgba(0, 255, 136, 0.06), rgba(0, 255, 85, 0.04))',
+							}}></div>
+					</div>
+
+					<div className='relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8'>
+						<div className='grid gap-8 lg:grid-cols-2'>
+							{/* Referral Card */}
+							<div>
+								{referralStats ? (
+									<ReferralCard
+										referralCode={referralStats.referralCode}
+										stats={{
+											clicks: referralStats.clicks,
+											successfulReferrals: referralStats.successfulReferrals,
+											totalPointsEarned: referralStats.totalPointsEarned,
+										}}
+										onRefresh={loadReferralData}
+									/>
+								) : (
+									<Card className='bg-gradient-to-br from-purple-900/20 to-blue-900/20 border-purple-500/30'>
+										<CardContent className='p-8 text-center'>
+											<div className='w-8 h-8 mx-auto mb-4 border-4 border-purple-500 rounded-full animate-spin border-t-transparent'></div>
+											<p className='text-gray-300'>
+												Setting up your referral dashboard...
+											</p>
+											<p className='mt-2 text-sm text-gray-400'>
+												This may take a moment if you're accessing it for the
+												first time.
+											</p>
+										</CardContent>
+									</Card>
+								)}
+							</div>
+
+							{/* Referral History */}
+							<div>
+								<Card className='bg-gray-800/60 backdrop-blur-md border-gray-700/50 rounded-2xl'>
+									<CardHeader>
+										<div className='flex items-center gap-3'>
+											<div className='flex items-center justify-center w-10 h-10 rounded-lg bg-blue-500/10'>
+												<Users className='w-6 h-6 text-blue-400' />
+											</div>
+											<div>
+												<h3 className='text-xl font-bold text-white'>
+													Referral History
+												</h3>
+												<p className='text-sm text-gray-400'>
+													Your successful referrals
+												</p>
+											</div>
+										</div>
+									</CardHeader>
+
+									<CardContent>
+										{referrals.length === 0 ? (
+											<div className='py-8 text-center'>
+												<Users className='w-12 h-12 mx-auto mb-4 text-gray-400' />
+												<p className='mb-2 text-gray-300'>No referrals yet</p>
+												<p className='text-sm text-gray-400'>
+													Share your referral link to start earning points!
+												</p>
+											</div>
+										) : (
+											<div className='space-y-4'>
+												{referrals.slice(0, 10).map((referral) => (
+													<div
+														key={referral.id}
+														className='flex items-center justify-between p-4 transition-colors duration-200 border border-gray-600 rounded-lg bg-gray-700/50 hover:border-blue-500/30'>
+														<div className='flex items-center gap-3'>
+															<div className='flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-blue-500'>
+																<Users className='w-5 h-5 text-white' />
+															</div>
+															<div>
+																<div className='font-medium text-white'>
+																	User {referral.referredUserId.substring(0, 8)}
+																	...
+																</div>
+																<div className='text-sm text-gray-400'>
+																	{referral.completedAt?.toLocaleDateString() ||
+																		'Pending'}
+																</div>
+															</div>
+														</div>
+														<div className='text-right'>
+															<Badge
+																variant={
+																	referral.status === 'completed'
+																		? 'success'
+																		: 'warning'
+																}>
+																{referral.status}
+															</Badge>
+															{referral.status === 'completed' && (
+																<div className='mt-1 text-sm font-bold text-emerald-400'>
+																	+{referral.referrerRewardPoints} pts
+																</div>
+															)}
+														</div>
+													</div>
+												))}
+											</div>
+										)}
+									</CardContent>
+								</Card>
+							</div>
+						</div>
+
+						{/* Referral Tips */}
+						<Card className='mt-8 overflow-hidden border rounded-2xl bg-gray-800/60 backdrop-blur-md border-gray-700/50'>
+							<CardContent className='p-8'>
+								<div className='flex items-center gap-3 mb-6'>
+									<div
+										className='flex items-center justify-center w-12 h-12 rounded-xl'
+										style={{
+											background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+										}}>
+										<TrendingUp className='w-6 h-6 text-black' />
+									</div>
+									<div>
+										<h2
+											className='text-xl font-bold'
+											style={{ color: '#00ffaa' }}>
+											Maximize Your Referrals
+										</h2>
+										<p className='text-sm text-gray-300'>
+											Tips and strategies to grow your referral network
+										</p>
+									</div>
+								</div>
+
+								<div className='grid gap-6 md:grid-cols-2'>
+									<div>
+										<h4
+											className='flex items-center gap-2 mb-3 font-semibold text-white'
+											style={{ color: '#00ffaa' }}>
+											<Target className='w-5 h-5' />
+											Best Practices
+										</h4>
+										<ul className='space-y-2 text-sm text-gray-300'>
+											<li className='flex items-start gap-2'>
+												<CheckCircle
+													className='w-4 h-4 mt-0.5'
+													style={{ color: '#00ffaa' }}
+												/>
+												<span>
+													Share with friends interested in startups and tech
+												</span>
+											</li>
+											<li className='flex items-start gap-2'>
+												<CheckCircle
+													className='w-4 h-4 mt-0.5'
+													style={{ color: '#00ffaa' }}
+												/>
+												<span>Post in relevant Discord/Slack communities</span>
+											</li>
+											<li className='flex items-start gap-2'>
+												<CheckCircle
+													className='w-4 h-4 mt-0.5'
+													style={{ color: '#00ffaa' }}
+												/>
+												<span>
+													Share on social media with context about Rocketo
+												</span>
+											</li>
+											<li className='flex items-start gap-2'>
+												<CheckCircle
+													className='w-4 h-4 mt-0.5'
+													style={{ color: '#00ffaa' }}
+												/>
+												<span>
+													Explain the value: earn points by helping startups
+												</span>
+											</li>
+										</ul>
+									</div>
+
+									<div>
+										<h4
+											className='flex items-center gap-2 mb-3 font-semibold text-white'
+											style={{ color: '#00ffaa' }}>
+											<Award className='w-5 h-5' />
+											Reward Structure
+										</h4>
+										<div className='space-y-3'>
+											<div
+												className='flex items-center justify-between p-3 border rounded-lg'
+												style={{ borderColor: 'rgba(0, 255, 136, 0.1)' }}>
+												<div className='flex items-center gap-2'>
+													<Star
+														className='w-4 h-4'
+														style={{ color: '#00ffaa' }}
+													/>
+													<span className='text-gray-300'>You earn</span>
+												</div>
+												<span className='font-bold text-emerald-400'>
+													500 points
+												</span>
+											</div>
+											<div
+												className='flex items-center justify-between p-3 border rounded-lg'
+												style={{ borderColor: 'rgba(0, 255, 136, 0.1)' }}>
+												<div className='flex items-center gap-2'>
+													<Gift
+														className='w-4 h-4'
+														style={{ color: '#00ffaa' }}
+													/>
+													<span className='text-gray-300'>They earn</span>
+												</div>
+												<span className='font-bold text-blue-400'>
+													250 points
+												</span>
+											</div>
+											<div className='text-sm text-center text-gray-400'>
+												Points are awarded instantly when they sign up!
+											</div>
+										</div>
+									</div>
+								</div>
+							</CardContent>
+						</Card>
+					</div>
+				</section>
+			</div>
+		</>
+	);
 }

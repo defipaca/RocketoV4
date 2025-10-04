@@ -1,18 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { Card, CardHeader, CardContent, Button } from '@rocketo/ui';
-import { metricsService, profilesService, campaignsService, submissionsService } from '@rocketo/data';
-import { 
-  BarChart3, 
-  Users, 
-  Building, 
-  Award, 
-  TrendingUp, 
-  Download,
-  Eye,
-  Calendar,
+import {
+  campaignsService,
+  metricsService,
+  submissionsService,
+} from "@rocketo/data";
+import { Button, Card, CardContent, CardHeader } from "@rocketo/ui";
+import {
+  Activity,
+  Award,
+  BarChart3,
+  Building,
   DollarSign,
-  Activity
-} from 'lucide-react';
+  Download,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface AdminStats {
   totalUsers: number;
@@ -29,7 +31,9 @@ interface AdminStats {
 export function AdminDataDashboard() {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedTimeRange, setSelectedTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
+  const [selectedTimeRange, setSelectedTimeRange] = useState<
+    "7d" | "30d" | "90d"
+  >("30d");
 
   useEffect(() => {
     loadAdminStats();
@@ -38,16 +42,12 @@ export function AdminDataDashboard() {
   const loadAdminStats = async () => {
     try {
       setLoading(true);
-      
+
       // Load real data from existing services
-      const [
-        siteStats,
-        allCampaigns,
-        allSubmissions
-      ] = await Promise.all([
+      const [siteStats, allCampaigns, allSubmissions] = await Promise.all([
         metricsService.getSiteStats(),
         campaignsService.listCampaigns(),
-        submissionsService.listSubmissions()
+        submissionsService.listSubmissions(),
       ]);
 
       // Calculate real stats from the data
@@ -56,35 +56,54 @@ export function AdminDataDashboard() {
       const totalCampaigns = allCampaigns.length;
       const totalSubmissions = allSubmissions.length;
       const totalPointsAwarded = allSubmissions
-        .filter(s => s.status === 'approved')
+        .filter((s) => s.status === "approved")
         .reduce((sum, s) => sum + (s.rewardPoints || 0), 0);
 
       // Get top performing campaigns
-      const campaignPerformance = allCampaigns.map(campaign => {
-        const campaignSubmissions = allSubmissions.filter(s => s.campaignId === campaign.id);
-        const approvedSubmissions = campaignSubmissions.filter(s => s.status === 'approved');
-        return {
-          campaignId: campaign.id,
-          title: campaign.title,
-          completions: approvedSubmissions.length,
-          completionRate: campaignSubmissions.length > 0 ? (approvedSubmissions.length / campaignSubmissions.length) * 100 : 0
-        };
-      }).sort((a, b) => b.completions - a.completions).slice(0, 5);
+      const campaignPerformance = allCampaigns
+        .map((campaign) => {
+          const campaignSubmissions = allSubmissions.filter(
+            (s) => s.campaignId === campaign.id
+          );
+          const approvedSubmissions = campaignSubmissions.filter(
+            (s) => s.status === "approved"
+          );
+          return {
+            campaignId: campaign.id,
+            title: campaign.title,
+            completions: approvedSubmissions.length,
+            completionRate:
+              campaignSubmissions.length > 0
+                ? (approvedSubmissions.length / campaignSubmissions.length) *
+                  100
+                : 0,
+          };
+        })
+        .sort((a, b) => b.completions - a.completions)
+        .slice(0, 5);
 
       // Get recent activity
       const recentActivity = [
-        ...allCampaigns.slice(-3).map(campaign => ({
-          type: 'campaign_created',
+        ...allCampaigns.slice(-3).map((campaign) => ({
+          type: "campaign_created",
           campaign: campaign.title,
-          timestamp: new Date(campaign.createdAt || Date.now())
+          timestamp: new Date(campaign.createdAt || Date.now()),
         })),
-        ...allSubmissions.filter(s => s.status === 'approved').slice(-3).map(submission => ({
-          type: 'submission_approved',
-          user: submission.userId,
-          points: submission.rewardPoints,
-          timestamp: new Date(submission.updatedAt || Date.now())
-        }))
-      ].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).slice(0, 10);
+        ...allSubmissions
+          .filter((s) => s.status === "approved")
+          .slice(-3)
+          .map((submission) => ({
+            type: "submission_approved",
+            user: submission.userId,
+            points: submission.rewardPoints,
+            timestamp: new Date(submission.updatedAt || Date.now()),
+          })),
+      ]
+        .sort(
+          (a, b) =>
+            new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+        )
+        .slice(0, 10);
 
       const realStats: AdminStats = {
         totalUsers,
@@ -96,16 +115,15 @@ export function AdminDataDashboard() {
         recentActivity,
         topPerformingCampaigns: campaignPerformance,
         userGrowth: [
-          { date: '2024-01-01', users: Math.max(100, totalUsers - 50) },
-          { date: '2024-01-02', users: Math.max(120, totalUsers - 30) },
-          { date: '2024-01-03', users: totalUsers },
-        ]
+          { date: "2024-01-01", users: Math.max(100, totalUsers - 50) },
+          { date: "2024-01-02", users: Math.max(120, totalUsers - 30) },
+          { date: "2024-01-03", users: totalUsers },
+        ],
       };
 
-      console.log('📊 Admin stats loaded:', realStats);
       setStats(realStats);
     } catch (error) {
-      console.error('Failed to load admin stats:', error);
+      console.error("Failed to load admin stats:", error);
     } finally {
       setLoading(false);
     }
@@ -114,10 +132,9 @@ export function AdminDataDashboard() {
   const exportData = async (dataType: string) => {
     try {
       // TODO: Implement data export functionality
-      console.log(`Exporting ${dataType} data...`);
       alert(`Exporting ${dataType} data... (Feature coming soon)`);
     } catch (error) {
-      console.error('Export failed:', error);
+      console.error("Export failed:", error);
     }
   };
 
@@ -133,7 +150,9 @@ export function AdminDataDashboard() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-900">
         <div className="text-center">
-          <h2 className="text-xl font-semibold text-white mb-2">Failed to load data</h2>
+          <h2 className="text-xl font-semibold text-white mb-2">
+            Failed to load data
+          </h2>
           <p className="text-gray-300">Please try again later</p>
         </div>
       </div>
@@ -146,7 +165,9 @@ export function AdminDataDashboard() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-white">📊 Data Dashboard</h1>
-            <p className="text-gray-300 mt-1">Comprehensive platform analytics and user data</p>
+            <p className="text-gray-300 mt-1">
+              Comprehensive platform analytics and user data
+            </p>
           </div>
           <div className="flex items-center gap-3">
             <select
@@ -159,7 +180,7 @@ export function AdminDataDashboard() {
               <option value="90d">Last 90 days</option>
             </select>
             <Button
-              onClick={() => exportData('all')}
+              onClick={() => exportData("all")}
               variant="outline"
               className="border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10"
             >
@@ -177,7 +198,9 @@ export function AdminDataDashboard() {
             <div className="flex items-center gap-3">
               <Users className="h-8 w-8 text-blue-600" />
               <div>
-                <div className="text-2xl font-bold text-white">{stats.totalUsers.toLocaleString()}</div>
+                <div className="text-2xl font-bold text-white">
+                  {stats.totalUsers.toLocaleString()}
+                </div>
                 <div className="text-sm text-gray-400">Total Users</div>
               </div>
             </div>
@@ -189,7 +212,9 @@ export function AdminDataDashboard() {
             <div className="flex items-center gap-3">
               <Building className="h-8 w-8 text-emerald-600" />
               <div>
-                <div className="text-2xl font-bold text-white">{stats.totalStartups.toLocaleString()}</div>
+                <div className="text-2xl font-bold text-white">
+                  {stats.totalStartups.toLocaleString()}
+                </div>
                 <div className="text-sm text-gray-400">Verified Startups</div>
               </div>
             </div>
@@ -201,7 +226,9 @@ export function AdminDataDashboard() {
             <div className="flex items-center gap-3">
               <Award className="h-8 w-8 text-purple-600" />
               <div>
-                <div className="text-2xl font-bold text-white">{stats.totalSubmissions.toLocaleString()}</div>
+                <div className="text-2xl font-bold text-white">
+                  {stats.totalSubmissions.toLocaleString()}
+                </div>
                 <div className="text-sm text-gray-400">Completed Tasks</div>
               </div>
             </div>
@@ -213,7 +240,9 @@ export function AdminDataDashboard() {
             <div className="flex items-center gap-3">
               <DollarSign className="h-8 w-8 text-yellow-600" />
               <div>
-                <div className="text-2xl font-bold text-white">{stats.totalPointsAwarded.toLocaleString()}</div>
+                <div className="text-2xl font-bold text-white">
+                  {stats.totalPointsAwarded.toLocaleString()}
+                </div>
                 <div className="text-sm text-gray-400">Points Awarded</div>
               </div>
             </div>
@@ -226,9 +255,11 @@ export function AdminDataDashboard() {
         <Card className="bg-gray-800 border-gray-700">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-white">Recent Activity</h2>
+              <h2 className="text-xl font-semibold text-white">
+                Recent Activity
+              </h2>
               <Button
-                onClick={() => exportData('activity')}
+                onClick={() => exportData("activity")}
                 variant="outline"
                 size="sm"
                 className="text-gray-400 border-gray-600 hover:text-white"
@@ -240,13 +271,19 @@ export function AdminDataDashboard() {
           <CardContent>
             <div className="space-y-3">
               {stats.recentActivity.map((activity, index) => (
-                <div key={index} className="flex items-center gap-3 p-3 bg-gray-700/50 rounded-lg">
+                <div
+                  key={index}
+                  className="flex items-center gap-3 p-3 bg-gray-700/50 rounded-lg"
+                >
                   <Activity className="h-5 w-5 text-blue-400" />
                   <div className="flex-1">
                     <div className="text-sm text-white">
-                      {activity.type === 'user_signup' && `New user signed up: ${activity.user}`}
-                      {activity.type === 'campaign_created' && `Campaign created: ${activity.campaign}`}
-                      {activity.type === 'submission_approved' && `Task completed: ${activity.user} earned ${activity.points} points`}
+                      {activity.type === "user_signup" &&
+                        `New user signed up: ${activity.user}`}
+                      {activity.type === "campaign_created" &&
+                        `Campaign created: ${activity.campaign}`}
+                      {activity.type === "submission_approved" &&
+                        `Task completed: ${activity.user} earned ${activity.points} points`}
                     </div>
                     <div className="text-xs text-gray-400">
                       {activity.timestamp.toLocaleString()}
@@ -262,9 +299,11 @@ export function AdminDataDashboard() {
         <Card className="bg-gray-800 border-gray-700">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-white">Top Campaigns</h2>
+              <h2 className="text-xl font-semibold text-white">
+                Top Campaigns
+              </h2>
               <Button
-                onClick={() => exportData('campaigns')}
+                onClick={() => exportData("campaigns")}
                 variant="outline"
                 size="sm"
                 className="text-gray-400 border-gray-600 hover:text-white"
@@ -277,15 +316,23 @@ export function AdminDataDashboard() {
             <div className="space-y-3">
               {stats.topPerformingCampaigns.length > 0 ? (
                 stats.topPerformingCampaigns.map((campaign, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
+                  <div
+                    key={index}
+                    className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg"
+                  >
                     <div>
-                      <div className="text-sm font-medium text-white">{campaign.title}</div>
+                      <div className="text-sm font-medium text-white">
+                        {campaign.title}
+                      </div>
                       <div className="text-xs text-gray-400">
-                        {campaign.completions} completions • {campaign.completionRate}% rate
+                        {campaign.completions} completions •{" "}
+                        {campaign.completionRate}% rate
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-bold text-emerald-400">#{index + 1}</div>
+                      <div className="text-sm font-bold text-emerald-400">
+                        #{index + 1}
+                      </div>
                     </div>
                   </div>
                 ))
@@ -308,7 +355,7 @@ export function AdminDataDashboard() {
         <CardContent>
           <div className="grid md:grid-cols-3 gap-4">
             <Button
-              onClick={() => exportData('users')}
+              onClick={() => exportData("users")}
               variant="outline"
               className="border-blue-500/50 text-blue-400 hover:bg-blue-500/10"
             >
@@ -316,7 +363,7 @@ export function AdminDataDashboard() {
               Export Users
             </Button>
             <Button
-              onClick={() => exportData('campaigns')}
+              onClick={() => exportData("campaigns")}
               variant="outline"
               className="border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10"
             >
@@ -324,7 +371,7 @@ export function AdminDataDashboard() {
               Export Campaigns
             </Button>
             <Button
-              onClick={() => exportData('analytics')}
+              onClick={() => exportData("analytics")}
               variant="outline"
               className="border-purple-500/50 text-purple-400 hover:bg-purple-500/10"
             >

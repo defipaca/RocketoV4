@@ -1,6 +1,6 @@
-import { useAnalytics, betaFeedbackService } from "@rocketo/data";
+import { betaFeedbackService, useAnalytics } from "@rocketo/data";
 import { Button, Input, Textarea } from "@rocketo/ui";
-import { MessageSquare, X, Star } from "lucide-react";
+import { MessageSquare, Star, X } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -10,11 +10,17 @@ interface BetaFeedbackModalProps {
   context?: string; // Where the feedback is coming from
 }
 
-export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: BetaFeedbackModalProps) {
+export function BetaFeedbackModal({
+  isOpen,
+  onClose,
+  context = "general",
+}: BetaFeedbackModalProps) {
   const { user } = useAuth();
   const [feedback, setFeedback] = useState("");
   const [email, setEmail] = useState("");
-  const [feedbackType, setFeedbackType] = useState<"bug" | "feature_request" | "general">("general");
+  const [feedbackType, setFeedbackType] = useState<
+    "bug" | "feature_request" | "general"
+  >("general");
   const [rating, setRating] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -46,24 +52,33 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
       await betaFeedbackService.createFeedback({
         userId: user?.id,
         email: email || undefined,
-        type: feedbackType === 'feature_request' ? 'feature' : feedbackType,
-        title: `${feedbackType === 'bug' ? 'Bug Report' : feedbackType === 'feature_request' ? 'Feature Request' : 'General Feedback'}`,
+        type: feedbackType === "feature_request" ? "feature" : feedbackType,
+        title: `${
+          feedbackType === "bug"
+            ? "Bug Report"
+            : feedbackType === "feature_request"
+            ? "Feature Request"
+            : "General Feedback"
+        }`,
         description: feedback,
-        rating: rating || undefined
+        rating: rating || undefined,
       });
 
       // Also track analytics
       await trackBetaFeedback(feedbackType, feedback, rating);
-      
+
       // Track the context for follow-up
-      await trackBetaFeedback('feedback_with_context', JSON.stringify({
-        feedback,
-        email,
-        context,
-        rating,
-        timestamp: new Date().toISOString(),
-        page_url: window.location.href
-      }));
+      await trackBetaFeedback(
+        "general",
+        JSON.stringify({
+          feedback,
+          email,
+          context,
+          rating,
+          timestamp: new Date().toISOString(),
+          page_url: window.location.href,
+        })
+      );
 
       setSubmitted(true);
       setTimeout(() => {
@@ -88,7 +103,7 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
       <div className="bg-gray-800 rounded-xl max-w-md w-full p-6 border border-gray-700">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <MessageSquare className="h-6 w-6 text-blue-400" />
+            <MessageSquare className="h-6 w-6 text-emerald-400" />
             <h3 className="text-lg font-bold text-white">Beta Feedback</h3>
           </div>
           <button
@@ -103,18 +118,38 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
           <div className="text-center py-8">
             <div className="text-4xl mb-4">🙏</div>
             <h4 className="text-xl font-bold text-white mb-2">Thank you!</h4>
-            <p className="text-gray-300 mb-4">Your feedback helps us build a better product.</p>
+            <p className="text-gray-300 mb-4">
+              Your feedback helps us build a better product.
+            </p>
             <div className="flex gap-3 justify-center">
-              <Button onClick={handleClose} className="bg-blue-600 hover:bg-blue-700 text-white">
+              <Button
+                onClick={handleClose}
+                className="text-white font-medium px-6 py-2 rounded-lg transition-all duration-200"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                  boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.boxShadow =
+                    "0 4px 20px rgba(0, 255, 136, 0.5)";
+                  e.currentTarget.style.transform = "translateY(-1px)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.boxShadow =
+                    "0 2px 10px rgba(0, 255, 136, 0.3)";
+                  e.currentTarget.style.transform = "translateY(0)";
+                }}
+              >
                 Close
               </Button>
-              <Button 
+              <Button
                 onClick={() => {
                   resetForm();
                   setSubmitted(false);
-                }} 
+                }}
                 variant="outline"
-                className="text-gray-300 border-gray-600 hover:text-white hover:border-gray-500"
+                className="text-emerald-400 border-emerald-500 hover:text-white hover:border-emerald-400 hover:bg-emerald-500/10"
               >
                 Submit Another
               </Button>
@@ -130,8 +165,12 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { value: "bug", label: "🐛 Bug", color: "red" },
-                  { value: "feature_request", label: "💡 Feature", color: "blue" },
-                  { value: "general", label: "💭 General", color: "emerald" }
+                  {
+                    value: "feature_request",
+                    label: "💡 Feature",
+                    color: "blue",
+                  },
+                  { value: "general", label: "💭 General", color: "emerald" },
                 ].map((type) => (
                   <button
                     key={type.value}
@@ -139,7 +178,11 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
                     onClick={() => setFeedbackType(type.value as any)}
                     className={`p-2 rounded-lg text-xs font-medium transition-all ${
                       feedbackType === type.value
-                        ? `bg-${type.color}-900/30 border-${type.color}-500 text-${type.color}-300 border`
+                        ? type.value === "general"
+                          ? "bg-emerald-900/30 border-emerald-500 text-emerald-300 border"
+                          : type.value === "bug"
+                          ? "bg-red-900/30 border-red-500 text-red-300 border"
+                          : "bg-blue-900/30 border-blue-500 text-blue-300 border"
                         : "bg-gray-700/50 border border-gray-600 text-gray-300 hover:border-gray-500"
                     }`}
                   >
@@ -163,10 +206,10 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
                       onClick={() => setRating(star)}
                       className="transition-colors hover:scale-110 transform"
                     >
-                      <Star 
+                      <Star
                         className={`h-6 w-6 ${
-                          star <= rating 
-                            ? "text-yellow-400 fill-current" 
+                          star <= rating
+                            ? "text-yellow-400 fill-current"
                             : "text-gray-500 hover:text-yellow-300"
                         }`}
                       />
@@ -183,9 +226,7 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
                   </button>
                 )}
                 {rating > 0 && (
-                  <span className="text-sm text-gray-300 ml-2">
-                    {rating}/5
-                  </span>
+                  <span className="text-sm text-gray-300 ml-2">{rating}/5</span>
                 )}
               </div>
             </div>
@@ -231,7 +272,24 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
               <Button
                 type="submit"
                 disabled={!feedback.trim() || isSubmitting}
-                className="flex-1 bg-blue-600 hover:bg-blue-500"
+                className="flex-1 text-white font-medium transition-all duration-200"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                  boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
+                }}
+                onMouseEnter={(e) => {
+                  if (!e.currentTarget.disabled) {
+                    e.currentTarget.style.boxShadow =
+                      "0 4px 20px rgba(0, 255, 136, 0.5)";
+                    e.currentTarget.style.transform = "translateY(-1px)";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.boxShadow =
+                    "0 2px 10px rgba(0, 255, 136, 0.3)";
+                  e.currentTarget.style.transform = "translateY(0)";
+                }}
               >
                 {isSubmitting ? "Sending..." : "Send Feedback"}
               </Button>
@@ -242,4 +300,3 @@ export function BetaFeedbackModal({ isOpen, onClose, context = "general" }: Beta
     </div>
   );
 }
-
