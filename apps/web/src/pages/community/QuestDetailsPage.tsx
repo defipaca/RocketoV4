@@ -642,13 +642,13 @@ export function QuestDetailsPage() {
                   </div>
 
                   <div className="text-base sm:text-lg text-gray-300 mb-4 leading-relaxed mobile-text-wrap">
-                    <MarkdownText className="text-base sm:text-lg text-gray-300 break-words leading-relaxed mobile-text-wrap">
+                    <MarkdownText className="text-base sm:text-lg text-gray-300 break-words leading-relaxed mobile-text-wrap prose prose-invert max-w-none">
                       {campaign.summary}
                     </MarkdownText>
                   </div>
 
                   {/* Compact Stats */}
-                  <div className="flex flex-wrap items-center gap-3 sm:gap-6 text-sm">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-6 text-sm">
                     <div
                       className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2"
                       style={{ color: "#00ff88" }}
@@ -975,7 +975,7 @@ export function QuestDetailsPage() {
           {user && !isOwner && (
             <Card className="mb-4 sm:mb-6 bg-gray-800/60 backdrop-blur-md border-gray-700/50 shadow-lg">
               <CardContent className="p-3 sm:p-4">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-3 gap-2">
                   <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                     <div
                       className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0"
@@ -988,11 +988,11 @@ export function QuestDetailsPage() {
                       <Activity className="w-4 h-4 sm:w-5 sm:h-5 text-black" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-base sm:text-lg font-bold text-white">
+                      <h3 className="text-base sm:text-lg font-bold text-white mobile-text-wrap">
                         Your Progress
                       </h3>
                       <p
-                        className="text-xs sm:text-sm"
+                        className="text-xs sm:text-sm mobile-text-wrap"
                         style={{ color: "#00ffaa" }}
                       >
                         {stats.completedTasks}/{stats.totalTasks} tasks

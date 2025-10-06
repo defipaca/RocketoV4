@@ -169,7 +169,7 @@ export function TaskItem({
           : 'border-l-gray-500 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'
       } border-gray-600/30`}>
         <CardContent className="p-4 sm:p-6">
-          <div className="flex items-start justify-between mb-4">
+          <div className="flex items-start justify-between mb-4 gap-2">
             <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
               <div className={`p-3 sm:p-4 rounded-xl transition-colors flex-shrink-0 backdrop-blur-sm ${
                 isCompleted 
@@ -183,9 +183,9 @@ export function TaskItem({
                 {getTaskTypeIcon()}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-white mb-3 text-lg sm:text-xl break-words leading-tight hyphens-auto">{task.title}</h4>
+                <h4 className="font-semibold text-white mb-3 text-lg sm:text-xl break-words leading-tight hyphens-auto mobile-text-wrap">{task.title}</h4>
                 <div className="mb-4">
-                  <MarkdownText className="text-gray-300 leading-relaxed break-words overflow-wrap-anywhere text-base sm:text-lg hyphens-auto">{task.instructionsMd}</MarkdownText>
+                  <MarkdownText className="text-gray-300 leading-relaxed break-words overflow-wrap-anywhere text-base sm:text-lg hyphens-auto mobile-text-wrap">{task.instructionsMd}</MarkdownText>
                 </div>
                 <div className="flex items-center gap-4 sm:gap-6 text-sm flex-wrap">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
@@ -280,7 +280,7 @@ export function TaskItem({
                 )}
                 
                 {/* Primary action buttons */}
-                <div className="flex gap-3">
+                <div className="flex flex-col sm:flex-row gap-3">
                   {quickVerifyEnabled && (task.type === 'share' || task.type === 'visit' || task.type === 'signup') && (
                     <Button
                       onClick={() => onQuickVerify && onQuickVerify(task.id)}
