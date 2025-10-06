@@ -110,8 +110,8 @@ export function SignInPage() {
             <div
               className="p-2 rounded-xl"
               style={{
-                background: "linear-gradient(135deg, #00ff88, #00ffaa)",
-                boxShadow: "0 0 20px rgba(0, 255, 136, 0.4)",
+                background: "linear-gradient(135deg, #3b82f6, #10b981)",
+                boxShadow: "0 0 20px rgba(59, 130, 246, 0.4)",
               }}
             >
               <Rocket className="w-6 h-6 text-black" />
@@ -130,12 +130,12 @@ export function SignInPage() {
         {/* Main Card */}
         <div
           className="p-8 border shadow-2xl rounded-2xl backdrop-blur-sm"
-          style={{
-            backgroundColor: "rgba(17, 17, 17, 0.8)",
-            borderColor: "rgba(0, 255, 136, 0.2)",
-            boxShadow:
-              "0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 255, 136, 0.1)",
-          }}
+            style={{
+              backgroundColor: "rgba(17, 24, 39, 0.8)",
+              borderColor: "rgba(59, 130, 246, 0.2)",
+              boxShadow:
+                "0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(59, 130, 246, 0.1)",
+            }}
         >
           {/* Role Selection */}
           <div className="mb-6 space-y-3">
@@ -152,15 +152,15 @@ export function SignInPage() {
                 style={{
                   backgroundColor:
                     selectedRole === "community"
-                      ? "rgba(0, 255, 136, 0.15)"
+                      ? "rgba(59, 130, 246, 0.15)"
                       : "rgba(30, 30, 30, 0.5)",
                   borderColor:
                     selectedRole === "community"
-                      ? "#00ff88"
+                      ? "#3b82f6"
                       : "rgba(60, 60, 60, 0.5)",
                   boxShadow:
                     selectedRole === "community"
-                      ? "0 0 20px rgba(0, 255, 136, 0.3)"
+                      ? "0 0 20px rgba(59, 130, 246, 0.3)"
                       : "none",
                 }}
               >

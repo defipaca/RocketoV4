@@ -158,8 +158,7 @@ function App() {
 					publishableKey={clerkPubKey}
 					signInUrl='/auth/signin'
 					signUpUrl='/auth/signup'
-					afterSignInUrl='/app-dashboard'
-					afterSignUpUrl='/app-dashboard'>
+					fallbackRedirectUrl='/app-dashboard'>
 					<AuthProvider>
 						<Router>
 							<ScrollToTop />
