@@ -532,28 +532,10 @@ export function HomePage() {
       <SEOHead {...SEOConfigs.home} />
       <div
         className="transition-all duration-500"
-        style={{ backgroundColor: "#0B0B0B" }}
+        style={{ backgroundColor: "#111827" }}
       >
         {/* Streamlined Hero Section */}
         <section className="relative py-12 overflow-hidden lg:py-20">
-          {/* Animated Background */}
-          <div className="absolute inset-0 overflow-hidden">
-            <div
-              className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
-              style={{
-                background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
-                opacity: 0.15,
-              }}
-            ></div>
-            <div
-              className="absolute rounded-full -top-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
-              style={{
-                background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
-                opacity: 0.12,
-                animationDelay: "1s",
-              }}
-            ></div>
-          </div>
 
           <div className="relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
             <div className="text-center">
@@ -564,9 +546,9 @@ export function HomePage() {
                   className="inline-flex items-center gap-2 px-4 py-2 border rounded-full backdrop-blur-sm animate-pulse"
                   style={{
                     background:
-                      "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
-                    borderColor: "#00ff88",
-                    boxShadow: "0 0 20px rgba(0, 255, 136, 0.5)",
+                      "linear-gradient(90deg, #3b82f6, #10b981, #f59e0b)",
+                    borderColor: "#3b82f6",
+                    boxShadow: "0 0 20px rgba(59, 130, 246, 0.5)",
                   }}
                 >
                   <Rocket className="w-4 h-4 text-black" />
@@ -575,22 +557,22 @@ export function HomePage() {
                 <div
                   className="inline-flex items-center gap-3 px-6 py-3 transition-all duration-500 border rounded-full backdrop-blur-sm hover:scale-105"
                   style={{
-                    backgroundColor: "rgba(11, 11, 11, 0.8)",
-                    borderColor: "#00ff88",
-                    boxShadow: "0 0 15px rgba(0, 255, 136, 0.3)",
+                    backgroundColor: "rgba(17, 24, 39, 0.8)",
+                    borderColor: "#3b82f6",
+                    boxShadow: "0 0 15px rgba(59, 130, 246, 0.3)",
                   }}
                 >
                   <div className="flex items-center gap-2">
                     <div
                       className="w-2 h-2 rounded-full animate-pulse"
                       style={{
-                        backgroundColor: "#00ff88",
-                        boxShadow: "0 0 10px #00ff88",
+                        backgroundColor: "#3b82f6",
+                        boxShadow: "0 0 10px #3b82f6",
                       }}
                     ></div>
                     <span
                       className="text-sm font-bold"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#3b82f6" }}
                     >
                       LIVE
                     </span>
