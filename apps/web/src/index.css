@@ -145,76 +145,18 @@
 }
 
 ::-webkit-scrollbar-thumb {
-	background: linear-gradient(to bottom, #00f5ff, #ff10f0);
+	background: linear-gradient(to bottom, #3b82f6, #10b981);
 	border-radius: 4px;
-	box-shadow: 0 0 10px rgba(0, 245, 255, 0.3);
+	box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-	background: linear-gradient(to bottom, #39ff14, #bf00ff);
-	box-shadow: 0 0 15px rgba(57, 255, 20, 0.4);
+	background: linear-gradient(to bottom, #3b82f6, #10b981);
+	box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
 }
 
-/* Cosmic button styles */
-.btn-cosmic {
-	@apply px-6 py-3 font-semibold text-white rounded-lg bg-gradient-to-r from-cosmic-primary to-cosmic-secondary;
-	@apply transition-all duration-300 hover:shadow-cosmic-glow;
-	@apply hover:scale-105 active:scale-95;
-}
 
-.btn-cosmic-secondary {
-	@apply px-6 py-3 font-semibold text-white rounded-lg bg-gradient-to-r from-cosmic-accent to-cosmic-purple;
-	@apply transition-all duration-300 hover:shadow-cosmic-pink;
-	@apply hover:scale-105 active:scale-95;
-}
 
-.btn-cosmic-outline {
-	@apply px-6 py-3 font-semibold border-2 rounded-lg border-cosmic-primary text-cosmic-primary;
-	@apply transition-all duration-300 hover:bg-cosmic-primary hover:text-white;
-	@apply hover:shadow-cosmic-glow hover:scale-105 active:scale-95;
-}
-
-/* Cosmic card styles */
-.card-cosmic {
-	@apply p-6 border bg-gradient-to-br from-dark-surface to-dark-surface-elevated border-dark-border rounded-xl;
-	@apply transition-all duration-300 shadow-2xl hover:shadow-cosmic-glow;
-	@apply hover:border-cosmic-primary/50;
-}
-
-.card-glass {
-	@apply p-6 border bg-white/5 backdrop-blur-xl border-white/10 rounded-xl;
-	@apply transition-all duration-300 hover:bg-gradient-to-r hover:from-cosmic-primary hover:to-cosmic-secondary;
-}
-
-/* Cosmic input styles */
-.input-cosmic {
-	@apply w-full px-4 py-3 border rounded-lg bg-dark-surface border-dark-border;
-	@apply text-white placeholder-gray-400 focus:outline-none;
-	@apply focus:border-cosmic-primary focus:ring-2 focus:ring-cosmic-primary/20;
-	@apply transition-all duration-300;
-}
-
-/* Cosmic badge styles */
-.badge-cosmic {
-	@apply inline-flex items-center px-3 py-1 text-sm font-medium rounded-full;
-	@apply text-white bg-gradient-to-r from-cosmic-primary to-cosmic-secondary;
-}
-
-.badge-cosmic-secondary {
-	@apply inline-flex items-center px-3 py-1 text-sm font-medium rounded-full;
-	@apply text-white bg-gradient-to-r from-cosmic-accent to-cosmic-purple;
-}
-
-/* Cosmic navigation styles */
-.nav-cosmic {
-	@apply border-b bg-dark-surface/90 backdrop-blur-xl border-dark-border;
-	@apply shadow-2xl;
-}
-
-.nav-link-cosmic {
-	@apply text-gray-300 transition-colors duration-300 hover:text-cosmic-primary;
-	@apply hover:shadow-cosmic-glow;
-}
 
 /* Design System Tokens */
 :root {
