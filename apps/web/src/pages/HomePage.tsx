@@ -783,126 +783,79 @@ export function HomePage() {
               </div>
             </div>{" "}
             {/* Quest Cards Display */}
-            <div className="grid max-w-5xl gap-6 mx-auto mb-12 md:grid-cols-1 lg:gap-8">
+            <div className="space-y-3 mb-12">
               {questsToShow.map((quest, index) => (
                 <div
                   key={quest.id}
-                  className="relative transition-all duration-300 border group bg-gray-800/60 backdrop-blur-md rounded-2xl border-gray-700/50 hover:border-emerald-500/50 hover:bg-gray-800/80 hover:shadow-xl hover:shadow-emerald-500/10"
+                  className={`group relative bg-gradient-to-r ${
+                    index === 0 ? 'from-yellow-900/40 to-orange-900/40 border-yellow-500/50' :
+                    index === 1 ? 'from-gray-700/40 to-gray-600/40 border-gray-400/50' :
+                    index === 2 ? 'from-orange-900/40 to-red-900/40 border-orange-500/50' :
+                    'from-gray-800/40 to-gray-700/40 border-gray-600/30'
+                  } backdrop-blur-sm rounded-2xl border p-6 hover:scale-[1.02] transition-all duration-500 shadow-lg hover:shadow-2xl`}
                 >
-                  <div className="p-6 sm:p-8">
-                    {/* Header Section */}
-                    <div className="flex flex-col gap-4 mb-6 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-3 mb-3">
-                          <span className="inline-flex items-center justify-center w-8 h-8 text-sm font-bold border rounded-lg bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 text-emerald-400 border-emerald-500/30">
-                            #{index + 1}
-                          </span>
-                          {index < 3 && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                              <TrendingUp className="w-3 h-3" />
-                              Popular
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="mb-2 text-xl font-bold text-white transition-colors duration-200 sm:text-2xl group-hover:text-emerald-400">
-                          {quest.title}
+                  {/* Ranking Badge */}
+                  <div className={`absolute -left-4 -top-4 w-12 h-12 rounded-full flex items-center justify-center font-black text-lg shadow-lg ${
+                    index === 0 ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white animate-pulse' :
+                    index === 1 ? 'bg-gradient-to-r from-gray-400 to-gray-500 text-white' :
+                    index === 2 ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white' :
+                    'bg-gradient-to-r from-blue-500 to-purple-500 text-white'
+                  }`}>
+                    {index < 3 ? ['🥇', '🥈', '🥉'][index] : `#${index + 1}`}
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1 ml-8">
+                      <div className="flex items-center gap-4 mb-3">
+                        <h3 className="text-xl font-bold text-white group-hover:text-cyan-400 transition-colors duration-300">
+                          🎯 {quest.title}
                         </h3>
-                        <p className="flex items-center gap-2 text-sm text-gray-400">
-                          <span className="text-gray-500">by</span>
-                          <span className="font-medium text-gray-300">
-                            {quest.startupName}
-                          </span>
-                        </p>
-                      </div>
-
-                      {/* Difficulty Badge */}
-                      <div className="flex-shrink-0">
-                        <span
-                          className={`inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg border ${
-                            quest.difficulty === "Easy"
-                              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                              : quest.difficulty === "Medium"
-                              ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/30"
-                              : "bg-red-500/10 text-red-400 border-red-500/30"
-                          }`}
-                        >
-                          {quest.difficulty}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Stats Section */}
-                    <div className="flex flex-wrap items-center gap-4 pb-6 mb-6 border-b sm:gap-6 border-gray-700/50">
-                      <div className="flex items-center gap-2">
-                        <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-500/10">
-                          <Award className="w-5 h-5 text-emerald-400" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-medium text-gray-400">
-                            Reward
-                          </p>
-                          <p className="text-sm font-bold text-emerald-400">
-                            {quest.rewardPoints.toLocaleString()} Points
-                          </p>
+                        <div className={`px-3 py-1 rounded-full text-xs font-bold ${
+                          quest.difficulty === 'Easy' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50' :
+                          quest.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/50' :
+                          'bg-red-500/20 text-red-300 border border-red-500/50'
+                        }`}>
+                          {quest.difficulty === 'Easy' ? '🟢 EASY' : quest.difficulty === 'Medium' ? '🟡 MEDIUM' : '🔴 HARD'}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-cyan-500/10">
-                          <Users className="w-5 h-5 text-cyan-400" />
+                      
+                      <p className="text-gray-300 mb-4 leading-relaxed">{quest.startupName}</p>
+                      
+                      {/* Gaming Stats Row */}
+                      <div className="flex items-center gap-6">
+                        <div className="flex items-center gap-2 text-emerald-400">
+                          <Award className="h-4 w-4" />
+                          <span className="font-bold">{quest.rewardPoints.toLocaleString()} XP</span>
                         </div>
-                        <div>
-                          <p className="text-xs font-medium text-gray-400">
-                            Available Slots
-                          </p>
-                          <p className="text-sm font-bold text-cyan-400">
-                            {quest.spotsLeft} remaining
-                          </p>
+                        <div className="flex items-center gap-2 text-cyan-400">
+                          <Users className="h-4 w-4" />
+                          <span className="font-bold">{quest.spotsLeft} slots</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Action Button */}
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm text-gray-400">
-                        {quest.spotsLeft < 20 && (
-                          <span className="flex items-center gap-1.5 text-amber-400">
-                            <Zap className="w-3.5 h-3.5" />
-                            Limited spots available
-                          </span>
-                        )}
-                      </p>
+                    <div className="ml-6">
                       <button
                         onClick={() => handleViewQuest(quest.id)}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium transition-all duration-200 rounded-lg border"
-                        style={{
-                          backgroundColor: "rgba(0, 255, 136, 0.05)",
-                          borderColor: "rgba(0, 255, 136, 0.2)",
-                          color: "#00ff88",
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.backgroundColor =
-                            "rgba(0, 255, 136, 0.1)";
-                          e.currentTarget.style.borderColor =
-                            "rgba(0, 255, 136, 0.4)";
-                          e.currentTarget.style.boxShadow =
-                            "0 4px 12px rgba(0, 255, 136, 0.15)";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.backgroundColor =
-                            "rgba(0, 255, 136, 0.05)";
-                          e.currentTarget.style.borderColor =
-                            "rgba(0, 255, 136, 0.2)";
-                          e.currentTarget.style.boxShadow = "none";
-                        }}
+                        className="group bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white shadow-lg hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110 px-6 py-3 font-bold rounded-xl"
                       >
-                        <span>{user ? "Join Quest" : "View Details"}</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <span className="flex items-center gap-2">
+                          🚀 {user ? 'Join Campaign' : 'View Details'}
+                          <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+                        </span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Gradient Border Effect on Hover */}
-                  <div className="absolute inset-0 transition-all duration-300 pointer-events-none rounded-2xl bg-gradient-to-r from-emerald-500/0 via-cyan-500/0 to-emerald-500/0 group-hover:from-emerald-500/5 group-hover:via-cyan-500/5 group-hover:to-emerald-500/5"></div>
+                  {/* Trending Indicator for Top 3 */}
+                  {index < 3 && (
+                    <div className="absolute top-2 right-2">
+                      <div className="bg-red-500/20 text-red-300 px-2 py-1 rounded-full text-xs font-bold border border-red-500/50 animate-pulse">
+                        🔥 TRENDING
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
