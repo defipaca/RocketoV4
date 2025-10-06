@@ -156,35 +156,41 @@ export function Header({ isClerkConfigured }: HeaderProps) {
           <div className="flex items-center gap-3 lg:gap-6">
             <Link
               to="/"
-              className="flex items-center gap-4 font-bold text-2xl text-white hover:scale-105 transition-all duration-300 group"
+              className="flex items-center gap-2 text-xl font-bold text-white lg:gap-4 lg:text-2xl"
             >
               <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-lg opacity-40 group-hover:opacity-60 transition-opacity duration-300"></div>
                 <svg
-                  className="relative h-8 w-8 group-hover:animate-bounce transition-all duration-300"
+                  className="w-8 h-8 lg:w-10 lg:h-10"
                   viewBox="0 0 40 40"
                   fill="none"
                 >
-                  {/* Rocket Body - Made Bigger */}
-                  <rect x="14" y="6" width="12" height="20" rx="2" fill="url(#rocketGradient)" />
-                  
-                  {/* Rocket Nose - Made Bigger */}
-                  <path d="M14 6 L20 0 L26 6 Z" fill="url(#noseGradient)" />
-                  
-                  {/* Rocket Fins - Made Bigger */}
-                  <path d="M14 26 L8 32 L14 32 Z" fill="url(#finGradient)" />
-                  <path d="M26 26 L32 32 L26 32 Z" fill="url(#finGradient)" />
-                  
-                  {/* Rocket Window - Made Bigger */}
-                  <circle cx="20" cy="12" r="3" fill="url(#windowGradient)" />
-                  
-                  {/* Rocket Detail Lines - Made Bigger */}
-                  <rect x="17" y="18" width="6" height="1.5" fill="url(#detailGradient)" />
-                  <rect x="17" y="21" width="6" height="1.5" fill="url(#detailGradient)" />
-                  
-                  {/* Human Figure - Made Smaller to emphasize rocket */}
-                  <circle cx="20" cy="36" r="1.5" fill="url(#headGradient)" />
-                  <rect x="18.5" y="37.5" width="3" height="2.5" rx="0.5" fill="url(#bodyGradient)" />
+                  {/* Main Rocket Body */}
+                  <path
+                    d="M20 2 L26 8 L24 28 L20 32 L16 28 L14 8 Z"
+                    fill="url(#mainGradient)"
+                    stroke="url(#strokeGradient)"
+                    strokeWidth="0.5"
+                  />
+
+                  {/* Rocket Nose Cone */}
+                  <path d="M20 2 L23 8 L17 8 Z" fill="url(#noseGradient)" />
+
+                  {/* Side Fins */}
+                  <path d="M14 20 L10 24 L14 28 Z" fill="url(#finGradient)" />
+                  <path d="M26 20 L30 24 L26 28 Z" fill="url(#finGradient)" />
+
+                  {/* Window/Porthole */}
+                  <circle
+                    cx="20"
+                    cy="14"
+                    r="2.5"
+                    fill="url(#windowGradient)"
+                    stroke="#ffffff"
+                    strokeWidth="0.3"
+                  />
+
+                  {/* Engine Flames */}
+                  <path d="M18 32 L20 38 L22 32" fill="url(#flameGradient)" />
 
                   {/* Body Details */}
                   <rect
@@ -214,15 +220,26 @@ export function Header({ isClerkConfigured }: HeaderProps) {
 
                   <defs>
                     <linearGradient
-                      id="rocketGradient"
+                      id="mainGradient"
                       x1="0%"
                       y1="0%"
                       x2="100%"
                       y2="100%"
                     >
-                      <stop offset="0%" stopColor="#3b82f6" />
-                      <stop offset="50%" stopColor="#1d4ed8" />
-                      <stop offset="100%" stopColor="#1e40af" />
+                      <stop offset="0%" stopColor="#00f5ff" />
+                      <stop offset="50%" stopColor="#ff10f0" />
+                      <stop offset="100%" stopColor="#39ff14" />
+                    </linearGradient>
+
+                    <linearGradient
+                      id="strokeGradient"
+                      x1="0%"
+                      y1="0%"
+                      x2="100%"
+                      y2="100%"
+                    >
+                      <stop offset="0%" stopColor="#00f5ff" />
+                      <stop offset="100%" stopColor="#ff10f0" />
                     </linearGradient>
 
                     <linearGradient
@@ -232,63 +249,8 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                       x2="100%"
                       y2="100%"
                     >
-                      <stop offset="0%" stopColor="#f97316" />
-                      <stop offset="100%" stopColor="#ef4444" />
-                    </linearGradient>
-
-                    <linearGradient
-                      id="finGradient"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#10b981" />
-                      <stop offset="100%" stopColor="#059669" />
-                    </linearGradient>
-
-                    <linearGradient
-                      id="windowGradient"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#fbbf24" />
-                      <stop offset="100%" stopColor="#f59e0b" />
-                    </linearGradient>
-
-                    <linearGradient
-                      id="detailGradient"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#8b5cf6" />
-                      <stop offset="100%" stopColor="#7c3aed" />
-                    </linearGradient>
-
-                    <linearGradient
-                      id="headGradient"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#fbbf24" />
-                      <stop offset="100%" stopColor="#f59e0b" />
-                    </linearGradient>
-
-                    <linearGradient
-                      id="bodyGradient"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#6b7280" />
-                      <stop offset="100%" stopColor="#4b5563" />
+                      <stop offset="0%" stopColor="#bf00ff" />
+                      <stop offset="100%" stopColor="#ff10f0" />
                     </linearGradient>
 
                     <linearGradient
@@ -336,23 +298,20 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                       <stop offset="100%" stopColor="#64748b" />
                     </linearGradient>
                   </defs>
-                </svg>        
-                <div className="absolute -top-1 -right-1 w-4 h-4 text-yellow-400 animate-pulse">✨</div>
-                <div className="absolute -bottom-1 -left-1 w-3 h-3 text-purple-400 animate-ping">⭐</div>
+                </svg>
               </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent text-3xl font-extrabold">
-                    Rocketo
-                  </span>
-                  <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-2 py-1 rounded-full text-xs font-bold animate-pulse">
-                    BETA
-                  </div>
-                </div>
-                <span className="text-xs text-emerald-400 font-bold -mt-1">
-                  🤝 Grow Together
-                </span>
-              </div>
+              <span
+                className="text-xl font-extrabold lg:text-3xl"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                }}
+              >
+                Rocketo
+              </span>
             </Link>
 
             {/* Navigation Links - Right next to logo */}
