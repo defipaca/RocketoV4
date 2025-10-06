@@ -4,58 +4,29 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Dark mode base styles */
+/* Base styles */
 @layer base {
 	html {
-		@apply dark:bg-dark-bg;
+		@apply bg-gray-900;
 	}
 
 	body {
-		@apply font-sans antialiased text-white bg-dark-bg;
-		background: linear-gradient(135deg, #0a0a0a 0%, #111111 50%, #1a1a1a 100%);
+		@apply font-sans antialiased text-white bg-gray-900;
 		min-height: 100vh;
 	}
 
 	* {
-		@apply border-dark-border;
+		@apply border-gray-700;
 	}
 }
 
 /* Custom animations and effects */
-@keyframes cosmic-pulse {
-	0%,
-	100% {
-		box-shadow: 0 0 5px currentColor, 0 0 10px currentColor,
-			0 0 15px currentColor;
-	}
-	50% {
-		box-shadow: 0 0 10px currentColor, 0 0 20px currentColor,
-			0 0 30px currentColor;
-	}
-}
-
 @keyframes shimmer {
 	0% {
 		transform: translateX(-100%);
 	}
 	100% {
 		transform: translateX(100%);
-	}
-}
-
-@keyframes cosmic-float {
-	0%,
-	100% {
-		transform: translateY(0px) rotate(0deg);
-	}
-	25% {
-		transform: translateY(-10px) rotate(2deg);
-	}
-	50% {
-		transform: translateY(-5px) rotate(-1deg);
-	}
-	75% {
-		transform: translateY(-15px) rotate(1deg);
 	}
 }
 
@@ -70,15 +41,6 @@
 	}
 }
 
-@keyframes cosmic-glow {
-	0%,
-	100% {
-		opacity: 0.5;
-	}
-	50% {
-		opacity: 1;
-	}
-}
 
 @keyframes gradient-shift {
 	0%,
@@ -91,9 +53,6 @@
 }
 
 /* Custom utility classes */
-.cosmic-glow {
-	animation: cosmic-pulse 2s ease-in-out infinite alternate;
-}
 
 .shimmer {
 	position: relative;
