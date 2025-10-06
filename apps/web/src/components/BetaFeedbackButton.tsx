@@ -15,7 +15,7 @@ export function BetaFeedbackButton({ context }: BetaFeedbackButtonProps) {
     <>
       <button
         onClick={() => setIsModalOpen(true)}
-        className="fixed z-40 flex items-center gap-2 px-4 py-3 text-white transition-all duration-300 transform rounded-full shadow-lg bottom-6 right-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 hover:shadow-xl hover:scale-110 group"
+        className="fixed z-40 flex items-center gap-2 px-4 py-3 text-gray-600 transition-all duration-300 transform rounded-full shadow-lg bottom-6 right-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 hover:shadow-xl hover:scale-110 group"
         style={{
           background:
             "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
