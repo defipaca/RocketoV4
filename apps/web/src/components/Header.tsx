@@ -8,6 +8,8 @@ import {
   Menu,
   Search,
   Settings,
+  Sparkles,
+  Star,
   Trophy,
   User,
   X,
