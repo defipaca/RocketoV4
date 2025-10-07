@@ -168,10 +168,10 @@ export function TaskItem({
           ? 'border-l-cyan-400 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 hover:border-l-cyan-300 hover:shadow-cyan-500/10' 
           : 'border-l-gray-500 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'
       } border-gray-600/30`}>
-        <CardContent className="p-4 sm:p-6">
-          <div className="flex items-start justify-between mb-4 gap-2">
-            <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
-              <div className={`p-3 sm:p-4 rounded-xl transition-colors flex-shrink-0 backdrop-blur-sm ${
+        <CardContent className="p-3 sm:p-4 lg:p-6">
+          <div className="flex items-start justify-between mb-4 gap-2 sm:gap-4">
+            <div className="flex items-start gap-2 sm:gap-3 lg:gap-4 flex-1 min-w-0">
+              <div className={`p-2 sm:p-3 lg:p-4 rounded-xl transition-colors flex-shrink-0 backdrop-blur-sm ${
                 isCompleted 
                   ? 'bg-emerald-500/20 border border-emerald-400/30 shadow-emerald-500/20' 
                   : isPending
@@ -183,22 +183,22 @@ export function TaskItem({
                 {getTaskTypeIcon()}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-white mb-3 text-lg sm:text-xl break-words leading-tight hyphens-auto mobile-text-wrap">{task.title}</h4>
+                <h4 className="font-semibold text-white mb-3 text-lg sm:text-xl break-words leading-tight overflow-wrap-anywhere word-break-break-word">{task.title}</h4>
                 <div className="mb-4">
-                  <MarkdownText className="text-gray-300 leading-relaxed break-words overflow-wrap-anywhere text-base sm:text-lg hyphens-auto mobile-text-wrap">{task.instructionsMd}</MarkdownText>
+                  <MarkdownText className="text-gray-300 leading-relaxed break-words overflow-wrap-anywhere text-base sm:text-lg word-break-break-word max-w-full">{task.instructionsMd}</MarkdownText>
                 </div>
-                <div className="flex items-center gap-4 sm:gap-6 text-sm flex-wrap">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                    <div className="flex items-center gap-2 bg-amber-500/10 px-3 py-2 rounded-lg border border-amber-400/20">
+                <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 text-sm flex-wrap">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0 flex-shrink-0">
+                    <div className="flex items-center gap-2 bg-amber-500/10 px-2 sm:px-3 py-2 rounded-lg border border-amber-400/20 min-w-0">
                       <Award className="h-4 w-4 text-amber-400" />
-                      <span className="font-semibold text-amber-300">{task.rewardPoints} points</span>
+                      <span className="font-semibold text-amber-300 text-xs sm:text-sm break-words">{task.rewardPoints} points</span>
                     </div>
                     <span className="text-xs text-gray-400">per task</span>
                   </div>
                   {task.maxCompletions && task.maxCompletions > 0 && (
-                    <div className="flex items-center gap-2 bg-gray-700/30 px-3 py-2 rounded-lg border border-gray-600/30">
+                    <div className="flex items-center gap-2 bg-gray-700/30 px-2 sm:px-3 py-2 rounded-lg border border-gray-600/30 min-w-0">
                       <Clock className="h-4 w-4 text-gray-400" />
-                      <span className={isQuestFull ? "text-red-300 font-medium" : "text-gray-300"}>
+                      <span className={`${isQuestFull ? "text-red-300 font-medium" : "text-gray-300"} text-xs sm:text-sm break-words`}>
                         {isQuestFull 
                           ? "Quest Full" 
                           : typeof task.remainingSlots === 'number' 
@@ -245,11 +245,11 @@ export function TaskItem({
                       href={externalLink.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-3 px-6 py-4 bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white rounded-xl font-bold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-cyan-500/25 w-full justify-center border border-cyan-400/30"
+                      className="inline-flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-3 sm:py-4 bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white rounded-xl font-bold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-cyan-500/25 w-full justify-center border border-cyan-400/30 text-sm sm:text-base"
                     >
-                      <externalLink.icon className="h-5 w-5" />
-                      Go to {externalLink.platform}
-                      <ExternalLink className="h-4 w-4" />
+                      <externalLink.icon className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
+                      <span className="truncate">Go to {externalLink.platform}</span>
+                      <ExternalLink className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
                     </a>
                     <p className="text-xs text-gray-400 mt-3 text-center flex items-center justify-center gap-1">
                       <div className="w-1 h-1 bg-amber-400 rounded-full" />
@@ -280,12 +280,12 @@ export function TaskItem({
                 )}
                 
                 {/* Primary action buttons */}
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-col gap-3">
                   {quickVerifyEnabled && (task.type === 'share' || task.type === 'visit' || task.type === 'signup') && (
                     <Button
                       onClick={() => onQuickVerify && onQuickVerify(task.id)}
                       disabled={disabled}
-                      className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-3 shadow-lg hover:shadow-emerald-500/25"
+                      className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-3 shadow-lg hover:shadow-emerald-500/25 text-sm sm:text-base"
                     >
                       <Zap className="h-4 w-4 mr-2" />
                       Quick Complete
@@ -295,7 +295,7 @@ export function TaskItem({
                     variant={quickVerifyEnabled ? "outline" : "primary"}
                     onClick={() => onSubmitProof(task.id)}
                     disabled={disabled}
-                    className={`${quickVerifyEnabled ? 'flex-1' : 'flex-1'} py-3 font-bold`}
+                    className="w-full py-3 font-bold text-sm sm:text-base"
                   >
                     <Play className="h-4 w-4 mr-2" />
                     {quickVerifyEnabled ? "Submit Proof" : "Start Task"}

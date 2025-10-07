@@ -792,7 +792,7 @@ export function HomePage() {
                     index === 1 ? 'from-gray-700/40 to-gray-600/40 border-gray-400/50' :
                     index === 2 ? 'from-orange-900/40 to-red-900/40 border-orange-500/50' :
                     'from-gray-800/40 to-gray-700/40 border-gray-600/30'
-                  } backdrop-blur-sm rounded-2xl border p-6 hover:scale-[1.02] transition-all duration-500 shadow-lg hover:shadow-2xl`}
+                  } backdrop-blur-sm rounded-2xl border p-4 sm:p-6 hover:scale-[1.02] transition-all duration-500 shadow-lg hover:shadow-2xl`}
                 >
                   {/* Ranking Badge */}
                   <div className={`absolute -left-4 -top-4 w-12 h-12 rounded-full flex items-center justify-center font-black text-lg shadow-lg ${
@@ -804,13 +804,13 @@ export function HomePage() {
                     {index < 3 ? ['🥇', '🥈', '🥉'][index] : `#${index + 1}`}
                   </div>
 
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1 ml-8">
-                      <div className="flex items-center gap-4 mb-3">
-                        <h3 className="text-xl font-bold text-white group-hover:text-cyan-400 transition-colors duration-300">
+                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div className="flex-1 lg:ml-8 min-w-0">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-3">
+                        <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-400 transition-colors duration-300 break-words overflow-wrap-anywhere">
                           🎯 {quest.title}
                         </h3>
-                        <div className={`px-3 py-1 rounded-full text-xs font-bold ${
+                        <div className={`px-2 sm:px-3 py-1 rounded-full text-xs font-bold flex-shrink-0 ${
                           quest.difficulty === 'Easy' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50' :
                           quest.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/50' :
                           'bg-red-500/20 text-red-300 border border-red-500/50'
@@ -819,30 +819,30 @@ export function HomePage() {
                         </div>
                       </div>
                       
-                      <p className="text-gray-300 mb-4 leading-relaxed">{quest.startupName}</p>
+                      <p className="text-gray-300 mb-4 leading-relaxed break-words overflow-wrap-anywhere">{quest.startupName}</p>
                       
                       {/* Gaming Stats Row */}
-                      <div className="flex items-center gap-6">
-                        <div className="flex items-center gap-2 text-emerald-400">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 lg:gap-6">
+                        <div className="flex items-center gap-2 text-emerald-400 min-w-0">
                           <Award className="h-4 w-4" />
-                          <span className="font-bold">{quest.rewardPoints.toLocaleString()} XP</span>
+                          <span className="font-bold text-sm sm:text-base">{quest.rewardPoints.toLocaleString()} XP</span>
                         </div>
-                        <div className="flex items-center gap-2 text-cyan-400">
+                        <div className="flex items-center gap-2 text-cyan-400 min-w-0">
                           <Users className="h-4 w-4" />
-                          <span className="font-bold">{quest.spotsLeft} slots</span>
+                          <span className="font-bold text-sm sm:text-base">{quest.spotsLeft} slots</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Action Button */}
-                    <div className="ml-6">
+                    <div className="lg:ml-6 w-full lg:w-auto">
                       <button
                         onClick={() => handleViewQuest(quest.id)}
-                        className="group bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white shadow-lg hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110 px-6 py-3 font-bold rounded-xl"
+                        className="group bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white shadow-lg hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110 px-4 sm:px-6 py-3 font-bold rounded-xl w-full lg:w-auto text-sm sm:text-base"
                       >
-                        <span className="flex items-center gap-2">
+                        <span className="flex items-center gap-2 justify-center">
                           🚀 {user ? 'Join Campaign' : 'View Details'}
-                          <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
+                          <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4 group-hover:translate-x-1 transition-transform duration-300" />
                         </span>
                       </button>
                     </div>

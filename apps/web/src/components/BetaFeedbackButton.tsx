@@ -15,7 +15,7 @@ export function BetaFeedbackButton({ context }: BetaFeedbackButtonProps) {
     <>
       <button
         onClick={() => setIsModalOpen(true)}
-        className="fixed z-40 flex items-center gap-2 px-4 py-3 text-gray-600 transition-all duration-300 transform rounded-full shadow-lg bottom-6 right-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 hover:shadow-xl hover:scale-110 group"
+        className="fixed z-40 flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 text-gray-600 transition-all duration-300 transform rounded-full shadow-lg bottom-4 sm:bottom-6 right-4 sm:right-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 hover:shadow-xl hover:scale-110 group max-w-[calc(100vw-2rem)] sm:max-w-none"
         style={{
           background:
             "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
@@ -31,8 +31,9 @@ export function BetaFeedbackButton({ context }: BetaFeedbackButtonProps) {
         }}
         title="Share Beta Feedback"
       >
-        <MessageSquare className="w-5 h-5 transition-transform duration-300 group-hover:rotate-12" />
-        <span className="text-sm font-medium">Share Feedback</span>
+        <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:rotate-12" />
+        <span className="text-xs sm:text-sm font-medium hidden sm:inline">Share Feedback</span>
+        <span className="text-xs font-medium sm:hidden">Feedback</span>
         <div className="absolute w-3 h-3 rounded-full -top-2 -left-2 bg-emerald-400 animate-pulse"></div>
       </button>
 
