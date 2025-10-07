@@ -806,18 +806,9 @@ export function HomePage() {
 
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     <div className="flex-1 sm:ml-6 lg:ml-8 min-w-0">
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-3">
-                        <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-400 transition-colors duration-300 break-words overflow-wrap-anywhere">
-                          🎯 {quest.title}
-                        </h3>
-                        <div className={`px-2 sm:px-3 py-1 rounded-full text-xs font-bold flex-shrink-0 ${
-                          quest.difficulty === 'Easy' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50' :
-                          quest.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/50' :
-                          'bg-red-500/20 text-red-300 border border-red-500/50'
-                        }`}>
-                          {quest.difficulty === 'Easy' ? '🟢 EASY' : quest.difficulty === 'Medium' ? '🟡 MEDIUM' : '🔴 HARD'}
-                        </div>
-                      </div>
+                      <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-400 transition-colors duration-300 break-words overflow-wrap-anywhere mb-3">
+                        🎯 {quest.title}
+                      </h3>
                       
                       <p className="text-gray-300 mb-4 leading-relaxed break-words overflow-wrap-anywhere">{quest.startupName}</p>
                       

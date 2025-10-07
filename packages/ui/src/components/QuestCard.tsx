@@ -11,7 +11,6 @@ export interface QuestCardProps {
   rewardPoints: number;
   spotsLeft: number;
   endsIn: string;
-  difficulty: "Easy" | "Medium" | "Hard";
   platform: string;
   category: string;
   onViewDetails: (questId: string) => void;
@@ -29,7 +28,6 @@ export function QuestCard({
   rewardPoints,
   spotsLeft,
   endsIn,
-  difficulty,
   platform,
   category,
   onViewDetails,
@@ -38,28 +36,11 @@ export function QuestCard({
   isQuestFull = false,
   totalSlots = 0,
 }: QuestCardProps) {
-  const getDifficultyColor = (diff: string) => {
-    switch (diff) {
-      case 'Easy': return 'from-emerald-500/20 to-green-500/20 border-emerald-500/50';
-      case 'Medium': return 'from-yellow-500/20 to-orange-500/20 border-yellow-500/50';
-      case 'Hard': return 'from-red-500/20 to-pink-500/20 border-red-500/50';
-      default: return 'from-blue-500/20 to-purple-500/20 border-blue-500/50';
-    }
-  };
-
-  const getDifficultyIcon = (diff: string) => {
-    switch (diff) {
-      case 'Easy': return '🟢';
-      case 'Medium': return '🟡';
-      case 'Hard': return '🔴';
-      default: return '⭐';
-    }
-  };
 
   return (
     <Card
       hover
-      className={`overflow-hidden h-full group bg-gradient-to-br ${getDifficultyColor(difficulty)} backdrop-blur-sm border hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-500 cursor-pointer relative ${
+      className={`overflow-hidden h-full group bg-gradient-to-br from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-blue-500/50 hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-500 cursor-pointer relative ${
         isQuestFull ? 'opacity-75 grayscale-[0.3]' : ''
       }`}
     >
@@ -81,27 +62,6 @@ export function QuestCard({
           {/* Gaming Header */}
           <div className="mb-4">
             <div className="flex-1">
-              {/* Quest Level Badge */}
-              <div className="flex items-center gap-2 mb-2">
-                <div className="text-lg">{getDifficultyIcon(difficulty)}</div>
-                <Badge
-                  variant={
-                    difficulty === "Easy"
-                      ? "success"
-                      : difficulty === "Medium"
-                      ? "warning"
-                      : "error"
-                  }
-                  className="text-xs font-bold px-2 py-1"
-                >
-                  LVL {difficulty.toUpperCase()}
-                </Badge>
-                <div className="flex items-center gap-1">
-                  {[...Array(difficulty === 'Hard' ? 3 : difficulty === 'Medium' ? 2 : 1)].map((_, i) => (
-                    <Star key={i} className="h-3 w-3 text-yellow-400 fill-current" />
-                  ))}
-                </div>
-              </div>
               
               <h3 className="text-lg font-bold text-white mb-2 line-clamp-2 group-hover:text-cyan-400 transition-colors duration-300">
                 🎯 {title}
