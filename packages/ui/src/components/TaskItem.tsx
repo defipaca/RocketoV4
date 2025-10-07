@@ -308,13 +308,20 @@ export function TaskItem({
                 {/* Help text */}
                 {quickVerifyEnabled && (
                   <div className="bg-cyan-500/10 border border-cyan-400/30 rounded-xl p-4 backdrop-blur-sm">
-                    <p className="text-xs text-cyan-200 flex items-center gap-2">
-                      <Zap className="h-3 w-3 text-cyan-400" />
-                      <span>
-                        <strong>Quick Complete:</strong> Click if you've already done this task. 
-                        <strong> Submit Proof:</strong> Upload evidence if needed.
-                      </span>
-                    </p>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Zap className="h-4 w-4 text-cyan-400 flex-shrink-0" />
+                        <p className="text-sm text-cyan-200">
+                          <strong>Quick Complete:</strong> Click if you've already done this task.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="h-4 w-4 flex-shrink-0"></div>
+                        <p className="text-sm text-cyan-200">
+                          <strong>Submit Proof:</strong> Upload evidence if needed.
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
