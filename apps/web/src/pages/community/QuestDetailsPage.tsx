@@ -542,12 +542,13 @@ export function QuestDetailsPage() {
                 boxShadow: "0 4px 16px rgba(0, 255, 136, 0.15)",
               }}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-4">
+                {/* Title and Description Section */}
                 <div>
                   <h3 className="text-lg font-semibold text-white mb-2">
                     Want to Complete This Quest?
                   </h3>
-                  <p className="text-gray-300">
+                  <p className="text-gray-300 leading-relaxed">
                     Join our community to participate in this quest and earn{" "}
                     <span
                       className="font-semibold"
@@ -559,7 +560,9 @@ export function QuestDetailsPage() {
                     by completing {tasks.length} tasks!
                   </p>
                 </div>
-                <div className="flex gap-3">
+                
+                {/* Action Buttons - Now positioned below text */}
+                <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     onClick={() => navigate("/auth/signup")}
                     className="px-6 py-3 font-semibold text-black transition-all duration-200 rounded-lg"
