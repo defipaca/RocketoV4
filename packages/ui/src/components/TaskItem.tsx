@@ -169,7 +169,8 @@ export function TaskItem({
           : 'border-l-gray-500 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'
       } border-gray-600/30`}>
         <CardContent className="p-4 sm:p-6 lg:p-6">
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 gap-3 sm:gap-4">
+          <div className="flex flex-col mb-4 gap-4">
+            {/* Title and Content Section */}
             <div className="flex items-start gap-3 sm:gap-4 lg:gap-6 flex-1 min-w-0 w-full">
               <div className={`p-3 sm:p-4 lg:p-4 rounded-xl transition-colors flex-shrink-0 backdrop-blur-sm ${
                 isCompleted 
@@ -211,7 +212,9 @@ export function TaskItem({
                 </div>
               </div>
             </div>
-            <div className="flex flex-col items-end gap-2 w-full sm:w-auto">
+            
+            {/* Status Badge - Now positioned below content to prevent text compression */}
+            <div className="flex justify-start sm:justify-end">
               {getStatusBadge()}
             </div>
           </div>
