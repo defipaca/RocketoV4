@@ -9,9 +9,9 @@ interface LayoutProps {
 
 export function Layout({ isClerkConfigured, children }: LayoutProps) {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col w-full max-w-full overflow-x-hidden">
       <Header isClerkConfigured={isClerkConfigured} />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 w-full max-w-full overflow-x-hidden">{children}</main>
       <Footer />
     </div>
   );

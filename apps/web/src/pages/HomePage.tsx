@@ -531,13 +531,13 @@ export function HomePage() {
     <>
       <SEOHead {...SEOConfigs.home} />
       <div
-        className="transition-all duration-500"
+        className="transition-all duration-500 w-full min-h-screen overflow-x-hidden"
         style={{ backgroundColor: "#111827" }}
       >
         {/* Streamlined Hero Section */}
-        <section className="relative py-12 overflow-hidden lg:py-20">
+        <section className="relative py-12 overflow-hidden lg:py-20 w-full">
 
-          <div className="relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+          <div className="relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8 w-full">
             <div className="text-center">
               {/* Live Stats Badge */}
               {/* Beta Badge */}
@@ -741,7 +741,7 @@ export function HomePage() {
             ></div>
           </div>
 
-          <div className="relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+          <div className="relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8 w-full">
             <div className="mb-8 text-center">
               {/* Compact Header */}
 
@@ -795,7 +795,7 @@ export function HomePage() {
                   } backdrop-blur-sm rounded-2xl border p-4 sm:p-6 hover:scale-[1.02] transition-all duration-500 shadow-lg hover:shadow-2xl`}
                 >
                   {/* Ranking Badge */}
-                  <div className={`absolute -left-4 -top-4 w-12 h-12 rounded-full flex items-center justify-center font-black text-lg shadow-lg ${
+                  <div className={`absolute left-2 sm:left-4 lg:-left-4 -top-4 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-black text-base sm:text-lg shadow-lg ${
                     index === 0 ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white animate-pulse' :
                     index === 1 ? 'bg-gradient-to-r from-gray-400 to-gray-500 text-white' :
                     index === 2 ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white' :
@@ -805,7 +805,7 @@ export function HomePage() {
                   </div>
 
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                    <div className="flex-1 lg:ml-8 min-w-0">
+                    <div className="flex-1 sm:ml-6 lg:ml-8 min-w-0">
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-3">
                         <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-400 transition-colors duration-300 break-words overflow-wrap-anywhere">
                           🎯 {quest.title}
@@ -850,8 +850,8 @@ export function HomePage() {
 
                   {/* Trending Indicator for Top 3 */}
                   {index < 3 && (
-                    <div className="absolute top-2 right-2">
-                      <div className="bg-red-500/20 text-red-300 px-2 py-1 rounded-full text-xs font-bold border border-red-500/50 animate-pulse">
+                    <div className="absolute top-2 right-2 sm:right-4">
+                      <div className="bg-red-500/20 text-red-300 px-2 py-1 rounded-full text-xs font-bold border border-red-500/50 animate-pulse max-w-[100px] truncate">
                         🔥 TRENDING
                       </div>
                     </div>
@@ -915,7 +915,7 @@ export function HomePage() {
             ></div>
           </div>
 
-          <div className="relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+          <div className="relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8 w-full">
             <div className="mb-16 text-center">
               <div className="inline-flex items-center gap-2 px-4 py-2 mb-6 transition-all duration-300 border rounded-full bg-gray-800/60 backdrop-blur-sm border-gray-700/50 hover:border-gray-600/60">
                 <Shield className="w-4 h-4 text-emerald-400" />
@@ -1040,7 +1040,7 @@ export function HomePage() {
             ></div>
           </div>
 
-          <div className="relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+          <div className="relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8 w-full">
             <div className="mb-12 text-center">
               <h2 className="mb-6 text-3xl font-black leading-tight text-white lg:text-4xl">
                 <span className="text-transparent bg-gradient-to-r from-cyan-400 via-emerald-400 to-teal-400 bg-clip-text">
