@@ -119,14 +119,15 @@
 /* Mobile text optimization utilities */
 .mobile-text-wrap {
 	word-wrap: break-word;
-	overflow-wrap: anywhere;
-	word-break: break-word;
+	overflow-wrap: break-word;
+	word-break: normal;
 	hyphens: auto;
+	line-height: 1.6;
 }
 
 .mobile-url-wrap {
 	word-wrap: break-word;
-	overflow-wrap: anywhere;
+	overflow-wrap: break-word;
 	word-break: break-all;
 	max-width: 100%;
 }
@@ -134,6 +135,21 @@
 .mobile-container {
 	max-width: 100%;
 	overflow-x: hidden;
+}
+
+/* Improved mobile readability */
+@media (max-width: 640px) {
+	.mobile-text-wrap {
+		word-break: normal;
+		overflow-wrap: break-word;
+		hyphens: auto;
+		line-height: 1.7;
+	}
+	
+	/* Ensure proper text spacing on mobile */
+	p, span, div {
+		word-spacing: 0.1em;
+	}
 }
 
 /* Cosmic gradient text */
