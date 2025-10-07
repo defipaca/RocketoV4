@@ -1273,7 +1273,7 @@ export function QuestDetailsPage() {
                             ?.scrollIntoView({ behavior: "smooth" });
                         }
                       }}
-                      className="px-6 py-3 font-semibold text-white transition-all duration-200 rounded-lg"
+                      className="px-6 py-3 font-semibold text-gray-800 transition-all duration-200 rounded-lg"
                       style={{
                         background:
                           "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
