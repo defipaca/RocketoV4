@@ -1,7 +1,5 @@
-import React from 'react';
-import { Button, Card, CardContent, CardHeader } from '@rocketo/ui';
-import { CheckCircle, XCircle, ArrowRight, Target, Users, Award } from 'lucide-react';
-import type { CampaignEligibility, AvailableQuest } from '@rocketo/domain';
+import type { AvailableQuest, CampaignEligibility } from "@rocketo/domain";
+import { ArrowRight, Award, CheckCircle, Target, Users } from "lucide-react";
 
 interface QuestRequirementStepProps {
   eligibility: CampaignEligibility;
@@ -16,189 +14,318 @@ export function QuestRequirementStep({
   availableQuests,
   onCompleteQuest,
   onSkipRequirement,
-  onContinue
+  onContinue,
 }: QuestRequirementStepProps) {
   const { questCompletion, isEligible, requirementMessage } = eligibility;
 
   if (isEligible) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {/* Success State */}
-        <Card className="bg-green-900/20 border-green-500/30">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-3">
-              <CheckCircle className="h-8 w-8 text-green-400" />
-              <div>
-                <h3 className="text-lg font-semibold text-green-400">
-                  Quest Requirement Met! ✅
-                </h3>
-                <p className="text-gray-300 mt-1">
-                  {requirementMessage}
-                </p>
-              </div>
+        <div
+          className="p-4 sm:p-6 border rounded-xl sm:rounded-2xl backdrop-blur-sm"
+          style={{
+            backgroundColor: "rgba(17, 17, 17, 0.8)",
+            borderColor: "rgba(0, 255, 136, 0.3)",
+            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
+          }}
+        >
+          <div className="flex items-start space-x-2 sm:space-x-3">
+            <CheckCircle className="h-6 w-6 sm:h-8 sm:w-8 text-green-400 flex-shrink-0 mt-0.5" />
+            <div className="min-w-0 flex-1">
+              <h3 className="text-base sm:text-lg font-semibold text-green-400">
+                Quest Requirement Met! ✅
+              </h3>
+              <p className="text-sm sm:text-base text-gray-300 mt-1">
+                {requirementMessage}
+              </p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Quest Completion Summary */}
-        <Card className="bg-gray-800 border-gray-700">
-          <CardHeader>
-            <h3 className="text-lg font-semibold text-white flex items-center">
-              <Award className="h-5 w-5 mr-2 text-yellow-400" />
+        <div
+          className="p-4 sm:p-6 border rounded-xl sm:rounded-2xl backdrop-blur-sm"
+          style={{
+            backgroundColor: "rgba(17, 17, 17, 0.8)",
+            borderColor: "rgba(0, 255, 136, 0.2)",
+            boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
+          }}
+        >
+          <div className="mb-4 sm:mb-6">
+            <h3 className="text-base sm:text-lg font-semibold text-white flex items-center">
+              <Award className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-yellow-400" />
               Your Quest Journey
             </h3>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-gray-700/50 rounded-lg p-4">
-                <div className="text-2xl font-bold text-green-400">
+          </div>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div
+                className="p-3 sm:p-4 rounded-lg sm:rounded-xl"
+                style={{
+                  backgroundColor: "rgba(0, 255, 136, 0.1)",
+                  borderColor: "rgba(0, 255, 136, 0.2)",
+                }}
+              >
+                <div className="text-xl sm:text-2xl font-bold text-green-400">
                   {questCompletion.completedQuestsCount}
                 </div>
-                <div className="text-sm text-gray-400">Quests Completed</div>
+                <div className="text-xs sm:text-sm text-gray-400">
+                  Quests Completed
+                </div>
               </div>
-              <div className="bg-gray-700/50 rounded-lg p-4">
-                <div className="text-2xl font-bold text-blue-400">
+              <div
+                className="p-3 sm:p-4 rounded-lg sm:rounded-xl"
+                style={{
+                  backgroundColor: "rgba(0, 255, 170, 0.1)",
+                  borderColor: "rgba(0, 255, 170, 0.2)",
+                }}
+              >
+                <div
+                  className="text-xl sm:text-2xl font-bold"
+                  style={{ color: "#00ffaa" }}
+                >
                   {questCompletion.totalQuestsAttempted}
                 </div>
-                <div className="text-sm text-gray-400">Total Attempted</div>
+                <div className="text-xs sm:text-sm text-gray-400">
+                  Total Attempted
+                </div>
               </div>
             </div>
-            
+
             {questCompletion.questDetails.length > 0 && (
               <div>
-                <h4 className="text-sm font-medium text-gray-300 mb-2">Recent Completions:</h4>
-                <div className="space-y-2">
-                  {questCompletion.questDetails.slice(0, 3).map((quest, index) => (
-                    <div key={index} className="flex items-center justify-between bg-gray-700/30 rounded-lg p-3">
-                      <div>
-                        <div className="text-sm font-medium text-white">{quest.campaignTitle}</div>
-                        <div className="text-xs text-gray-400">{quest.startupName}</div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-sm font-medium text-yellow-400">+{quest.rewardPoints} pts</div>
-                        <div className="text-xs text-gray-400">
-                          {new Date(quest.completedAt).toLocaleDateString()}
+                <h4 className="text-sm font-medium text-gray-300 mb-2 sm:mb-3">
+                  Recent Completions:
+                </h4>
+                <div className="space-y-2 sm:space-y-3">
+                  {questCompletion.questDetails
+                    .slice(0, 3)
+                    .map((quest, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between p-3 sm:p-4 rounded-lg sm:rounded-xl"
+                        style={{
+                          backgroundColor: "rgba(60, 60, 60, 0.3)",
+                          borderColor: "rgba(60, 60, 60, 0.2)",
+                        }}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm sm:text-base font-medium text-white truncate">
+                            {quest.campaignTitle}
+                          </div>
+                          <div className="text-xs sm:text-sm text-gray-400 truncate">
+                            {quest.startupName}
+                          </div>
+                        </div>
+                        <div className="text-right ml-2 sm:ml-4 flex-shrink-0">
+                          <div className="text-sm sm:text-base font-medium text-yellow-400">
+                            +{quest.rewardPoints} pts
+                          </div>
+                          <div className="text-xs text-gray-400">
+                            {new Date(quest.completedAt).toLocaleDateString()}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         <div className="flex justify-end">
-          <Button
+          <button
             onClick={onContinue}
-            className="bg-green-600 hover:bg-green-700 text-white px-6 py-2"
+            className="px-4 sm:px-6 py-2 sm:py-3 font-semibold transition-all duration-200 rounded-lg sm:rounded-xl text-sm sm:text-base flex items-center"
+            style={{
+              background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+              color: "#000",
+              boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.boxShadow =
+                "0 4px 20px rgba(0, 255, 136, 0.5)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.boxShadow =
+                "0 2px 10px rgba(0, 255, 136, 0.3)";
+            }}
           >
-            Continue to Campaign Creation
+            <span className="hidden sm:inline">
+              Continue to Campaign Creation
+            </span>
+            <span className="sm:hidden">Continue</span>
             <ArrowRight className="h-4 w-4 ml-2" />
-          </Button>
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Requirement Not Met */}
-      <Card className="bg-orange-900/20 border-orange-500/30">
-        <CardContent className="p-6">
-          <div className="flex items-center space-x-3">
-            <XCircle className="h-8 w-8 text-orange-400" />
-            <div>
-              <h3 className="text-lg font-semibold text-orange-400">
-                🎯 Explore & Complete 1 Quest to Unlock Quest Creation
-              </h3>
-              <p className="text-gray-300 mt-1">
-                Check out other projects and complete 1 quest to understand the platform experience before creating your own.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Why This Requirement Exists */}
-      <Card className="bg-gray-800 border-gray-700">
-        <CardHeader>
-          <h3 className="text-lg font-semibold text-white flex items-center">
-            <Target className="h-5 w-5 mr-2 text-blue-400" />
+      <div
+        className="p-4 sm:p-6 border rounded-xl sm:rounded-2xl backdrop-blur-sm"
+        style={{
+          backgroundColor: "rgba(17, 17, 17, 0.8)",
+          borderColor: "rgba(0, 255, 136, 0.2)",
+          boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
+        }}
+      >
+        <div className="mb-4 sm:mb-6">
+          <h3 className="text-base sm:text-lg font-semibold text-white flex items-center">
+            <Target className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-blue-400" />
             Why Explore Other Projects First?
           </h3>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-gray-700/50 rounded-lg p-4">
-              <div className="text-blue-400 text-2xl mb-2">🎯</div>
-              <h4 className="font-medium text-white mb-1">See What Works</h4>
-              <p className="text-sm text-gray-400">
-                Discover successful quest patterns and see what engages users most
+        </div>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            <div
+              className="p-3 sm:p-4 rounded-lg sm:rounded-xl"
+              style={{
+                backgroundColor: "rgba(0, 255, 136, 0.1)",
+                borderColor: "rgba(0, 255, 136, 0.2)",
+              }}
+            >
+              <div
+                className="text-xl sm:text-2xl mb-2"
+                style={{ color: "#00ff88" }}
+              >
+                🎯
+              </div>
+              <h4 className="font-medium text-white mb-1 text-sm sm:text-base">
+                See What Works
+              </h4>
+              <p className="text-xs sm:text-sm text-gray-400">
+                Discover successful quest patterns and see what engages users
+                most
               </p>
             </div>
-            <div className="bg-gray-700/50 rounded-lg p-4">
-              <div className="text-green-400 text-2xl mb-2">💡</div>
-              <h4 className="font-medium text-white mb-1">Design Better Quests</h4>
-              <p className="text-sm text-gray-400">
+            <div
+              className="p-3 sm:p-4 rounded-lg sm:rounded-xl"
+              style={{
+                backgroundColor: "rgba(0, 255, 170, 0.1)",
+                borderColor: "rgba(0, 255, 170, 0.2)",
+              }}
+            >
+              <div
+                className="text-xl sm:text-2xl mb-2"
+                style={{ color: "#00ffaa" }}
+              >
+                💡
+              </div>
+              <h4 className="font-medium text-white mb-1 text-sm sm:text-base">
+                Design Better Quests
+              </h4>
+              <p className="text-xs sm:text-sm text-gray-400">
                 Create more engaging quests based on real user experience
               </p>
             </div>
-            <div className="bg-gray-700/50 rounded-lg p-4">
-              <div className="text-purple-400 text-2xl mb-2">🤝</div>
-              <h4 className="font-medium text-white mb-1">Join the Community</h4>
-              <p className="text-sm text-gray-400">
+            <div
+              className="p-3 sm:p-4 rounded-lg sm:rounded-xl sm:col-span-2 lg:col-span-1"
+              style={{
+                backgroundColor: "rgba(0, 255, 85, 0.1)",
+                borderColor: "rgba(0, 255, 85, 0.2)",
+              }}
+            >
+              <div
+                className="text-xl sm:text-2xl mb-2"
+                style={{ color: "#00ff55" }}
+              >
+                🤝
+              </div>
+              <h4 className="font-medium text-white mb-1 text-sm sm:text-base">
+                Join the Community
+              </h4>
+              <p className="text-xs sm:text-sm text-gray-400">
                 Participate in the ecosystem before contributing to it
               </p>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Available Quests */}
-      <Card className="bg-gray-800 border-gray-700">
-        <CardHeader>
-          <h3 className="text-lg font-semibold text-white flex items-center">
-            <Users className="h-5 w-5 mr-2 text-green-400" />
+      <div
+        className="p-4 sm:p-6 border rounded-xl sm:rounded-2xl backdrop-blur-sm"
+        style={{
+          backgroundColor: "rgba(17, 17, 17, 0.8)",
+          borderColor: "rgba(0, 255, 136, 0.2)",
+          boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
+        }}
+      >
+        <div className="mb-4 sm:mb-6">
+          <h3 className="text-base sm:text-lg font-semibold text-white flex items-center">
+            <Users className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-green-400" />
             🚀 Explore These Active Projects
           </h3>
-          <p className="text-gray-400 text-sm">
-            Click on any quest below to explore and complete it. You only need to complete 1 quest to unlock quest creation!
+          <p className="text-gray-400 text-xs sm:text-sm mt-1 sm:mt-2">
+            Click on any quest below to explore and complete it. You only need
+            to complete 1 quest to unlock quest creation!
           </p>
-        </CardHeader>
-        <CardContent>
+        </div>
+        <div>
           {availableQuests.length > 0 ? (
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {availableQuests.slice(0, 5).map((quest) => (
                 <div
                   key={quest.taskId}
-                  className="bg-gray-700/50 rounded-lg p-4 hover:bg-gray-700/70 hover:scale-[1.02] transition-all duration-200 cursor-pointer border border-gray-600 hover:border-blue-500/50"
+                  className="p-3 sm:p-4 rounded-lg sm:rounded-xl hover:scale-[1.02] transition-all duration-200 cursor-pointer border"
+                  style={{
+                    backgroundColor: "rgba(60, 60, 60, 0.3)",
+                    borderColor: "rgba(60, 60, 60, 0.2)",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor =
+                      "rgba(59, 130, 246, 0.5)";
+                    e.currentTarget.style.backgroundColor =
+                      "rgba(60, 60, 60, 0.5)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = "rgba(60, 60, 60, 0.2)";
+                    e.currentTarget.style.backgroundColor =
+                      "rgba(60, 60, 60, 0.3)";
+                  }}
                   onClick={() => onCompleteQuest(quest.campaignId)}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center space-x-2 sm:space-x-3">
                         {quest.startupLogo && (
                           <img
                             src={quest.startupLogo}
                             alt={quest.startupName}
-                            className="w-10 h-10 rounded-full object-cover border-2 border-gray-600"
+                            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-gray-600 flex-shrink-0"
                           />
                         )}
-                        <div>
-                          <h4 className="font-medium text-white text-lg">{quest.title}</h4>
-                          <p className="text-sm text-gray-400">
-                            by <span className="text-blue-400 font-medium">{quest.startupName}</span> • {quest.campaignTitle}
+                        <div className="min-w-0 flex-1">
+                          <h4 className="font-medium text-white text-sm sm:text-base sm:text-lg truncate">
+                            {quest.title}
+                          </h4>
+                          <p className="text-xs sm:text-sm text-gray-400 truncate">
+                            by{" "}
+                            <span className="text-blue-400 font-medium">
+                              {quest.startupName}
+                            </span>{" "}
+                            • {quest.campaignTitle}
                           </p>
                         </div>
                       </div>
-                      <p className="text-sm text-gray-300 mt-2 line-clamp-2">
+                      <p className="text-xs sm:text-sm text-gray-300 mt-2 line-clamp-2">
                         {quest.instructions}
                       </p>
-                      <div className="flex items-center space-x-4 mt-3">
+                      <div className="flex items-center space-x-3 sm:space-x-4 mt-2 sm:mt-3">
                         <div className="flex items-center space-x-1 text-xs text-gray-400">
                           <span>🎯</span>
-                          <span>{quest.requiresProof ? 'Proof Required' : 'Auto-Verify'}</span>
+                          <span>
+                            {quest.requiresProof
+                              ? "Proof Required"
+                              : "Auto-Verify"}
+                          </span>
                         </div>
                         <div className="flex items-center space-x-1 text-xs text-gray-400">
                           <span>👥</span>
@@ -206,57 +333,96 @@ export function QuestRequirementStep({
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-4 ml-4">
+                    <div className="flex items-center justify-between sm:justify-end space-x-3 sm:space-x-4 sm:ml-4">
                       <div className="text-right">
-                        <div className="text-xl font-bold text-yellow-400">
+                        <div
+                          className="text-lg sm:text-xl font-bold"
+                          style={{ color: "#00ff88" }}
+                        >
                           +{quest.rewardPoints}
                         </div>
                         <div className="text-xs text-gray-400">points</div>
                       </div>
-                      <Button
+                      <button
                         onClick={(e) => {
                           e.stopPropagation();
                           onCompleteQuest(quest.campaignId);
                         }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 font-medium"
+                        className="px-3 sm:px-6 py-2 sm:py-3 font-medium transition-all duration-200 rounded-lg sm:rounded-xl text-xs sm:text-sm flex items-center"
+                        style={{
+                          background:
+                            "linear-gradient(135deg, #00ff88, #00ffaa)",
+                          color: "#000",
+                          boxShadow: "0 2px 8px rgba(0, 255, 136, 0.3)",
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.boxShadow =
+                            "0 4px 16px rgba(0, 255, 136, 0.5)";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.boxShadow =
+                            "0 2px 8px rgba(0, 255, 136, 0.3)";
+                        }}
                       >
-                        Explore Quest
-                        <ArrowRight className="h-4 w-4 ml-2" />
-                      </Button>
+                        <span className="hidden sm:inline">Explore Quest</span>
+                        <span className="sm:hidden">Explore</span>
+                        <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4 ml-1 sm:ml-2" />
+                      </button>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="text-center py-8">
-              <div className="text-gray-400 text-lg mb-2">🔍 No Active Quests Found</div>
-              <p className="text-gray-500 text-sm mb-4">
-                We're working on getting more exciting projects for you to explore!
+            <div className="text-center py-6 sm:py-8">
+              <div className="text-gray-400 text-base sm:text-lg mb-2">
+                🔍 No Active Quests Found
+              </div>
+              <p className="text-gray-500 text-xs sm:text-sm mb-3 sm:mb-4">
+                We're working on getting more exciting projects for you to
+                explore!
               </p>
-              <div className="space-y-2 text-sm text-gray-400">
+              <div className="space-y-1 sm:space-y-2 text-xs sm:text-sm text-gray-400">
                 <p>• Check back in a few hours for new quests</p>
-                <p>• Visit the <a href="/browse" className="text-blue-400 hover:underline">Browse Quests</a> page</p>
+                <p>
+                  • Visit the{" "}
+                  <a href="/browse" className="text-blue-400 hover:underline">
+                    Browse Quests
+                  </a>{" "}
+                  page
+                </p>
                 <p>• Contact support if you believe this is an error</p>
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Alternative Actions */}
-      <div className="flex justify-between items-center">
-        <div className="text-sm text-gray-400">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-0">
+        <div className="text-xs sm:text-sm text-gray-400">
           Need help? Contact support if you believe this is an error
         </div>
         {onSkipRequirement && (
-          <Button
+          <button
             onClick={onSkipRequirement}
-            variant="outline"
-            className="border-gray-600 text-gray-300 hover:bg-gray-700"
+            className="px-4 sm:px-6 py-2 sm:py-3 font-semibold transition-all duration-200 border rounded-lg sm:rounded-xl text-xs sm:text-sm self-start sm:self-auto"
+            style={{
+              color: "#d1d5db",
+              borderColor: "rgba(60, 60, 60, 0.5)",
+              backgroundColor: "rgba(17, 17, 17, 0.8)",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.color = "#00ff88";
+              e.currentTarget.style.borderColor = "rgba(0, 255, 136, 0.5)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.color = "#d1d5db";
+              e.currentTarget.style.borderColor = "rgba(60, 60, 60, 0.5)";
+            }}
           >
             Skip Requirement
-          </Button>
+          </button>
         )}
       </div>
     </div>
