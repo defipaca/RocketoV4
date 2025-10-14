@@ -1,40 +1,62 @@
 :root {
-  /* Unique Brand Colors - Cosmic/Neon Theme */
+  /* 🎨 UNIFIED ROCKETO COLOR SYSTEM */
+  
+  /* Primary Brand Colors - Cosmic Blue */
   --color-primary-50: #f0f9ff;
   --color-primary-100: #e0f2fe;
+  --color-primary-200: #bae6fd;
+  --color-primary-300: #7dd3fc;
+  --color-primary-400: #38bdf8;
   --color-primary-500: #0ea5e9;
   --color-primary-600: #0284c7;
   --color-primary-700: #0369a1;
+  --color-primary-800: #075985;
+  --color-primary-900: #0c4a6e;
 
-  --color-secondary-50: #fdf4ff;
-  --color-secondary-100: #fae8ff;
-  --color-secondary-500: #d946ef;
-  --color-secondary-600: #c026d3;
-  --color-secondary-700: #a21caf;
+  /* Secondary Brand Colors - Cosmic Purple */
+  --color-secondary-50: #faf5ff;
+  --color-secondary-100: #f3e8ff;
+  --color-secondary-200: #e9d5ff;
+  --color-secondary-300: #d8b4fe;
+  --color-secondary-400: #c084fc;
+  --color-secondary-500: #a855f7;
+  --color-secondary-600: #9333ea;
+  --color-secondary-700: #7c3aed;
+  --color-secondary-800: #6b21a8;
+  --color-secondary-900: #581c87;
 
-  --color-accent-50: #fefce8;
-  --color-accent-100: #fef3c7;
-  --color-accent-500: #eab308;
-  --color-accent-600: #ca8a04;
-  --color-accent-700: #a16207;
+  /* Accent Colors - Cosmic Green */
+  --color-accent-50: #f0fdf4;
+  --color-accent-100: #dcfce7;
+  --color-accent-200: #bbf7d0;
+  --color-accent-300: #86efac;
+  --color-accent-400: #4ade80;
+  --color-accent-500: #22c55e;
+  --color-accent-600: #16a34a;
+  --color-accent-700: #15803d;
+  --color-accent-800: #166534;
+  --color-accent-900: #14532d;
 
-  /* Neon Accent Colors */
+  /* Signature Neon Colors */
   --color-neon-cyan: #00f5ff;
   --color-neon-pink: #ff10f0;
-  --color-neon-green: #39ff14;
-  --color-neon-purple: #bf00ff;
+  --color-neon-green: #00ff88;
+  --color-neon-purple: #8b5cf6;
   --color-neon-orange: #ff8c00;
 
-  /* Dark Theme Base */
-  --color-dark-bg: #0a0a0a;
+  /* Dark Theme Base Colors */
+  --color-dark-bg: #0b0b0b;
   --color-dark-surface: #111111;
   --color-dark-surface-elevated: #1a1a1a;
-  --color-dark-border: #2a2a2a;
+  --color-dark-surface-hover: #222222;
+  --color-dark-border: #333333;
   --color-dark-border-subtle: #1a1a1a;
 
-  --color-success-500: #39ff14;
+  /* Status Colors */
+  --color-success-500: #00ff88;
   --color-warning-500: #ff8c00;
   --color-error-500: #ff4757;
+  --color-info-500: #0ea5e9;
 
   /* Sophisticated Grays */
   --color-gray-50: #fafafa;

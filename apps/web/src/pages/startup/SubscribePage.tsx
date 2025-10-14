@@ -159,24 +159,11 @@ export function SubscribePage() {
 	];
 
 	return (
-		<div
-			className='relative w-full min-h-screen px-4 py-8'
-			style={{ backgroundColor: '#0B0B0B' }}>
+		<div className='relative w-full min-h-screen px-4 py-8 bg-dark-bg'>
 			{/* Animated Background */}
 			<div className='absolute inset-0 overflow-hidden pointer-events-none'>
-				<div
-					className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
-					style={{
-						background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
-						opacity: 0.08,
-					}}></div>
-				<div
-					className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
-					style={{
-						background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
-						opacity: 0.06,
-						animationDelay: '1s',
-					}}></div>
+				<div className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float bg-gradient-to-r from-neon-green via-accent-400 to-neon-green opacity-8'></div>
+				<div className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float bg-gradient-to-r from-neon-green via-accent-400 to-neon-green opacity-6' style={{ animationDelay: '1s' }}></div>
 			</div>
 
 			<div className='relative z-10 max-w-4xl mx-auto'>

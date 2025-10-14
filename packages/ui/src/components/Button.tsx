@@ -21,13 +21,13 @@ export function Button({
 
   const variantClasses = {
     primary:
-      "bg-gradient-to-r from-cyan-500 to-purple-600 text-white hover:from-cyan-400 hover:to-purple-500 focus:ring-cyan-400 disabled:from-gray-600 disabled:to-gray-600 shadow-lg hover:shadow-cyan-500/25 hover:shadow-xl",
+      "bg-gradient-to-r from-primary-600 to-secondary-600 text-white hover:from-primary-500 hover:to-secondary-500 focus:ring-primary-400 disabled:from-gray-600 disabled:to-gray-600 shadow-lg hover:shadow-primary-500/25 hover:shadow-xl",
     secondary:
-      "bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:from-emerald-400 hover:to-teal-500 focus:ring-emerald-400 disabled:from-gray-600 disabled:to-gray-600 shadow-lg hover:shadow-emerald-500/25 hover:shadow-xl",
+      "bg-gradient-to-r from-accent-600 to-primary-600 text-white hover:from-accent-500 hover:to-primary-500 focus:ring-accent-400 disabled:from-gray-600 disabled:to-gray-600 shadow-lg hover:shadow-accent-500/25 hover:shadow-xl",
     outline:
-      "border-2 border-cyan-400/50 text-cyan-300 hover:bg-cyan-500/10 hover:border-cyan-400 focus:ring-cyan-400 disabled:border-gray-600 disabled:text-gray-500 hover:shadow-cyan-400/20",
+      "border-2 border-primary-400/50 text-primary-300 hover:bg-primary-500/10 hover:border-primary-400 focus:ring-primary-400 disabled:border-gray-600 disabled:text-gray-500 hover:shadow-primary-400/20",
     ghost:
-      "text-gray-300 hover:bg-gray-700/50 hover:text-white focus:ring-cyan-400 disabled:text-gray-500 hover:shadow-lg",
+      "text-gray-300 hover:bg-dark-hover hover:text-white focus:ring-primary-400 disabled:text-gray-500 hover:shadow-lg",
   };
 
   const sizeClasses = {
