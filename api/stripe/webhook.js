@@ -96,6 +96,8 @@ async function handleCheckoutSessionCompleted(session) {
     sessionId: session.id,
     customerId: session.customer,
     subscriptionId: session.subscription,
+    mode: session.mode,
+    paymentStatus: session.payment_status,
     metadata: session.metadata
   });
 
@@ -107,13 +109,27 @@ async function handleCheckoutSessionCompleted(session) {
   }
 
   try {
+    // For one-time payments (like og_lifetime), payment_status should be 'paid'
+    // For subscriptions, we need to wait for subscription events
+    const isOneTimePayment = session.mode === 'payment';
+    const isPaid = session.payment_status === 'paid';
+    
+    console.log(`💰 Payment type: ${isOneTimePayment ? 'One-time' : 'Subscription'}, Paid: ${isPaid}`);
+
+    // Only set to 'active' if payment is completed
+    // For one-time payments, this is immediate
+    // For recurring subscriptions, wait for subscription.created event
+    const status = (isOneTimePayment && isPaid) ? 'active' : 'incomplete';
+    
+    console.log(`📝 Setting subscription status to: ${status}`);
+
     // Create or update subscription in database
     const subscriptionData = {
       startup_id: startupId,
       stripe_subscription_id: session.subscription,
       stripe_customer_id: session.customer,
       plan_id: planId,
-      status: 'active',
+      status: status,
       current_period_end: session.subscription ? null : null, // Will be updated by subscription events
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
@@ -135,10 +151,12 @@ async function handleCheckoutSessionCompleted(session) {
 
     console.log('✅ Subscription created/updated:', data);
 
-    // Credit startup with initial points based on plan
-    const pointsToCredit = getPointsForPlan(planId);
-    if (pointsToCredit > 0) {
-      await creditStartupPoints(startupId, pointsToCredit, `${planId} subscription activated`);
+    // Credit startup with initial points based on plan (only if active)
+    if (status === 'active') {
+      const pointsToCredit = getPointsForPlan(planId);
+      if (pointsToCredit > 0) {
+        await creditStartupPoints(startupId, pointsToCredit, `${planId} subscription activated`);
+      }
     }
 
   } catch (error) {
