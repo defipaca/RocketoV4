@@ -471,7 +471,7 @@ export function BrowseQuestsPage() {
                                 ? "bg-gradient-to-r from-gray-400 to-gray-500 text-white"
                                 : index === 2
                                 ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
-                                : "bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                                : "bg-gradient-to-r from-secondary-600 to-primary-600 text-white"
                             }`}
                           >
                             {index < 3 ? (
@@ -525,7 +525,7 @@ export function BrowseQuestsPage() {
 
                             {/* Enhanced Project Info */}
                             <div className="flex items-start gap-2 sm:gap-3 mb-3">
-                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-r from-secondary-600 to-primary-600 rounded-full flex items-center justify-center flex-shrink-0">
                                 <Building className="h-3 w-3 sm:h-4 sm:w-4 text-white" />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -667,7 +667,7 @@ export function BrowseQuestsPage() {
                           className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg sm:rounded-xl border-2 border-gray-600 group-hover:border-blue-400 transition-colors flex-shrink-0"
                         />
                       ) : (
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-secondary-600 to-primary-600 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
                           <Building className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                         </div>
                       )}
