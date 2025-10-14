@@ -161,7 +161,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
               className="flex items-center gap-4 font-bold text-2xl text-white hover:scale-105 transition-all duration-300 group"
             >
               <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-lg opacity-40 group-hover:opacity-60 transition-opacity duration-300"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-primary-600 to-secondary-600 rounded-full blur-lg opacity-40 group-hover:opacity-60 transition-opacity duration-300"></div>
                 <svg
                   className="relative h-8 w-8 group-hover:animate-bounce transition-all duration-300"
                   viewBox="0 0 40 40"

@@ -250,7 +250,7 @@ export function ProjectPage() {
                   className="w-32 h-32 rounded-2xl border-2 border-gray-600 shadow-lg"
                 />
               ) : (
-                <div className="w-32 h-32 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl flex items-center justify-center shadow-lg">
+                <div className="w-32 h-32 bg-gradient-to-r from-secondary-600 to-primary-600 rounded-2xl flex items-center justify-center shadow-lg">
                   <Building className="h-16 w-16 text-white" />
                 </div>
               )}
@@ -636,7 +636,7 @@ export function ProjectPage() {
                     className="bg-gray-700/50 rounded-lg p-4 border border-gray-600/30"
                   >
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                      <div className="w-8 h-8 bg-gradient-to-r from-secondary-600 to-primary-600 rounded-full flex items-center justify-center">
                         <span className="text-white text-sm font-bold">
                           {feedback.userId.charAt(0).toUpperCase()}
                         </span>

@@ -1769,7 +1769,7 @@ Campaigns: ${allCampaigns.filter((c) => c.startupId === startup.id).length}`;
                               className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg"
                             >
                               <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                <div className="w-8 h-8 bg-gradient-to-r from-secondary-600 to-primary-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
                                   {index + 1}
                                 </div>
                                 <div>

@@ -931,7 +931,7 @@ export function QuestDetailsPage() {
                             className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg border border-gray-600/30"
                           >
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                              <div className="w-8 h-8 bg-gradient-to-r from-secondary-600 to-primary-600 rounded-full flex items-center justify-center">
                                 <span className="text-white text-sm font-bold">
                                   {submission.userId.charAt(0).toUpperCase()}
                                 </span>

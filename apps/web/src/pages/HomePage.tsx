@@ -799,7 +799,7 @@ export function HomePage() {
                     index === 0 ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white animate-pulse' :
                     index === 1 ? 'bg-gradient-to-r from-gray-400 to-gray-500 text-white' :
                     index === 2 ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white' :
-                    'bg-gradient-to-r from-blue-500 to-purple-500 text-white'
+                    'bg-gradient-to-r from-secondary-600 to-primary-600 text-white'
                   }`}>
                     {index < 3 ? ['🥇', '🥈', '🥉'][index] : `#${index + 1}`}
                   </div>
