@@ -22,9 +22,16 @@ export interface CheckoutSession {
   url: string;
 }
 
+export interface SubscriptionSlotCount {
+  totalSlots: number;
+  usedSlots: number;
+  remainingSlots: number;
+}
+
 export interface Subscriptions {
   getStartupSubscription(startupId: string): Promise<Subscription | null>;
   createCheckoutSession(input: CreateCheckoutSessionInput): Promise<CheckoutSession>;
+  getOGLifetimeSlotCount(): Promise<SubscriptionSlotCount>;
 }
 
 

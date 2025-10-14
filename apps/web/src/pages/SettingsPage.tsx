@@ -530,7 +530,7 @@ export function SettingsPage() {
                 <span className="text-gray-300">Edit Profile</span>
               </Link>
               <button
-                onClick={() => navigate("/community/wallet")}
+                onClick={() => navigate("/rewards")}
                 className="flex items-center gap-3 p-3 border rounded-lg transition-all duration-200 hover:bg-gray-700/50 w-full text-left"
                 style={{ borderColor: "rgba(0, 255, 136, 0.1)" }}
                 onMouseEnter={(e) => {

@@ -1,6 +1,8 @@
-import type { CheckoutSession, CreateCheckoutSessionInput, Subscription, Subscriptions } from "@rocketo/domain";
+import type { CheckoutSession, CreateCheckoutSessionInput, Subscription, SubscriptionSlotCount, Subscriptions } from "@rocketo/domain";
 import { authService } from "@rocketo/services";
 import { createAuthenticatedSupabaseClient, createServiceRoleClient, supabase } from "./client";
+
+const OG_LIFETIME_MAX_SLOTS = 100;
 
 export class SupabaseSubscriptions implements Subscriptions {
   async getStartupSubscription(startupId: string): Promise<Subscription | null> {
@@ -22,6 +24,43 @@ export class SupabaseSubscriptions implements Subscriptions {
       currentPeriodEnd: data.current_period_end ? new Date(data.current_period_end) : undefined,
       createdAt: new Date(data.created_at),
     };
+  }
+
+  async getOGLifetimeSlotCount(): Promise<SubscriptionSlotCount> {
+    try {
+      // Count active OG lifetime subscriptions
+      const { count, error } = await supabase
+        .from("subscriptions")
+        .select("*", { count: 'exact', head: true })
+        .eq("plan_id", "og_lifetime")
+        .eq("status", "active");
+
+      if (error) {
+        console.error("Error counting OG lifetime subscriptions:", error);
+        // Return conservative estimate on error
+        return {
+          totalSlots: OG_LIFETIME_MAX_SLOTS,
+          usedSlots: 0,
+          remainingSlots: OG_LIFETIME_MAX_SLOTS,
+        };
+      }
+
+      const usedSlots = count || 0;
+      const remainingSlots = Math.max(0, OG_LIFETIME_MAX_SLOTS - usedSlots);
+
+      return {
+        totalSlots: OG_LIFETIME_MAX_SLOTS,
+        usedSlots,
+        remainingSlots,
+      };
+    } catch (error) {
+      console.error("Failed to get OG lifetime slot count:", error);
+      return {
+        totalSlots: OG_LIFETIME_MAX_SLOTS,
+        usedSlots: 0,
+        remainingSlots: OG_LIFETIME_MAX_SLOTS,
+      };
+    }
   }
 
   async createCheckoutSession(input: CreateCheckoutSessionInput): Promise<CheckoutSession> {

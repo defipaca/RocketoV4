@@ -25,6 +25,8 @@ export function SubscribePage() {
 	const [loading, setLoading] = useState(false);
 	const [startupId, setStartupId] = useState<string | null>(null);
 	const [startupLoading, setStartupLoading] = useState(true);
+	const [slotsRemaining, setSlotsRemaining] = useState(100); // Default to 100
+	const [slotsLoading, setSlotsLoading] = useState(true);
 	const selectedPlan = searchParams.get('plan') || 'starter';
 	const isSuccess = searchParams.get('success') === 'subscription';
 
@@ -71,6 +73,23 @@ export function SubscribePage() {
 			}
 		})();
 	}, [user]);
+
+	// Fetch OG lifetime slot count
+	useEffect(() => {
+		(async () => {
+			try {
+				console.log('🔧 Fetching OG lifetime slot count...');
+				const slotCount = await subscriptionsService.getOGLifetimeSlotCount();
+				console.log('✅ OG lifetime slots:', slotCount);
+				setSlotsRemaining(slotCount.remainingSlots);
+			} catch (error) {
+				console.error('❌ Error loading slot count:', error);
+				// Keep default value of 100 on error
+			} finally {
+				setSlotsLoading(false);
+			}
+		})();
+	}, []);
 
 	const handleSubscribe = async (planId: string, priceId: string) => {
 		console.log('🔧 handleSubscribe called:', {
@@ -124,7 +143,7 @@ export function SubscribePage() {
 			description: '67% off - Limited to 100 slots only',
 			priceId: 'price_og_lifetime',
 			popular: true,
-			slotsLeft: 100, // This will be dynamic in production
+			slotsLeft: slotsRemaining, // Dynamic slot count from database
 			features: [
 				'Unlimited campaign creation',
 				'Advanced analytics & insights',

@@ -262,7 +262,7 @@ export function CreateCampaignPage() {
       if (!startupProfile) {
         console.log("❌ No startup profile found for user:", user.id);
         alert("Please create your project profile first");
-        navigate("/startup/profile/create");
+        navigate("/startup/create");
         return;
       }
 

@@ -48,15 +48,28 @@ export default async function handler(req, res) {
 
     // Check slot availability for OG Lifetime Access
     if (planId === 'og_lifetime') {
-      // In production, you would check your database for current subscription count
-      // For now, we'll implement a simple check
       const maxSlots = 100;
-      const currentSubscriptions = 0; // This should be fetched from your database
       
-      if (currentSubscriptions >= maxSlots) {
-        return res.status(400).json({ 
-          error: 'OG Lifetime Access is sold out. All 100 slots have been claimed.' 
-        });
+      // Query database for current active OG lifetime subscriptions
+      const { count, error: countError } = await supabase
+        .from('subscriptions')
+        .select('*', { count: 'exact', head: true })
+        .eq('plan_id', 'og_lifetime')
+        .eq('status', 'active');
+      
+      if (countError) {
+        console.error('❌ Error checking subscription count:', countError);
+        // Allow purchase to proceed on error (conservative approach)
+      } else {
+        const currentSubscriptions = count || 0;
+        console.log(`🔧 OG Lifetime slots: ${currentSubscriptions}/${maxSlots} used`);
+        
+        if (currentSubscriptions >= maxSlots) {
+          console.log('❌ OG Lifetime Access sold out');
+          return res.status(400).json({ 
+            error: 'OG Lifetime Access is sold out. All 100 slots have been claimed.' 
+          });
+        }
       }
     }
 

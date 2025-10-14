@@ -43,6 +43,7 @@ import { initGA } from './utils/analytics';
 import { ReferralPage } from './pages/community/ReferralPage';
 import { EditCampaignPage } from './pages/startup/EditCampaignPage';
 import { ViewSubmissionsPage } from './pages/startup/ViewSubmissionsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 const clerkPubKey = VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -131,6 +132,9 @@ function AppWithoutClerk() {
 											</div>
 										}
 									/>
+
+									{/* 404 Catch-all route */}
+									<Route path='*' element={<NotFoundPage />} />
 								</Route>
 							</Routes>
 						</div>
@@ -158,7 +162,7 @@ function App() {
 					publishableKey={clerkPubKey}
 					signInUrl='/auth/signin'
 					signUpUrl='/auth/signup'
-					fallbackRedirectUrl='/app-dashboard'>
+					signInFallbackRedirectUrl='/app-dashboard'>
 					<AuthProvider>
 						<Router>
 							<ScrollToTop />
@@ -298,6 +302,18 @@ function App() {
 													element={<CreateStartupProfilePage />}
 												/>
 												<Route
+													path='create'
+													element={<CreateStartupProfilePage />}
+												/>
+												<Route
+													path='create2'
+													element={<CreateStartupProfilePage />}
+												/>
+												<Route
+													path='profile/create'
+													element={<CreateStartupProfilePage />}
+												/>
+												<Route
 													path='profile/edit'
 													element={<EditStartupProfilePage />}
 												/>
@@ -350,6 +366,9 @@ function App() {
 
 											{/* Onboarding */}
 											<Route path='onboarding' element={<OnboardingFlow />} />
+
+											{/* 404 Catch-all route */}
+											<Route path='*' element={<NotFoundPage />} />
 										</Route>
 									</Routes>
 								</div>

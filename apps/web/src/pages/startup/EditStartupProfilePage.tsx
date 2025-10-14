@@ -52,7 +52,7 @@ export function EditStartupProfilePage() {
 					});
 				} else {
 					// No profile exists, redirect to create
-					navigate('/startup/profile/create');
+					navigate('/startup/create');
 				}
 			} catch (error) {
 				console.error('Failed to load profile:', error);
