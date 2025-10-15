@@ -40,12 +40,12 @@ export function QuestCard({
   return (
     <Card
       hover
-      className={`overflow-hidden h-full group bg-gradient-to-br from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-blue-500/50 hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-500 cursor-pointer relative ${
+      className={`overflow-hidden h-full group bg-gradient-to-br from-primary-500/20 to-secondary-500/20 backdrop-blur-sm border border-primary-500/50 hover:scale-105 hover:shadow-2xl hover:shadow-primary-500/25 transition-all duration-500 cursor-pointer relative ${
         isQuestFull ? 'opacity-75 grayscale-[0.3]' : ''
       }`}
     >
       {/* Gaming Glow Effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+      <div className="absolute inset-0 bg-gradient-to-r from-secondary-500/10 to-accent-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
       
       {/* Quest Completed Overlay */}
       {isQuestFull && (
@@ -97,8 +97,8 @@ export function QuestCard({
                 }
               </span>
             </div>
-            <div className="flex items-center gap-2 text-purple-300 bg-purple-900/30 rounded-lg px-3 py-2 border border-purple-500/30">
-              <Clock className="h-4 w-4 text-purple-400" />
+            <div className="flex items-center gap-2 text-accent-300 bg-accent-900/30 rounded-lg px-3 py-2 border border-accent-500/30">
+              <Clock className="h-4 w-4 text-accent-400" />
               <span className="font-bold">{endsIn}</span>
             </div>
           </div>
@@ -108,7 +108,7 @@ export function QuestCard({
             <Badge
               variant="dark"
               size="sm"
-              className="bg-purple-500/20 text-purple-300 border-purple-500/30 font-bold"
+              className="bg-accent-500/20 text-accent-300 border-accent-500/30 font-bold"
             >
               📱 {platform}
             </Badge>
@@ -123,7 +123,7 @@ export function QuestCard({
         </div>
 
         {/* Gaming Action Bar */}
-        <div className="px-6 py-4 bg-gradient-to-r from-gray-800/80 to-gray-900/80 backdrop-blur-sm border-t border-purple-500/30">
+        <div className="px-6 py-4 bg-gradient-to-r from-gray-800/80 to-gray-900/80 backdrop-blur-sm border-t border-primary-500/30">
           <div className="flex gap-3">
             <Button
               variant="outline"
@@ -137,7 +137,7 @@ export function QuestCard({
             {showJoinButton && onJoin && (
               <Button
                 size="sm"
-                className="group hover:scale-110 transition-all duration-300 bg-gradient-to-r from-emerald-500 via-cyan-500 to-purple-500 hover:from-emerald-400 hover:via-cyan-400 hover:to-purple-400 text-white shadow-lg hover:shadow-2xl hover:shadow-cyan-500/50 font-bold"
+                className="group hover:scale-110 transition-all duration-300 bg-gradient-to-r from-primary-600 via-secondary-600 to-accent-600 hover:from-primary-500 hover:via-secondary-500 hover:to-accent-500 text-white shadow-lg hover:shadow-2xl hover:shadow-primary-500/50 font-bold"
                 onClick={() => onJoin(id)}
               >
                 <Zap className="h-4 w-4 mr-2 group-hover:animate-bounce" />

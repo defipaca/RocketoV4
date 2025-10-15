@@ -16,7 +16,7 @@ export function Card({ children, className = "", hover = false }: CardProps) {
       className={`relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-gray-700/50 rounded-2xl shadow-xl backdrop-blur-sm transition-all duration-300 ${hoverClasses} ${className}`}
     >
       {/* Subtle inner glow effect */}
-      <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-500/5 rounded-2xl pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-br from-accent-500/5 via-transparent to-primary-500/5 rounded-2xl pointer-events-none" />
       <div className="relative z-10">
         {children}
       </div>

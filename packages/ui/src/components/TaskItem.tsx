@@ -128,7 +128,7 @@ export function TaskItem({
       return (
         <Badge
           variant="info"
-          className="bg-gradient-to-r from-cyan-500/30 to-purple-500/30 text-cyan-200 border-cyan-400/50 shadow-cyan-500/20 font-bold"
+          className="bg-gradient-to-r from-accent-500/30 to-primary-500/30 text-accent-200 border-accent-400/50 shadow-accent-500/20 font-bold"
         >
           Sign Up Required
         </Badge>

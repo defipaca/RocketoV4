@@ -1051,7 +1051,7 @@ export function CreateCampaignPage() {
                       }}
                       className={`p-4 rounded-lg border text-center transition-all touch-manipulation min-h-[80px] ${
                         questData.rewardType === "custom"
-                          ? "border-purple-500 bg-purple-900/20 text-purple-300"
+                          ? "border-accent-500 bg-accent-900/20 text-accent-300"
                           : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                       }`}
                     >
@@ -1191,7 +1191,7 @@ export function CreateCampaignPage() {
                         onChange={(e) =>
                           updateQuestData("collectEmail", e.target.checked)
                         }
-                        className="w-4 h-4 text-purple-600 bg-gray-700 border-gray-600 rounded focus:ring-purple-500"
+                        className="w-4 h-4 text-accent-600 bg-gray-700 border-gray-600 rounded focus:ring-accent-500"
                       />
                       <label
                         htmlFor="collectEmail"

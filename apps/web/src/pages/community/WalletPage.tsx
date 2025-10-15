@@ -359,11 +359,11 @@ export function WalletPage() {
             <div className="lg:col-span-1 space-y-6">
               {/* User Profile Card */}
               {/* Gamified Player Profile */}
-              <Card className="bg-gradient-to-br from-gray-800/40 to-purple-900/20 border-purple-500/30">
+              <Card className="bg-gradient-to-br from-gray-800/40 to-accent-900/20 border-accent-500/30">
                 <CardContent className="p-6">
                   <div className="flex items-center gap-4 mb-6">
                     <div className="relative">
-                      <div className="w-16 h-16 bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                      <div className="w-16 h-16 bg-gradient-to-r from-secondary-500 via-accent-500 to-primary-500 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg">
                         {user.email.charAt(0).toUpperCase()}
                       </div>
                       <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 rounded-full border-2 border-gray-900 flex items-center justify-center text-xs font-bold">
@@ -659,7 +659,7 @@ export function WalletPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                  <div className="w-12 h-12 bg-gradient-to-r from-secondary-500 to-accent-500 rounded-xl flex items-center justify-center">
                     <Trophy className="w-6 h-6 text-white" />
                   </div>
                   <div>
@@ -667,7 +667,7 @@ export function WalletPage() {
                       <Gift className="w-6 h-6" style={{ color: "#00ffaa" }} />
                       Growth Arcade Store
                     </h3>
-                    <p className="text-purple-300 text-sm">
+                    <p className="text-accent-300 text-sm">
                       Spend your points on amazing rewards!
                     </p>
                   </div>

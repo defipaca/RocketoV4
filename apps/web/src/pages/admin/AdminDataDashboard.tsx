@@ -224,7 +224,7 @@ export function AdminDataDashboard() {
         <Card className="bg-gray-800 border-gray-700">
           <CardContent className="p-6">
             <div className="flex items-center gap-3">
-              <Award className="h-8 w-8 text-purple-600" />
+              <Award className="h-8 w-8 text-accent-600" />
               <div>
                 <div className="text-2xl font-bold text-white">
                   {stats.totalSubmissions.toLocaleString()}

@@ -81,7 +81,7 @@ export function StartupProfilePage() {
 		<div className='w-full min-h-screen px-4 py-8 mx-auto sm:px-6 lg:px-8 bg-gradient-to-br from-gray-900 via-gray-800 to-black'>
 			{/* Animated Background */}
 			<div className='absolute inset-0 overflow-hidden pointer-events-none'>
-				<div className='absolute rounded-full -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-purple-500/10 to-pink-500/10 blur-3xl animate-pulse'></div>
+				<div className='absolute rounded-full -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-secondary-500/10 to-accent-500/10 blur-3xl animate-pulse'></div>
 				<div
 					className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-cyan-500/10 to-emerald-500/10 blur-3xl animate-pulse'
 					style={{ animationDelay: '1s' }}></div>
@@ -155,7 +155,7 @@ export function StartupProfilePage() {
 				{/* Campaigns Section */}
 				<div className='mb-8'>
 					<div className='flex items-center gap-3 mb-6'>
-						<div className='flex items-center justify-center w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl'>
+						<div className='flex items-center justify-center w-12 h-12 bg-gradient-to-r from-secondary-500 to-accent-500 rounded-xl'>
 							<Target className='w-6 h-6 text-white' />
 						</div>
 						<div>

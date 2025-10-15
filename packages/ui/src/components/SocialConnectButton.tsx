@@ -52,9 +52,9 @@ export function SocialConnectButton({
       case 'twitter':
         return 'from-blue-400 to-blue-600';
       case 'instagram':
-        return 'from-pink-400 to-purple-600';
+        return 'from-pink-400 to-accent-600';
       case 'discord':
-        return 'from-indigo-400 to-purple-600';
+        return 'from-indigo-400 to-accent-600';
       case 'github':
         return 'from-gray-700 to-gray-900';
       default:
