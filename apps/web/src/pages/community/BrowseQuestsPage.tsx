@@ -363,7 +363,7 @@ export function BrowseQuestsPage() {
                       <select
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as any)}
-                        className="w-full pl-9 sm:pl-10 pr-8 py-3 bg-gray-700/50 border border-gray-600 text-white rounded-lg sm:rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 appearance-none cursor-pointer text-sm sm:text-base touch-manipulation min-h-[44px] sm:min-h-[48px]"
+                        className="w-full pl-9 sm:pl-10 pr-8 py-3 bg-gray-700/50 border border-gray-600 text-white rounded-lg sm:rounded-xl focus:ring-2 focus:ring-neon-green focus:border-neon-green appearance-none cursor-pointer text-sm sm:text-base touch-manipulation min-h-[44px] sm:min-h-[48px]"
                       >
                         <option value="trending">Trending</option>
                         <option value="reward">Highest Reward</option>
@@ -587,7 +587,7 @@ export function BrowseQuestsPage() {
                                 className={`flex items-center gap-1 sm:gap-2 ${
                                   isQuestFull
                                     ? "text-red-400"
-                                    : "text-purple-400"
+                                    : "text-accent-400"
                                 }`}
                               >
                                 <Star className="h-3 w-3 sm:h-4 sm:w-4" />
