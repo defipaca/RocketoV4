@@ -704,7 +704,7 @@ export function CreateCampaignPage() {
                   {template.description}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-1 text-xs text-white rounded" style={{ backgroundColor: "#00ff88" }}>
+                  <span className="px-2 py-1 text-xs rounded" style={{ backgroundColor: "#00ff88", color: "#27272a" }}>
                     {template.rewardAmount} pts
                   </span>
                   <span className="text-xs text-gray-500">
@@ -1559,7 +1559,7 @@ export function CreateCampaignPage() {
                         {questData.title}
                       </h4>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-1 text-xs font-medium text-white rounded" style={{ backgroundColor: "#00ff88" }}>
+                        <span className="px-2 py-1 text-xs font-medium rounded" style={{ backgroundColor: "#00ff88", color: "#27272a" }}>
                           {questData.rewardAmount} points
                         </span>
                       </div>
@@ -1617,8 +1617,8 @@ export function CreateCampaignPage() {
                     background:
                       loading || !questData.title.trim()
                         ? "rgba(0, 255, 136, 0.5)"
-                        : "linear-gradient(135deg, #00ff88, #00ffaa)",
-                    color: "#000",
+                        : "#00ff88",
+                    color: "#27272a",
                     boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                     cursor:
                       loading || !questData.title.trim()
