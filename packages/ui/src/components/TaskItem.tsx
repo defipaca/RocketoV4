@@ -404,20 +404,20 @@ export function TaskItem({
                       href={externalLink.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-3 px-6 py-4 text-white rounded-xl font-bold transition-all duration-300 transform hover:scale-105 shadow-lg w-full justify-center border text-base"
+                      className="inline-flex items-center gap-3 px-5 py-3 text-white rounded-lg font-semibold transition-all duration-300 transform hover:scale-[1.02] shadow-md w-full justify-center border text-sm"
                       style={{
-                        background: "linear-gradient(135deg, #00ff88, #00ffaa)",
-                        color: "#000",
-                        borderColor: "rgba(0, 255, 136, 0.3)",
-                        boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
+                        background: "linear-gradient(135deg, #06b6d4, #10b981, #3b82f6)",
+                        color: "#ffffff",
+                        borderColor: "rgba(6, 182, 212, 0.3)",
+                        boxShadow: "0 2px 8px rgba(6, 182, 212, 0.2)",
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.boxShadow =
-                          "0 4px 20px rgba(0, 255, 136, 0.5)";
+                          "0 4px 16px rgba(6, 182, 212, 0.3)";
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.boxShadow =
-                          "0 2px 10px rgba(0, 255, 136, 0.3)";
+                          "0 2px 8px rgba(6, 182, 212, 0.2)";
                       }}
                     >
                       <externalLink.icon className="h-5 w-5" />

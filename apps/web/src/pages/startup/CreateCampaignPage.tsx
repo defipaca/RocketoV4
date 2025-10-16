@@ -704,7 +704,7 @@ export function CreateCampaignPage() {
                   {template.description}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-1 text-xs text-white bg-green-600 rounded">
+                  <span className="px-2 py-1 text-xs text-white rounded" style={{ backgroundColor: "#00ff88" }}>
                     {template.rewardAmount} pts
                   </span>
                   <span className="text-xs text-gray-500">
@@ -1030,9 +1030,14 @@ export function CreateCampaignPage() {
                       }}
                       className={`p-3 sm:p-4 rounded-lg border text-center transition-all touch-manipulation min-h-[70px] sm:min-h-[80px] ${
                         questData.rewardType === "points"
-                          ? "border-green-500 bg-green-900/20 text-green-300"
+                          ? "border-gray-600 bg-gray-700 text-gray-300"
                           : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                       }`}
+                      style={questData.rewardType === "points" ? {
+                        borderColor: "rgba(0, 255, 136, 0.5)",
+                        backgroundColor: "rgba(0, 255, 136, 0.1)",
+                        color: "#00ff88"
+                      } : {}}
                     >
                       <div className="mb-1 sm:mb-2 text-xl sm:text-2xl">🎯</div>
                       <div className="text-sm sm:text-base font-medium">
@@ -1450,9 +1455,14 @@ export function CreateCampaignPage() {
                     onClick={() => updateQuestData("verification", "simple")}
                     className={`p-4 rounded-lg border text-left transition-all ${
                       questData.verification === "simple"
-                        ? "border-green-500 bg-green-900/20 text-green-300"
+                        ? "border-gray-600 bg-gray-700 text-gray-300"
                         : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                     }`}
+                    style={questData.verification === "simple" ? {
+                      borderColor: "rgba(0, 255, 136, 0.5)",
+                      backgroundColor: "rgba(0, 255, 136, 0.1)",
+                      color: "#00ff88"
+                    } : {}}
                   >
                     <div className="mb-2 text-xl">🤝</div>
                     <div className="font-medium">Simple Yes/No</div>
@@ -1468,9 +1478,14 @@ export function CreateCampaignPage() {
                     onClick={() => updateQuestData("verification", "link")}
                     className={`p-4 rounded-lg border text-left transition-all ${
                       questData.verification === "link"
-                        ? "border-green-500 bg-green-900/20 text-green-300"
+                        ? "border-gray-600 bg-gray-700 text-gray-300"
                         : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                     }`}
+                    style={questData.verification === "link" ? {
+                      borderColor: "rgba(0, 255, 136, 0.5)",
+                      backgroundColor: "rgba(0, 255, 136, 0.1)",
+                      color: "#00ff88"
+                    } : {}}
                   >
                     <div className="mb-2 text-xl">🔗</div>
                     <div className="font-medium">Link Proof</div>
@@ -1488,9 +1503,14 @@ export function CreateCampaignPage() {
                     }
                     className={`p-4 rounded-lg border text-left transition-all ${
                       questData.verification === "screenshot"
-                        ? "border-green-500 bg-green-900/20 text-green-300"
+                        ? "border-gray-600 bg-gray-700 text-gray-300"
                         : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                     }`}
+                    style={questData.verification === "screenshot" ? {
+                      borderColor: "rgba(0, 255, 136, 0.5)",
+                      backgroundColor: "rgba(0, 255, 136, 0.1)",
+                      color: "#00ff88"
+                    } : {}}
                   >
                     <div className="mb-2 text-xl">📸</div>
                     <div className="font-medium">Screenshot</div>
@@ -1506,9 +1526,14 @@ export function CreateCampaignPage() {
                     onClick={() => updateQuestData("verification", "text")}
                     className={`p-4 rounded-lg border text-left transition-all ${
                       questData.verification === "text"
-                        ? "border-green-500 bg-green-900/20 text-green-300"
+                        ? "border-gray-600 bg-gray-700 text-gray-300"
                         : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                     }`}
+                    style={questData.verification === "text" ? {
+                      borderColor: "rgba(0, 255, 136, 0.5)",
+                      backgroundColor: "rgba(0, 255, 136, 0.1)",
+                      color: "#00ff88"
+                    } : {}}
                   >
                     <div className="mb-2 text-xl">📝</div>
                     <div className="font-medium">Text Response</div>
@@ -1534,7 +1559,7 @@ export function CreateCampaignPage() {
                         {questData.title}
                       </h4>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-1 text-xs font-medium text-white bg-green-600 rounded">
+                        <span className="px-2 py-1 text-xs font-medium text-white rounded" style={{ backgroundColor: "#00ff88" }}>
                           {questData.rewardAmount} points
                         </span>
                       </div>
