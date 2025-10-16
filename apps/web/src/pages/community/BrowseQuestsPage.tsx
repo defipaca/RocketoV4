@@ -28,8 +28,8 @@ export function BrowseQuestsPage() {
   const [loading, setLoading] = useState(true);
   const [projectsLoading, setProjectsLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"new" | "reward" | "trending">(
-    "trending"
+  const [sortBy, setSortBy] = useState<"new" | "reward">(
+    "new"
   );
   // Removed difficulty filter as it's redundant (not calculated from real data)
   const [industryFilter, setIndustryFilter] = useState<string>("all");
@@ -71,7 +71,7 @@ export function BrowseQuestsPage() {
       const data = await campaignsService.listPublished({
         limit: 50,
         q: searchQuery || undefined,
-        sort: sortBy === "new" ? "new" : sortBy === "reward" ? "reward" : "new",
+        sort: sortBy === "new" ? "new" : "reward",
       });
 
       setCampaigns(data || []);
@@ -249,7 +249,7 @@ export function BrowseQuestsPage() {
                       onClick={() => setViewMode("quests")}
                       className={`flex items-center gap-1 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl transition-all duration-300 text-sm sm:text-base ${
                         viewMode === "quests"
-                          ? "bg-gradient-to-r from-primary-600 to-secondary-600 text-white shadow-lg hover:from-primary-500 hover:to-secondary-500"
+                          ? "bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-lg hover:from-cyan-400 hover:to-emerald-400"
                           : "text-gray-400 hover:text-white hover:bg-dark-hover"
                       }`}
                     >
@@ -260,7 +260,7 @@ export function BrowseQuestsPage() {
                       onClick={() => setViewMode("projects")}
                       className={`flex items-center gap-1 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl transition-all duration-300 text-sm sm:text-base ${
                         viewMode === "projects"
-                          ? "bg-gradient-to-r from-secondary-600 to-primary-600 text-white shadow-lg hover:from-secondary-500 hover:to-primary-500"
+                          ? "bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-lg hover:from-cyan-400 hover:to-emerald-400"
                           : "text-gray-400 hover:text-white hover:bg-dark-hover"
                       }`}
                     >
@@ -280,7 +280,7 @@ export function BrowseQuestsPage() {
                         onClick={() => setQuestTab("active")}
                         className={`flex items-center gap-1 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2 rounded-md sm:rounded-lg transition-all duration-300 text-xs sm:text-sm ${
                           questTab === "active"
-                            ? "bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-lg"
+                            ? "bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-lg"
                             : "text-gray-400 hover:text-white hover:bg-gray-700/50"
                         }`}
                       >
@@ -320,7 +320,7 @@ export function BrowseQuestsPage() {
                   </p>
                   <button
                     onClick={() => navigate("/auth/signup")}
-                    className="relative w-full px-6 sm:px-10 py-3 sm:py-4 overflow-hidden font-semibold text-white transition-all duration-300 group rounded-lg sm:rounded-xl hover:shadow-xl text-sm sm:text-base bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-500 hover:to-secondary-500 shadow-lg hover:shadow-primary-500/25"
+                    className="relative w-full px-6 sm:px-10 py-3 sm:py-4 overflow-hidden font-semibold text-white transition-all duration-300 group rounded-lg sm:rounded-xl hover:shadow-xl text-sm sm:text-base bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 shadow-lg hover:shadow-cyan-500/25"
                   >
                     <div className="flex items-center justify-center gap-1 sm:gap-2">
                       <Rocket className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -365,9 +365,8 @@ export function BrowseQuestsPage() {
                         onChange={(e) => setSortBy(e.target.value as any)}
                         className="w-full pl-9 sm:pl-10 pr-8 py-3 bg-gray-700/50 border border-gray-600 text-white rounded-lg sm:rounded-xl focus:ring-2 focus:ring-neon-green focus:border-neon-green appearance-none cursor-pointer text-sm sm:text-base touch-manipulation min-h-[44px] sm:min-h-[48px]"
                       >
-                        <option value="trending">Trending</option>
-                        <option value="reward">Highest Reward</option>
                         <option value="new">Newest</option>
+                        <option value="reward">Highest Reward</option>
                       </select>
                     </div>
                   </>
@@ -458,29 +457,9 @@ export function BrowseQuestsPage() {
                         } backdrop-blur-sm rounded-xl sm:rounded-2xl border p-3 sm:p-4 lg:p-6 hover:scale-[1.01] sm:hover:scale-[1.02] transition-all duration-500 shadow-lg hover:shadow-2xl touch-manipulation`}
                       >
                         {/* Quest Status Badge */}
-                        {isQuestFull ? (
+                        {isQuestFull && (
                           <div className="absolute -left-3 -top-3 sm:-left-4 sm:-top-4 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-black text-sm sm:text-lg shadow-lg bg-gradient-to-r from-red-500 to-orange-500 text-white">
                             <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6" />
-                          </div>
-                        ) : (
-                          <div
-                            className={`absolute -left-3 -top-3 sm:-left-4 sm:-top-4 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-black text-sm sm:text-lg shadow-lg ${
-                              index === 0
-                                ? "bg-gradient-to-r from-yellow-500 to-orange-500 text-white animate-pulse"
-                                : index === 1
-                                ? "bg-gradient-to-r from-gray-400 to-gray-500 text-white"
-                                : index === 2
-                                ? "bg-gradient-to-r from-orange-500 to-red-500 text-white"
-                                : "bg-gradient-to-r from-secondary-600 to-primary-600 text-white"
-                            }`}
-                          >
-                            {index < 3 ? (
-                              <Trophy className="h-5 w-5 sm:h-6 sm:w-6" />
-                            ) : (
-                              <span className="text-xs sm:text-sm">
-                                #{index + 1}
-                              </span>
-                            )}
                           </div>
                         )}
 
@@ -498,34 +477,18 @@ export function BrowseQuestsPage() {
                         )}
 
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
-                          <div className="flex-1 ml-5 sm:ml-6 lg:ml-8">
+                          <div className="flex-1">
                             <div className="flex flex-col gap-2 sm:gap-4 mb-3">
                               <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-4">
                                 <h3 className="text-base sm:text-lg lg:text-xl font-bold text-white group-hover:text-cyan-400 transition-colors duration-300 leading-tight">
-                                  <Target className="h-4 w-4 sm:h-5 sm:w-5 inline mr-1 sm:mr-2" />
                                   {campaign.title}
                                 </h3>
-                                <div
-                                  className={`px-2 sm:px-3 py-1 rounded-full text-xs font-bold self-start ${
-                                    campaign.budgetPoints <= 1000
-                                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/50"
-                                      : campaign.budgetPoints <= 3000
-                                      ? "bg-yellow-500/20 text-yellow-300 border border-yellow-500/50"
-                                      : "bg-red-500/20 text-red-300 border border-red-500/50"
-                                  }`}
-                                >
-                                  {campaign.budgetPoints <= 1000
-                                    ? "EASY"
-                                    : campaign.budgetPoints <= 3000
-                                    ? "MEDIUM"
-                                    : "HARD"}
-                                </div>
                               </div>
                             </div>
 
                             {/* Enhanced Project Info */}
                             <div className="flex items-start gap-2 sm:gap-3 mb-3">
-                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-r from-secondary-600 to-primary-600 rounded-full flex items-center justify-center flex-shrink-0">
+                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-full flex items-center justify-center flex-shrink-0">
                                 <Building className="h-3 w-3 sm:h-4 sm:w-4 text-white" />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -599,12 +562,12 @@ export function BrowseQuestsPage() {
                           </div>
 
                           {/* Action Button */}
-                          <div className="ml-5 sm:ml-6 flex-shrink-0">
+                          <div className="flex-shrink-0">
                             <button
                               className={`${
                                 isQuestFull
                                   ? "bg-gradient-to-r from-gray-500 to-gray-600 text-gray-300 cursor-not-allowed"
-                                  : "bg-gradient-to-r from-primary-600 to-accent-600 hover:from-primary-500 hover:to-accent-500 text-white shadow-lg hover:shadow-primary-500/25 transition-all duration-300 transform hover:scale-105 sm:hover:scale-110"
+                                  : "bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white shadow-lg hover:shadow-cyan-500/25 transition-all duration-300 transform hover:scale-105 sm:hover:scale-110"
                               } px-4 py-2 sm:px-6 sm:py-3 font-bold rounded-lg sm:rounded-xl flex items-center gap-1 sm:gap-2 text-sm sm:text-base w-full sm:w-auto justify-center`}
                               disabled={isQuestFull}
                             >
@@ -631,16 +594,6 @@ export function BrowseQuestsPage() {
                           </div>
                         </div>
 
-                        {/* Trending Indicator for Top 3 (only for active quests) */}
-                        {index < 3 && !isQuestFull && (
-                          <div className="absolute top-1 right-1 sm:top-2 sm:right-2">
-                            <div className="bg-red-500/20 text-red-300 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full text-xs font-bold border border-red-500/50 animate-pulse flex items-center gap-0.5 sm:gap-1">
-                              <TrendingUp className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-                              <span className="hidden xs:inline">TRENDING</span>
-                              <span className="xs:hidden">HOT</span>
-                            </div>
-                          </div>
-                        )}
 
                         {/* Hover Effect */}
                         <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -667,7 +620,7 @@ export function BrowseQuestsPage() {
                           className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg sm:rounded-xl border-2 border-gray-600 group-hover:border-blue-400 transition-colors flex-shrink-0"
                         />
                       ) : (
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-secondary-600 to-primary-600 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
                           <Building className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                         </div>
                       )}
@@ -731,7 +684,7 @@ export function BrowseQuestsPage() {
                       onClick={() =>
                         navigate(`/community/project/${project.id}`)
                       }
-                      className="w-full bg-gradient-to-r from-secondary-600 to-primary-600 hover:from-secondary-500 hover:to-primary-500 text-white font-semibold px-4 py-2.5 sm:py-3 rounded-lg transition-all duration-300 flex items-center justify-center gap-2 text-sm sm:text-base shadow-lg hover:shadow-secondary-500/25"
+                      className="w-full bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white font-semibold px-4 py-2.5 sm:py-3 rounded-lg transition-all duration-300 flex items-center justify-center gap-2 text-sm sm:text-base shadow-lg hover:shadow-cyan-500/25"
                     >
                       <Building className="h-3 w-3 sm:h-4 sm:w-4" />
                       <span className="hidden sm:inline">Explore Project</span>
@@ -775,14 +728,14 @@ export function BrowseQuestsPage() {
                       onClick={() => {
                         setSearchQuery("");
                       }}
-                      className="bg-gradient-to-r from-secondary-600 to-primary-600 hover:from-secondary-500 hover:to-primary-500 text-white font-semibold px-4 py-2 rounded-lg transition-all duration-300 text-sm sm:text-base shadow-lg hover:shadow-secondary-500/25"
+                      className="bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white font-semibold px-4 py-2 rounded-lg transition-all duration-300 text-sm sm:text-base shadow-lg hover:shadow-cyan-500/25"
                     >
                       Reset Filters
                     </button>
                     {questTab === "completed" && (
                       <button
                         onClick={() => setQuestTab("active")}
-                        className="bg-gradient-to-r from-primary-600 to-accent-600 hover:from-primary-500 hover:to-accent-500 text-white font-semibold px-4 py-2 rounded-lg transition-all duration-300 text-sm sm:text-base shadow-lg hover:shadow-primary-500/25"
+                        className="bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white font-semibold px-4 py-2 rounded-lg transition-all duration-300 text-sm sm:text-base shadow-lg hover:shadow-cyan-500/25"
                       >
                         View Active Quests
                       </button>
@@ -809,7 +762,7 @@ export function BrowseQuestsPage() {
                     onClick={() => {
                       setSearchQuery("");
                     }}
-                    className="bg-gradient-to-r from-secondary-600 to-primary-600 hover:from-secondary-500 hover:to-primary-500 text-white font-semibold px-4 py-2 rounded-lg transition-all duration-300 text-sm sm:text-base shadow-lg hover:shadow-secondary-500/25"
+                    className="bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white font-semibold px-4 py-2 rounded-lg transition-all duration-300 text-sm sm:text-base shadow-lg hover:shadow-cyan-500/25"
                   >
                     Reset Filters
                   </button>

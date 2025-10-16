@@ -209,14 +209,6 @@ export function HomePage() {
         return sum + remaining;
       }, 0);
 
-      const totalMaxSlots = tasks.reduce(
-        (sum, task) => sum + task.maxCompletions,
-        0
-      );
-      const totalCompleted = Object.values(completionCounts).reduce(
-        (sum, count) => sum + count,
-        0
-      );
 
       return remainingSlots;
     } catch (error) {
@@ -290,9 +282,6 @@ export function HomePage() {
       // Filter out fully completed quests (availableSlots = 0) and prioritize available ones
       const availableQuests = allQuestData.filter(
         (quest) => quest.spotsLeft > 0
-      );
-      const completedQuests = allQuestData.filter(
-        (quest) => quest.spotsLeft <= 0
       );
 
       // Only show available quests, never show completed ones on landing page
@@ -531,8 +520,7 @@ export function HomePage() {
     <>
       <SEOHead {...SEOConfigs.home} />
       <div
-        className="transition-all duration-500 w-full min-h-screen overflow-x-hidden"
-        style={{ backgroundColor: "#111827" }}
+        className="transition-all duration-500 w-full min-h-screen overflow-x-hidden bg-dark-bg"
       >
         {/* Streamlined Hero Section */}
         <section className="relative py-12 overflow-hidden lg:py-20 w-full">
@@ -540,20 +528,8 @@ export function HomePage() {
           <div className="relative px-4 mx-auto max-w-7xl sm:px-6 lg:px-8 w-full">
             <div className="text-center">
               {/* Live Stats Badge */}
-              {/* Beta Badge */}
+              {/* Live Counter */}
               <div className="flex flex-wrap items-center justify-center gap-6 mb-8">
-                <div
-                  className="inline-flex items-center gap-2 px-4 py-2 border rounded-full backdrop-blur-sm animate-pulse"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, #3b82f6, #10b981, #f59e0b)",
-                    borderColor: "#3b82f6",
-                    boxShadow: "0 0 20px rgba(59, 130, 246, 0.5)",
-                  }}
-                >
-                  <Rocket className="w-4 h-4 text-black" />
-                  <span className="text-sm font-bold text-black">BETA</span>
-                </div>
                 <div
                   className="inline-flex items-center gap-3 px-6 py-3 transition-all duration-500 border rounded-full backdrop-blur-sm hover:scale-105"
                   style={{
@@ -794,20 +770,11 @@ export function HomePage() {
                     'from-gray-800/40 to-gray-700/40 border-gray-600/30'
                   } backdrop-blur-sm rounded-2xl border p-4 sm:p-6 hover:scale-[1.02] transition-all duration-500 shadow-lg hover:shadow-2xl`}
                 >
-                  {/* Ranking Badge */}
-                  <div className={`absolute left-2 sm:left-4 lg:-left-4 -top-4 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-black text-base sm:text-lg shadow-lg ${
-                    index === 0 ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white animate-pulse' :
-                    index === 1 ? 'bg-gradient-to-r from-gray-400 to-gray-500 text-white' :
-                    index === 2 ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white' :
-                    'bg-gradient-to-r from-secondary-600 to-primary-600 text-white'
-                  }`}>
-                    {index < 3 ? ['🥇', '🥈', '🥉'][index] : `#${index + 1}`}
-                  </div>
 
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     <div className="flex-1 sm:ml-6 lg:ml-8 min-w-0">
                       <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-400 transition-colors duration-300 break-words overflow-wrap-anywhere mb-3">
-                        🎯 {quest.title}
+                        {quest.title}
                       </h3>
                       
                       <p className="text-gray-300 mb-4 leading-relaxed break-words overflow-wrap-anywhere">{quest.startupName}</p>
@@ -832,21 +799,13 @@ export function HomePage() {
                         className="group bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white shadow-lg hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110 px-4 sm:px-6 py-3 font-bold rounded-xl w-full lg:w-auto text-sm sm:text-base"
                       >
                         <span className="flex items-center gap-2 justify-center">
-                          🚀 {user ? 'Join Campaign' : 'View Details'}
+                          {user ? 'Join Campaign' : 'View Details'}
                           <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4 group-hover:translate-x-1 transition-transform duration-300" />
                         </span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Trending Indicator for Top 3 */}
-                  {index < 3 && (
-                    <div className="absolute top-2 right-2 sm:right-4">
-                      <div className="bg-red-500/20 text-red-300 px-2 py-1 rounded-full text-xs font-bold border border-red-500/50 animate-pulse max-w-[100px] truncate">
-                        🔥 TRENDING
-                      </div>
-                    </div>
-                  )}
                 </div>
               ))}
             </div>

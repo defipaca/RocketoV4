@@ -158,7 +158,7 @@ function CampaignCard({
               </div>
               <div
                 className="flex items-center gap-1"
-                style={{ color: "#00ff55" }}
+                style={{ color: "#00ff88" }}
               >
                 <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
                 {loadingStats ? "..." : campaignStats.approvedSubmissions}{" "}
@@ -167,11 +167,11 @@ function CampaignCard({
               {campaignStats.pendingSubmissions > 0 && (
                 <div
                   className="flex items-center gap-1"
-                  style={{ color: "#fbbf24" }}
+                  className="text-warning-500"
                 >
                   <span
                     className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full"
-                    style={{ backgroundColor: "#fbbf24" }}
+                    className="bg-warning-500"
                   ></span>
                   {loadingStats ? "..." : campaignStats.pendingSubmissions}{" "}
                   pending
@@ -184,20 +184,7 @@ function CampaignCard({
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2 sm:ml-4">
           <button
             onClick={onEdit}
-            className="inline-flex items-center justify-center px-3 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 border rounded-lg sm:rounded-xl"
-            style={{
-              color: "#d1d5db",
-              borderColor: "rgba(60, 60, 60, 0.5)",
-              backgroundColor: "rgba(17, 17, 17, 0.8)",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = "#00ff88";
-              e.currentTarget.style.borderColor = "rgba(0, 255, 136, 0.5)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = "#d1d5db";
-              e.currentTarget.style.borderColor = "rgba(60, 60, 60, 0.5)";
-            }}
+            className="inline-flex items-center justify-center px-3 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 border rounded-lg sm:rounded-xl text-gray-300 border-gray-600/50 bg-gray-800/80 hover:text-primary-400 hover:border-primary-500/50"
           >
             <Edit className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
             Edit
@@ -664,7 +651,7 @@ export function StartupDashboard() {
               >
                 <div
                   className="flex items-center gap-2 mb-2 font-bold"
-                  style={{ color: "#fbbf24" }}
+                  className="text-warning-500"
                 >
                   <Wrench className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span>Debug Info:</span>
@@ -1247,7 +1234,7 @@ export function StartupDashboard() {
               <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
                 <Award
                   className="w-6 h-6 sm:w-8 sm:h-8"
-                  style={{ color: "#00ff55" }}
+                  style={{ color: "#00ff88" }}
                 />
                 <div>
                   <div className="text-lg sm:text-2xl font-bold text-white">

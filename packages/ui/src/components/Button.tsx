@@ -21,7 +21,7 @@ export function Button({
 
   const variantClasses = {
     primary:
-      "bg-gradient-to-r from-primary-600 to-secondary-600 text-white hover:from-primary-500 hover:to-secondary-500 focus:ring-primary-400 disabled:from-gray-600 disabled:to-gray-600 shadow-lg hover:shadow-primary-500/25 hover:shadow-xl",
+      "bg-gradient-to-r from-primary-600 to-secondary-600 text-gray-800 hover:from-primary-500 hover:to-secondary-500 focus:ring-primary-400 disabled:from-gray-600 disabled:to-gray-600 shadow-lg hover:shadow-primary-500/25 hover:shadow-xl",
     secondary:
       "bg-gradient-to-r from-accent-600 to-primary-600 text-white hover:from-accent-500 hover:to-primary-500 focus:ring-accent-400 disabled:from-gray-600 disabled:to-gray-600 shadow-lg hover:shadow-accent-500/25 hover:shadow-xl",
     outline:

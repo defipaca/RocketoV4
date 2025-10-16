@@ -632,26 +632,27 @@ export function TaskItem({
 
           {showSignupPrompt && (
             <div className="pt-4 border-t border-gray-600/30">
-              <div
+              <div 
                 className="border-2 rounded-2xl p-6 shadow-xl backdrop-blur-sm"
                 style={{
-                  background:
-                    "linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 255, 170, 0.1), transparent)",
-                  borderColor: "rgba(0, 255, 136, 0.5)",
+                  background: "linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 255, 170, 0.08))",
+                  borderColor: "rgba(0, 255, 136, 0.3)",
+                  boxShadow: "0 4px 16px rgba(0, 255, 136, 0.15)",
                 }}
               >
                 <div className="text-center">
                   <div className="mb-4">
-                    <div
+                    <div 
                       className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-3 shadow-lg border"
                       style={{
-                        background: "linear-gradient(135deg, #00ff88, #00ffaa)",
-                        borderColor: "rgba(0, 255, 136, 0.3)",
+                        background: "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                        borderColor: "#00ff88",
+                        boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                       }}
                     >
                       <span className="text-2xl">⚡</span>
                     </div>
-                    <h3
+                    <h3 
                       className="text-lg font-bold mb-2"
                       style={{ color: "#00ff88" }}
                     >
@@ -662,26 +663,25 @@ export function TaskItem({
                       earning rewards
                     </p>
                   </div>
-                  <button
-                    onClick={onSignUp}
-                    className="px-8 py-4 font-bold text-base transition-all duration-300 transform hover:scale-105 border rounded-xl flex items-center justify-center"
-                    style={{
-                      background: "linear-gradient(135deg, #00ff88, #00ffaa)",
-                      color: "#000",
-                      boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
-                      borderColor: "rgba(0, 255, 136, 0.3)",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.boxShadow =
-                        "0 4px 20px rgba(0, 255, 136, 0.5)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.boxShadow =
-                        "0 2px 10px rgba(0, 255, 136, 0.3)";
-                    }}
-                  >
-                    Join Community & Start Quest
-                  </button>
+                  <div className="flex justify-center">
+                    <button
+                      onClick={onSignUp}
+                      className="px-8 py-4 font-bold text-base transition-all duration-300 transform hover:scale-105 border rounded-xl flex items-center justify-center text-gray-800 shadow-lg hover:shadow-xl"
+                      style={{
+                        background: "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                        borderColor: "#00ff88",
+                        boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.boxShadow = "0 4px 20px rgba(0, 255, 136, 0.5)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.boxShadow = "0 2px 10px rgba(0, 255, 136, 0.3)";
+                      }}
+                    >
+                      Join Community & Start Quest
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
