@@ -306,14 +306,6 @@ function App() {
 													element={<CreateStartupProfilePage />}
 												/>
 												<Route
-													path='create2'
-													element={<CreateStartupProfilePage />}
-												/>
-												<Route
-													path='profile/create'
-													element={<CreateStartupProfilePage />}
-												/>
-												<Route
 													path='profile/edit'
 													element={<EditStartupProfilePage />}
 												/>
