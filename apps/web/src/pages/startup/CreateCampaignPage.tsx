@@ -705,7 +705,7 @@ export function CreateCampaignPage() {
                 </p>
                 <div className="flex items-center justify-between">
                   <span className="px-2 py-1 text-xs rounded" style={{ backgroundColor: "#00ff88", color: "#27272a" }}>
-                    {template.rewardAmount} pts
+                    {template.rewardAmount} points
                   </span>
                   <span className="text-xs text-gray-500">
                     {template.autoVerify ? "Auto-verify" : "Manual review"}

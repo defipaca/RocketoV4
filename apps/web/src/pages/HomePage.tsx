@@ -783,7 +783,7 @@ export function HomePage() {
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 lg:gap-6">
                         <div className="flex items-center gap-2 text-emerald-400 min-w-0">
                           <Award className="h-4 w-4" />
-                          <span className="font-bold text-sm sm:text-base">{quest.rewardPoints.toLocaleString()} XP</span>
+                          <span className="font-bold text-sm sm:text-base">{quest.rewardPoints.toLocaleString()} points</span>
                         </div>
                         <div className="flex items-center gap-2 text-cyan-400 min-w-0">
                           <Users className="h-4 w-4" />

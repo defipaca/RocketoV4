@@ -166,7 +166,7 @@ export function TaskItem({
             variant="warning"
             className="bg-amber-500/20 text-amber-300 border-amber-400/50 shadow-amber-500/20 animate-pulse font-bold"
           >
-            Processing... (+{task.rewardPoints} pts)
+            Processing... (+{task.rewardPoints} points)
           </Badge>
         );
       case "approved":
@@ -175,7 +175,7 @@ export function TaskItem({
             variant="success"
             className="bg-emerald-500/20 text-emerald-300 border-emerald-400/50 shadow-emerald-500/20 font-bold"
           >
-            Completed (+{task.rewardPoints} pts)
+            Completed (+{task.rewardPoints} points)
           </Badge>
         );
       case "rejected":

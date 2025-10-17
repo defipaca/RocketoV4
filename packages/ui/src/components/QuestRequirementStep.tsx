@@ -120,7 +120,7 @@ export function QuestRequirementStep({
                         </div>
                         <div className="text-right ml-2 sm:ml-4 flex-shrink-0">
                           <div className="text-sm sm:text-base font-medium text-yellow-400">
-                            +{quest.rewardPoints} pts
+                            +{quest.rewardPoints} points
                           </div>
                           <div className="text-xs text-gray-400">
                             {new Date(quest.completedAt).toLocaleDateString()}

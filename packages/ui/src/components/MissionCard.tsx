@@ -78,12 +78,12 @@ export function MissionCard({
   const getPayoutDisplay = () => {
     const parts = [];
     if (mission.points > 0) {
-      parts.push(`${mission.points} pts`);
+      parts.push(`${mission.points} points`);
     }
     if (mission.payoutCents > 0) {
       parts.push(`$${(mission.payoutCents / 100).toFixed(2)}`);
     }
-    return parts.join(" + ") || "0 pts";
+    return parts.join(" + ") || "0 points";
   };
 
   return (
