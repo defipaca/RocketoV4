@@ -1,7 +1,14 @@
 // Vercel Serverless Function for Stripe Checkout
 import Stripe from 'stripe';
+import { createClient } from '@supabase/supabase-js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_live_kniq2ejBIEsdQ8sx');
+
+// Supabase client with service role key for database operations
+const supabase = createClient(
+  process.env.VITE_SUPABASE_URL || 'https://ipdeztlhknzcjjtzjpri.supabase.co',
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY
+);
 
 export default async function handler(req, res) {
   // Set CORS headers

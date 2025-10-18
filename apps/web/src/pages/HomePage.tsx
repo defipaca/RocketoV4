@@ -318,12 +318,12 @@ export function HomePage() {
       location: "hero_section",
     });
 
-    if (user && user.role === "community") {
-      trackUserJourney("community_dashboard_redirect");
-      navigate("/community");
+    if (user) {
+      trackUserJourney("community_referrals_redirect");
+      navigate("/community/referrals");
     } else {
       trackConversion("signup_intent", 1, { source: "community_cta" });
-      navigate("/browse");
+      navigate("/auth/signup?redirect=/community/referrals");
     }
   };
 
