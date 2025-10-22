@@ -714,18 +714,6 @@ export function QuestDetailsPage() {
                       <Rocket className="w-3 h-3 sm:w-4 sm:h-4" />
                       <span className="font-semibold">LIVE</span>
                     </div>
-                    {startup?.website && (
-                      <a
-                        href={startup.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-blue-400 hover:text-blue-300 transition-colors text-xs sm:text-sm"
-                      >
-                        <span className="hidden sm:inline">Visit Website</span>
-                        <span className="sm:hidden">Website</span>
-                        <span>→</span>
-                      </a>
-                    )}
                   </div>
                 </div>
               </div>
