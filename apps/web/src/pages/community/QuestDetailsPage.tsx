@@ -634,16 +634,25 @@ export function QuestDetailsPage() {
                       {campaign.title}
                     </h1>
                     {startup && (
-                      <div className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 bg-emerald-900/30 border border-emerald-500/30 rounded-full self-start">
-                        <Building className="h-3 w-3 text-emerald-400" />
-                        <span className="text-emerald-300 font-medium text-xs sm:text-sm truncate">
-                          {startup.name}
-                        </span>
-                        {startup.status === "verified" && (
-                          <span className="text-xs bg-emerald-600 text-white px-1 sm:px-1.5 py-0.5 rounded-full flex-shrink-0">
-                            ✓
+                      <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+                        <div className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 bg-emerald-900/30 border border-emerald-500/30 rounded-full">
+                          <Building className="h-3 w-3 text-emerald-400" />
+                          <span className="text-emerald-300 font-medium text-xs sm:text-sm truncate">
+                            {startup.name}
                           </span>
-                        )}
+                          {startup.status === "verified" && (
+                            <span className="text-xs bg-emerald-600 text-white px-1 sm:px-1.5 py-0.5 rounded-full flex-shrink-0">
+                              ✓
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          onClick={() => navigate(`/startup/${startup.id}`)}
+                          className="flex items-center gap-1 px-2 sm:px-3 py-1 bg-gray-700/50 hover:bg-gray-600/50 border border-gray-600/50 hover:border-gray-500/50 rounded-full transition-colors duration-200 text-xs sm:text-sm text-gray-300 hover:text-white"
+                        >
+                          <Building className="h-3 w-3" />
+                          <span>View Profile</span>
+                        </button>
                       </div>
                     )}
                   </div>
