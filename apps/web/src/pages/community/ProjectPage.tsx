@@ -171,7 +171,7 @@ export function ProjectPage() {
         <div className="text-center">
           <div
             className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4"
-            style={{ borderColor: "#00ff88" }}
+            style={{ borderColor: "#83EFAA" }}
           ></div>
           <p className="text-gray-400">Loading project details...</p>
           <p className="text-gray-500 text-sm mt-2">Project ID: {id}</p>
@@ -203,7 +203,7 @@ export function ProjectPage() {
             style={{
               backgroundColor: "rgba(0, 255, 136, 0.05)",
               borderColor: "rgba(0, 255, 136, 0.2)",
-              color: "#00ff88",
+              color: "#83EFAA",
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.backgroundColor = "rgba(0, 255, 136, 0.1)";
@@ -359,7 +359,7 @@ export function ProjectPage() {
                         style={{
                           backgroundColor: "rgba(0, 255, 136, 0.05)",
                           borderColor: "rgba(0, 255, 136, 0.2)",
-                          color: "#00ff88",
+                          color: "#83EFAA",
                         }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.backgroundColor =
@@ -404,7 +404,7 @@ export function ProjectPage() {
                   style={{
                     backgroundColor: "rgba(0, 255, 136, 0.05)",
                     borderColor: "rgba(0, 255, 136, 0.2)",
-                    color: "#00ff88",
+                    color: "#83EFAA",
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.backgroundColor =
@@ -563,7 +563,7 @@ export function ProjectPage() {
                       color:
                         projectRating === 0 || !userFeedback.trim()
                           ? "#9CA3AF"
-                          : "#00ff88",
+                          : "#83EFAA",
                     }}
                     onMouseEnter={(e) => {
                       if (!(projectRating === 0 || !userFeedback.trim())) {
@@ -611,7 +611,7 @@ export function ProjectPage() {
                 <div className="text-center py-8">
                   <div
                     className="animate-spin h-8 w-8 border-4 border-t-transparent rounded-full mx-auto mb-4"
-                    style={{ borderColor: "#00ff88" }}
+                    style={{ borderColor: "#83EFAA" }}
                   ></div>
                   <p className="text-gray-400">Loading feedback...</p>
                 </div>

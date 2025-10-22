@@ -83,7 +83,7 @@ export function QuestRequirementStep({
               >
                 <div
                   className="text-xl sm:text-2xl font-bold"
-                  style={{ color: "#00ffaa" }}
+                  style={{ color: "#83EFAA" }}
                 >
                   {questCompletion.totalQuestsAttempted}
                 </div>
@@ -139,7 +139,7 @@ export function QuestRequirementStep({
             onClick={onContinue}
             className="px-4 sm:px-6 py-2 sm:py-3 font-semibold transition-all duration-200 rounded-lg sm:rounded-xl text-sm sm:text-base flex items-center"
             style={{
-              background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+              background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
               color: "#000",
               boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
             }}
@@ -193,7 +193,7 @@ export function QuestRequirementStep({
             >
               <div
                 className="text-xl sm:text-2xl mb-2"
-                style={{ color: "#00ff88" }}
+                style={{ color: "#83EFAA" }}
               >
                 🎯
               </div>
@@ -214,7 +214,7 @@ export function QuestRequirementStep({
             >
               <div
                 className="text-xl sm:text-2xl mb-2"
-                style={{ color: "#00ffaa" }}
+                style={{ color: "#83EFAA" }}
               >
                 💡
               </div>
@@ -234,7 +234,7 @@ export function QuestRequirementStep({
             >
               <div
                 className="text-xl sm:text-2xl mb-2"
-                style={{ color: "#00ff55" }}
+                style={{ color: "#83EFAA" }}
               >
                 🤝
               </div>
@@ -337,7 +337,7 @@ export function QuestRequirementStep({
                       <div className="text-right">
                         <div
                           className="text-lg sm:text-xl font-bold"
-                          style={{ color: "#00ff88" }}
+                          style={{ color: "#83EFAA" }}
                         >
                           +{quest.rewardPoints}
                         </div>
@@ -351,7 +351,7 @@ export function QuestRequirementStep({
                         className="px-3 sm:px-6 py-2 sm:py-3 font-medium transition-all duration-200 rounded-lg sm:rounded-xl text-xs sm:text-sm flex items-center"
                         style={{
                           background:
-                            "linear-gradient(135deg, #00ff88, #00ffaa)",
+                            "linear-gradient(135deg, #83EFAA, #83EFAA)",
                           color: "#000",
                           boxShadow: "0 2px 8px rgba(0, 255, 136, 0.3)",
                         }}
@@ -413,7 +413,7 @@ export function QuestRequirementStep({
               backgroundColor: "rgba(17, 17, 17, 0.8)",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.color = "#00ff88";
+              e.currentTarget.style.color = "#83EFAA";
               e.currentTarget.style.borderColor = "rgba(0, 255, 136, 0.5)";
             }}
             onMouseLeave={(e) => {

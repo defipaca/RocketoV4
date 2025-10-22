@@ -263,13 +263,13 @@ export function ViewSubmissionsPage() {
 					<div
 						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 							opacity: 0.08,
 						}}></div>
 					<div
 						className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 							opacity: 0.06,
 							animationDelay: '1s',
 						}}></div>
@@ -287,7 +287,7 @@ export function ViewSubmissionsPage() {
 							onClick={() => navigate('/auth/signin')}
 							className='inline-flex items-center gap-2 px-6 py-3 font-bold transition-all duration-200 rounded-lg'
 							style={{
-								background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+								background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
 								color: '#000',
 								boxShadow: '0 2px 10px rgba(0, 255, 136, 0.3)',
 							}}
@@ -319,13 +319,13 @@ export function ViewSubmissionsPage() {
 					<div
 						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 							opacity: 0.08,
 						}}></div>
 					<div
 						className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 							opacity: 0.06,
 							animationDelay: '1s',
 						}}></div>
@@ -335,7 +335,7 @@ export function ViewSubmissionsPage() {
 					<div className='text-center'>
 						<div
 							className='w-12 h-12 mx-auto mb-4 border-4 rounded-full animate-spin border-t-transparent'
-							style={{ borderColor: '#00ff88' }}></div>
+							style={{ borderColor: '#83EFAA' }}></div>
 						<p className='text-gray-400'>Loading submissions...</p>
 					</div>
 				</div>
@@ -353,13 +353,13 @@ export function ViewSubmissionsPage() {
 					<div
 						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 							opacity: 0.08,
 						}}></div>
 					<div
 						className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 							opacity: 0.06,
 							animationDelay: '1s',
 						}}></div>
@@ -377,7 +377,7 @@ export function ViewSubmissionsPage() {
 							onClick={() => navigate('/startup')}
 							className='inline-flex items-center gap-2 px-6 py-3 font-bold transition-all duration-200 rounded-lg'
 							style={{
-								background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+								background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
 								color: '#000',
 								boxShadow: '0 2px 10px rgba(0, 255, 136, 0.3)',
 							}}
@@ -413,13 +413,13 @@ export function ViewSubmissionsPage() {
 				<div
 					className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 					style={{
-						background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+						background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 						opacity: 0.08,
 					}}></div>
 				<div
 					className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 					style={{
-						background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+						background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 						opacity: 0.06,
 						animationDelay: '1s',
 					}}></div>
@@ -432,7 +432,7 @@ export function ViewSubmissionsPage() {
 						onClick={() => navigate('/startup')}
 						className='inline-flex items-center px-4 py-2 mb-4 text-sm font-semibold transition-all duration-200 border rounded-lg group'
 						style={{
-							color: '#00ff88',
+							color: '#83EFAA',
 							borderColor: 'rgba(0, 255, 136, 0.3)',
 							backgroundColor: 'rgba(0, 255, 136, 0.05)',
 						}}
@@ -472,7 +472,7 @@ export function ViewSubmissionsPage() {
 									onClick={handleDownloadCSV}
 									className='inline-flex items-center gap-2 px-4 py-2 mt-3 text-sm font-semibold transition-all duration-200 border rounded-lg'
 									style={{
-										color: '#00ff88',
+										color: '#83EFAA',
 										borderColor: 'rgba(0, 255, 136, 0.3)',
 										backgroundColor: 'rgba(0, 255, 136, 0.05)',
 									}}
@@ -542,7 +542,7 @@ export function ViewSubmissionsPage() {
 							backdropFilter: 'blur(10px)',
 						}}>
 						<div className='flex items-center gap-3'>
-							<CheckCircle className='w-8 h-8' style={{ color: '#00ff88' }} />
+							<CheckCircle className='w-8 h-8' style={{ color: '#83EFAA' }} />
 							<div>
 								<div className='text-2xl font-bold text-white'>
 									{submissions.filter((s) => s.status === 'approved').length}
@@ -590,14 +590,14 @@ export function ViewSubmissionsPage() {
 								onClick={() => setSelectedTask(null)}
 								className='px-4 py-2 text-sm font-semibold transition-all duration-200 border rounded-lg'
 								style={{
-									color: selectedTask === null ? '#000' : '#00ff88',
+									color: selectedTask === null ? '#000' : '#83EFAA',
 									borderColor:
 										selectedTask === null
 											? 'transparent'
 											: 'rgba(0, 255, 136, 0.3)',
 									background:
 										selectedTask === null
-											? 'linear-gradient(135deg, #00ff88, #00ffaa)'
+											? 'linear-gradient(135deg, #83EFAA, #00ffaa)'
 											: 'rgba(0, 255, 136, 0.05)',
 								}}
 								onMouseEnter={(e) => {
@@ -629,12 +629,12 @@ export function ViewSubmissionsPage() {
 										onClick={() => setSelectedTask(task.id)}
 										className='px-4 py-2 text-sm font-semibold transition-all duration-200 border rounded-lg'
 										style={{
-											color: isSelected ? '#000' : '#00ff88',
+											color: isSelected ? '#000' : '#83EFAA',
 											borderColor: isSelected
 												? 'transparent'
 												: 'rgba(0, 255, 136, 0.3)',
 											background: isSelected
-												? 'linear-gradient(135deg, #00ff88, #00ffaa)'
+												? 'linear-gradient(135deg, #83EFAA, #00ffaa)'
 												: 'rgba(0, 255, 136, 0.05)',
 										}}
 										onMouseEnter={(e) => {

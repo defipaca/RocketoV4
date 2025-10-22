@@ -53,7 +53,7 @@ export default {
         neon: {
           cyan: "#00f5ff",
           pink: "#ff10f0",
-          green: "#00ff88",
+          green: "#83EFAA",
           purple: "#8b5cf6",
           orange: "#ff8c00",
         },
@@ -68,7 +68,7 @@ export default {
         },
         // Status colors
         success: {
-          500: "#00ff88",
+          500: "#83EFAA",
         },
         warning: {
           500: "#ff8c00",

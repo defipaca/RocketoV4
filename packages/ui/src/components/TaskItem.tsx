@@ -105,7 +105,7 @@ export function TaskItem({
       title.includes("server")
     ) {
       return {
-        url: "https://discord.gg/PhpqH2bh",
+        url: "https://discord.gg/qqsBY9n7Kb",
         platform: "Discord",
         icon: DiscordIcon,
       };
@@ -196,14 +196,14 @@ export function TaskItem({
     switch (task.type) {
       case "visit":
         return (
-          <ExternalLink className="h-5 w-5" style={{ color: "#00ff88" }} />
+          <ExternalLink className="h-5 w-5" style={{ color: "#83EFAA" }} />
         );
       case "signup":
-        return <CheckCircle className="h-5 w-5" style={{ color: "#00ffaa" }} />;
+        return <CheckCircle className="h-5 w-5" style={{ color: "#83EFAA" }} />;
       case "share":
-        return <CheckCircle className="h-5 w-5" style={{ color: "#00ff55" }} />;
+        return <CheckCircle className="h-5 w-5" style={{ color: "#83EFAA" }} />;
       default:
-        return <Award className="h-5 w-5" style={{ color: "#00ff88" }} />;
+        return <Award className="h-5 w-5" style={{ color: "#83EFAA" }} />;
     }
   };
 
@@ -256,13 +256,13 @@ export function TaskItem({
         } border-gray-600/30`}
         style={{
           borderLeftColor: isCompleted
-            ? "#00ff88"
+            ? "#83EFAA"
             : isPending
-            ? "#00ff88"
+            ? "#83EFAA"
             : isQuestFull
             ? "#ff0000"
             : canInteract
-            ? "#00ff88"
+            ? "#83EFAA"
             : "#6b7280",
           boxShadow: isCompleted
             ? "0 2px 10px rgba(0, 255, 136, 0.1)"
@@ -325,10 +325,10 @@ export function TaskItem({
                         borderColor: "rgba(0, 255, 136, 0.2)",
                       }}
                     >
-                      <Award className="h-4 w-4" style={{ color: "#00ff88" }} />
+                      <Award className="h-4 w-4" style={{ color: "#83EFAA" }} />
                       <span
                         className="font-semibold text-sm"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       >
                         {task.rewardPoints} points
                       </span>
@@ -387,11 +387,11 @@ export function TaskItem({
                     <div className="mb-3">
                       <h5
                         className="text-sm font-bold mb-2 flex items-center gap-2"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       >
                         <div
                           className="w-2 h-2 rounded-full animate-pulse"
-                          style={{ backgroundColor: "#00ff88" }}
+                          style={{ backgroundColor: "#83EFAA" }}
                         />
                         Action Required
                       </h5>
@@ -428,7 +428,7 @@ export function TaskItem({
                       <span className="inline-flex items-center gap-1">
                         <div
                           className="w-1 h-1 rounded-full"
-                          style={{ backgroundColor: "#00ff88" }}
+                          style={{ backgroundColor: "#83EFAA" }}
                         />
                         Complete the action, then return here to claim your{" "}
                         {task.rewardPoints} points!
@@ -450,11 +450,11 @@ export function TaskItem({
                     <div className="mb-3">
                       <h5
                         className="text-sm font-bold mb-2 flex items-center gap-2"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       >
                         <div
                           className="w-2 h-2 rounded-full"
-                          style={{ backgroundColor: "#00ff88" }}
+                          style={{ backgroundColor: "#83EFAA" }}
                         />
                         Task Instructions
                       </h5>
@@ -466,7 +466,7 @@ export function TaskItem({
                         <span className="inline-flex items-center gap-1">
                           <div
                             className="w-1 h-1 rounded-full"
-                            style={{ backgroundColor: "#00ff88" }}
+                            style={{ backgroundColor: "#83EFAA" }}
                           />
                           Look for clickable links in the instructions above, or
                           follow the steps manually
@@ -488,7 +488,7 @@ export function TaskItem({
                         className="w-full py-4 font-bold text-base flex items-center justify-center transition-all duration-200 rounded-lg"
                         style={{
                           background:
-                            "linear-gradient(135deg, #00ff88, #00ffaa)",
+                            "linear-gradient(135deg, #83EFAA, #83EFAA)",
                           color: "#000",
                           boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                         }}
@@ -512,7 +512,7 @@ export function TaskItem({
                     disabled={disabled}
                     className="w-full py-4 font-bold text-base flex items-center justify-center transition-all duration-200 border rounded-lg"
                     style={{
-                      color: disabled ? "#6b7280" : "#00ff88",
+                      color: disabled ? "#6b7280" : "#83EFAA",
                       borderColor: disabled
                         ? "rgba(107, 114, 128, 0.3)"
                         : "rgba(0, 255, 136, 0.3)",
@@ -555,16 +555,16 @@ export function TaskItem({
                       <div className="flex items-center gap-2">
                         <Zap
                           className="h-4 w-4 flex-shrink-0"
-                          style={{ color: "#00ff88" }}
+                          style={{ color: "#83EFAA" }}
                         />
-                        <p className="text-sm" style={{ color: "#00ff88" }}>
+                        <p className="text-sm" style={{ color: "#83EFAA" }}>
                           <strong>Quick Complete:</strong> Click if you've
                           already done this task.
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="h-4 w-4 flex-shrink-0"></div>
-                        <p className="text-sm" style={{ color: "#00ff88" }}>
+                        <p className="text-sm" style={{ color: "#83EFAA" }}>
                           <strong>Submit Proof:</strong> Upload evidence if
                           needed.
                         </p>
@@ -588,7 +588,7 @@ export function TaskItem({
                 <div className="flex items-center gap-3">
                   <div
                     className="h-5 w-5 rounded-full flex items-center justify-center animate-pulse"
-                    style={{ backgroundColor: "#00ff88" }}
+                    style={{ backgroundColor: "#83EFAA" }}
                   >
                     <span
                       className="text-xs font-bold"
@@ -597,7 +597,7 @@ export function TaskItem({
                       ✓
                     </span>
                   </div>
-                  <p className="text-sm" style={{ color: "#00ff88" }}>
+                  <p className="text-sm" style={{ color: "#83EFAA" }}>
                     <strong>QUEST COMPLETE!</strong> You've earned{" "}
                     <strong>+{task.rewardPoints} points</strong> - Level up your
                     adventure!
@@ -619,9 +619,9 @@ export function TaskItem({
                 <div className="flex items-center gap-3">
                   <CheckCircle
                     className="h-5 w-5"
-                    style={{ color: "#00ff88" }}
+                    style={{ color: "#83EFAA" }}
                   />
-                  <p className="text-sm" style={{ color: "#00ff88" }}>
+                  <p className="text-sm" style={{ color: "#83EFAA" }}>
                     <strong>Task completed!</strong> You earned{" "}
                     <strong>{task.rewardPoints} points</strong>!
                   </p>
@@ -645,8 +645,8 @@ export function TaskItem({
                     <div 
                       className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-3 shadow-lg border"
                       style={{
-                        background: "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
-                        borderColor: "#00ff88",
+                        background: "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
+                        borderColor: "#83EFAA",
                         boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                       }}
                     >
@@ -654,7 +654,7 @@ export function TaskItem({
                     </div>
                     <h3 
                       className="text-lg font-bold mb-2"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       Ready to Earn {task.rewardPoints} Points?
                     </h3>
@@ -668,8 +668,8 @@ export function TaskItem({
                       onClick={onSignUp}
                       className="px-8 py-4 font-bold text-base transition-all duration-300 transform hover:scale-105 border rounded-xl flex items-center justify-center text-gray-800 shadow-lg hover:shadow-xl"
                       style={{
-                        background: "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
-                        borderColor: "#00ff88",
+                        background: "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
+                        borderColor: "#83EFAA",
                         boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                       }}
                       onMouseEnter={(e) => {

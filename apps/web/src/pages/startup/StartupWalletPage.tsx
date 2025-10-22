@@ -112,14 +112,14 @@ export function StartupWalletPage() {
         <div
           className="absolute rounded-full -top-20 -right-20 w-40 h-40 sm:-top-40 sm:-right-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
             opacity: 0.08,
           }}
         ></div>
         <div
           className="absolute rounded-full -bottom-20 -left-20 w-40 h-40 sm:-bottom-40 sm:-left-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
             opacity: 0.06,
             animationDelay: "1s",
           }}
@@ -133,7 +133,7 @@ export function StartupWalletPage() {
             onClick={() => navigate("/startup")}
             className="inline-flex items-center px-3 py-2 sm:px-4 sm:py-2 text-sm font-semibold transition-all duration-200 border rounded-lg sm:rounded-xl"
             style={{
-              color: "#00ff88",
+              color: "#83EFAA",
               borderColor: "rgba(0, 255, 136, 0.3)",
               backgroundColor: "rgba(0, 255, 136, 0.05)",
             }}
@@ -157,7 +157,7 @@ export function StartupWalletPage() {
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-transparent bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text mb-3 sm:mb-4 flex items-center justify-center gap-2 sm:gap-3">
             <DollarSign
               className="h-6 w-6 sm:h-8 sm:w-8"
-              style={{ color: "#00ff88" }}
+              style={{ color: "#83EFAA" }}
             />
             Project Wallet
           </h1>
@@ -231,7 +231,7 @@ export function StartupWalletPage() {
                   <div>
                     <p
                       className="text-sm sm:text-base font-medium"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       Current Balance
                     </p>
@@ -251,7 +251,7 @@ export function StartupWalletPage() {
                   >
                     <DollarSign
                       className="h-5 w-5 sm:h-6 sm:w-6"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     />
                   </div>
                 </div>
@@ -288,7 +288,7 @@ export function StartupWalletPage() {
                     </p>
                     <p
                       className="text-xs sm:text-sm"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       total points
                     </p>
@@ -340,7 +340,7 @@ export function StartupWalletPage() {
                     </p>
                     <p
                       className="text-xs sm:text-sm"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       total campaigns
                     </p>

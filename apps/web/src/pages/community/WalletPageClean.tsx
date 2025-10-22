@@ -194,14 +194,14 @@ export function WalletPageClean() {
         <div
           className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.15,
           }}
         ></div>
         <div
           className="absolute rounded-full -top-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.12,
             animationDelay: "1s",
           }}
@@ -247,7 +247,7 @@ export function WalletPageClean() {
                   className="relative px-8 py-3 overflow-hidden font-semibold text-black transition-all duration-200 group rounded-xl hover:shadow-lg"
                   style={{
                     background:
-                      "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                      "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                     boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                   }}
                   onMouseEnter={(e) => {
@@ -269,7 +269,7 @@ export function WalletPageClean() {
                   className="relative px-8 py-3 overflow-hidden font-semibold text-white transition-all duration-200 border-2 group rounded-xl"
                   style={{
                     backgroundColor: "rgba(11, 11, 11, 0.8)",
-                    borderColor: "#00ff88",
+                    borderColor: "#83EFAA",
                     boxShadow: "0 2px 10px rgba(0, 255, 136, 0.2)",
                   }}
                   onMouseEnter={(e) => {
@@ -663,7 +663,7 @@ export function WalletPageClean() {
                                   style={{
                                     backgroundColor: "rgba(0, 255, 136, 0.1)",
                                     borderColor: "rgba(0, 255, 136, 0.3)",
-                                    color: "#00ff88",
+                                    color: "#83EFAA",
                                   }}
                                   onMouseEnter={(e) => {
                                     if (!e.currentTarget.disabled) {
@@ -691,7 +691,7 @@ export function WalletPageClean() {
                                   style={{
                                     backgroundColor: "rgba(0, 255, 136, 0.1)",
                                     borderColor: "rgba(0, 255, 136, 0.3)",
-                                    color: "#00ff88",
+                                    color: "#83EFAA",
                                   }}
                                   onMouseEnter={(e) => {
                                     e.currentTarget.style.backgroundColor =

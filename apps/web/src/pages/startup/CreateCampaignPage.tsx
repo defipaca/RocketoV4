@@ -469,7 +469,7 @@ export function CreateCampaignPage() {
               onClick={() => navigate("/startup")}
               className="inline-flex items-center px-4 py-2 mb-4 text-sm font-semibold transition-all duration-200 border rounded-lg whitespace-nowrap"
               style={{
-                color: "#00ff88",
+                color: "#83EFAA",
                 borderColor: "rgba(0, 255, 136, 0.3)",
                 backgroundColor: "rgba(0, 255, 136, 0.05)",
               }}
@@ -519,14 +519,14 @@ export function CreateCampaignPage() {
           <div
             className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.08,
             }}
           ></div>
           <div
             className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.06,
               animationDelay: "1s",
             }}
@@ -539,7 +539,7 @@ export function CreateCampaignPage() {
               onClick={() => navigate("/startup")}
               className="inline-flex items-center px-4 py-2 mb-4 text-sm font-semibold transition-all duration-200 border rounded-lg whitespace-nowrap"
               style={{
-                color: "#00ff88",
+                color: "#83EFAA",
                 borderColor: "rgba(0, 255, 136, 0.3)",
                 backgroundColor: "rgba(0, 255, 136, 0.05)",
               }}
@@ -568,7 +568,7 @@ export function CreateCampaignPage() {
             <div className="text-center">
               <div
                 className="w-12 h-12 mx-auto mb-4 border-4 rounded-full animate-spin border-t-transparent"
-                style={{ borderColor: "#00ff88" }}
+                style={{ borderColor: "#83EFAA" }}
               ></div>
               <p className="text-gray-400">
                 Verifying your quest completion status...
@@ -590,14 +590,14 @@ export function CreateCampaignPage() {
         <div
           className="absolute rounded-full -top-20 -right-20 w-40 h-40 sm:-top-40 sm:-right-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.08,
           }}
         ></div>
         <div
           className="absolute rounded-full -bottom-20 -left-20 w-40 h-40 sm:-bottom-40 sm:-left-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.06,
             animationDelay: "1s",
           }}
@@ -610,7 +610,7 @@ export function CreateCampaignPage() {
             onClick={() => navigate("/startup")}
             className="inline-flex items-center px-3 py-2 sm:px-4 sm:py-2 mb-3 sm:mb-4 text-sm font-semibold transition-all duration-200 border rounded-lg sm:rounded-xl"
             style={{
-              color: "#00ff88",
+              color: "#83EFAA",
               borderColor: "rgba(0, 255, 136, 0.3)",
               backgroundColor: "rgba(0, 255, 136, 0.05)",
             }}
@@ -647,12 +647,12 @@ export function CreateCampaignPage() {
                 <div className="flex items-start space-x-2 sm:space-x-3">
                   <CheckCircle
                     className="w-4 h-4 sm:w-5 sm:h-5 mt-0.5 flex-shrink-0"
-                    style={{ color: "#00ff88" }}
+                    style={{ color: "#83EFAA" }}
                   />
                   <div className="min-w-0 flex-1">
                     <p
                       className="font-medium text-sm sm:text-base"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       Quest requirement satisfied! You've completed{" "}
                       {questEligibility.questCompletion.completedQuestsCount}{" "}
@@ -704,7 +704,7 @@ export function CreateCampaignPage() {
                   {template.description}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-1 text-xs rounded" style={{ backgroundColor: "#00ff88", color: "#27272a" }}>
+                  <span className="px-2 py-1 text-xs rounded" style={{ backgroundColor: "#83EFAA", color: "#27272a" }}>
                     {template.rewardAmount} points
                   </span>
                   <span className="text-xs text-gray-500">
@@ -1036,7 +1036,7 @@ export function CreateCampaignPage() {
                       style={questData.rewardType === "points" ? {
                         borderColor: "rgba(0, 255, 136, 0.5)",
                         backgroundColor: "rgba(0, 255, 136, 0.1)",
-                        color: "#00ff88"
+                        color: "#83EFAA"
                       } : {}}
                     >
                       <div className="mb-1 sm:mb-2 text-xl sm:text-2xl">🎯</div>
@@ -1461,7 +1461,7 @@ export function CreateCampaignPage() {
                     style={questData.verification === "simple" ? {
                       borderColor: "rgba(0, 255, 136, 0.5)",
                       backgroundColor: "rgba(0, 255, 136, 0.1)",
-                      color: "#00ff88"
+                      color: "#83EFAA"
                     } : {}}
                   >
                     <div className="mb-2 text-xl">🤝</div>
@@ -1484,7 +1484,7 @@ export function CreateCampaignPage() {
                     style={questData.verification === "link" ? {
                       borderColor: "rgba(0, 255, 136, 0.5)",
                       backgroundColor: "rgba(0, 255, 136, 0.1)",
-                      color: "#00ff88"
+                      color: "#83EFAA"
                     } : {}}
                   >
                     <div className="mb-2 text-xl">🔗</div>
@@ -1509,7 +1509,7 @@ export function CreateCampaignPage() {
                     style={questData.verification === "screenshot" ? {
                       borderColor: "rgba(0, 255, 136, 0.5)",
                       backgroundColor: "rgba(0, 255, 136, 0.1)",
-                      color: "#00ff88"
+                      color: "#83EFAA"
                     } : {}}
                   >
                     <div className="mb-2 text-xl">📸</div>
@@ -1532,7 +1532,7 @@ export function CreateCampaignPage() {
                     style={questData.verification === "text" ? {
                       borderColor: "rgba(0, 255, 136, 0.5)",
                       backgroundColor: "rgba(0, 255, 136, 0.1)",
-                      color: "#00ff88"
+                      color: "#83EFAA"
                     } : {}}
                   >
                     <div className="mb-2 text-xl">📝</div>
@@ -1559,7 +1559,7 @@ export function CreateCampaignPage() {
                         {questData.title}
                       </h4>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-1 text-xs font-medium rounded" style={{ backgroundColor: "#00ff88", color: "#27272a" }}>
+                        <span className="px-2 py-1 text-xs font-medium rounded" style={{ backgroundColor: "#83EFAA", color: "#27272a" }}>
                           {questData.rewardAmount} points
                         </span>
                       </div>
@@ -1598,7 +1598,7 @@ export function CreateCampaignPage() {
                     backgroundColor: "rgba(17, 17, 17, 0.8)",
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.color = "#00ff88";
+                    e.currentTarget.style.color = "#83EFAA";
                     e.currentTarget.style.borderColor =
                       "rgba(0, 255, 136, 0.5)";
                   }}
@@ -1617,7 +1617,7 @@ export function CreateCampaignPage() {
                     background:
                       loading || !questData.title.trim()
                         ? "rgba(0, 255, 136, 0.5)"
-                        : "#00ff88",
+                        : "#83EFAA",
                     color: "#27272a",
                     boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                     cursor:

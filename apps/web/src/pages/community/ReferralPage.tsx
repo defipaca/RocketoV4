@@ -107,7 +107,7 @@ export function ReferralPage() {
 					<div
 						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 							opacity: 0.08,
 						}}></div>
 				</div>
@@ -117,7 +117,7 @@ export function ReferralPage() {
 						<div
 							className='flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full'
 							style={{
-								background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+								background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
 							}}>
 							<Gift className='w-8 h-8 text-black' />
 						</div>
@@ -131,7 +131,7 @@ export function ReferralPage() {
 							onClick={() => navigate('/auth/signin')}
 							className='inline-flex items-center gap-2 px-6 py-3 font-bold transition-all duration-200 rounded-lg'
 							style={{
-								background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+								background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
 								color: '#000',
 								boxShadow: '0 2px 10px rgba(0, 255, 136, 0.3)',
 							}}
@@ -164,13 +164,13 @@ export function ReferralPage() {
 					<div
 						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 							opacity: 0.08,
 						}}></div>
 					<div
 						className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 							opacity: 0.06,
 							animationDelay: '1s',
 						}}></div>
@@ -180,7 +180,7 @@ export function ReferralPage() {
 					<div className='text-center'>
 						<div
 							className='w-12 h-12 mx-auto mb-4 border-4 rounded-full animate-spin border-t-transparent'
-							style={{ borderColor: '#00ff88' }}></div>
+							style={{ borderColor: '#83EFAA' }}></div>
 						<p className='text-gray-400'>Loading your referral dashboard...</p>
 					</div>
 				</div>
@@ -201,13 +201,13 @@ export function ReferralPage() {
 						<div
 							className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 							style={{
-								background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+								background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 								opacity: 0.15,
 							}}></div>
 						<div
 							className='absolute rounded-full -top-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 							style={{
-								background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+								background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 								opacity: 0.12,
 								animationDelay: '1s',
 							}}></div>
@@ -220,7 +220,7 @@ export function ReferralPage() {
 								onClick={() => navigate('/community')}
 								className='inline-flex items-center px-4 py-2 mb-6 text-sm font-semibold transition-all duration-200 border rounded-lg group'
 								style={{
-									color: '#00ff88',
+									color: '#83EFAA',
 									borderColor: 'rgba(0, 255, 136, 0.3)',
 									backgroundColor: 'rgba(0, 255, 136, 0.05)',
 								}}
@@ -243,7 +243,7 @@ export function ReferralPage() {
 									<div
 										className='flex items-center justify-center w-12 h-12 rounded-xl'
 										style={{
-											background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+											background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
 										}}>
 										<Gift className='text-black w-7 h-7' />
 									</div>
@@ -266,7 +266,7 @@ export function ReferralPage() {
 											<div
 												className='mb-2 text-2xl font-bold text-white transition-colors duration-200 sm:text-3xl'
 												style={{
-													color: '#00ff88',
+													color: '#83EFAA',
 												}}>
 												{referralStats.successfulReferrals}
 											</div>
@@ -435,7 +435,7 @@ export function ReferralPage() {
 									<div
 										className='flex items-center justify-center w-12 h-12 rounded-xl'
 										style={{
-											background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+											background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
 										}}>
 										<TrendingUp className='w-6 h-6 text-black' />
 									</div>

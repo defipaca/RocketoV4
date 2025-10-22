@@ -57,14 +57,14 @@ export function SignInPage() {
         <div
           className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
             opacity: 0.12,
           }}
         ></div>
         <div
           className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
             opacity: 0.1,
             animationDelay: "1s",
           }}
@@ -167,13 +167,13 @@ export function SignInPage() {
                 <User
                   className="w-6 h-6 mx-auto mb-2"
                   style={{
-                    color: selectedRole === "community" ? "#00ff88" : "#9ca3af",
+                    color: selectedRole === "community" ? "#83EFAA" : "#9ca3af",
                   }}
                 />
                 <div
                   className="text-sm font-semibold"
                   style={{
-                    color: selectedRole === "community" ? "#00ff88" : "#e5e7eb",
+                    color: selectedRole === "community" ? "#83EFAA" : "#e5e7eb",
                   }}
                 >
                   Community Member
@@ -242,14 +242,14 @@ export function SignInPage() {
             appearance={{
               elements: {
                 formButtonPrimary: {
-                  background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+                  background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
                   color: "#000",
                   fontSize: "14px",
                   textTransform: "none",
                   fontWeight: "600",
                   boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                   "&:hover": {
-                    background: "linear-gradient(135deg, #00ffaa, #00ff88)",
+                    background: "linear-gradient(135deg, #00ffaa, #83EFAA)",
                     boxShadow: "0 4px 20px rgba(0, 255, 136, 0.5)",
                   },
                 },
@@ -264,8 +264,8 @@ export function SignInPage() {
                   borderColor: "rgba(60, 60, 60, 0.5)",
                   color: "#fff",
                   "&:focus": {
-                    borderColor: "#00ff88",
-                    boxShadow: "0 0 0 1px #00ff88",
+                    borderColor: "#83EFAA",
+                    boxShadow: "0 0 0 1px #83EFAA",
                   },
                 },
                 formFieldLabel: {
@@ -283,12 +283,12 @@ export function SignInPage() {
             <Link
               to="/auth/signup"
               className="font-semibold transition-colors duration-200"
-              style={{ color: "#00ff88" }}
+              style={{ color: "#83EFAA" }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.color = "#00ffaa";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.color = "#00ff88";
+                e.currentTarget.style.color = "#83EFAA";
               }}
             >
               Sign up

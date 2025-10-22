@@ -40,7 +40,7 @@
   /* Signature Neon Colors */
   --color-neon-cyan: #00f5ff;
   --color-neon-pink: #ff10f0;
-  --color-neon-green: #00ff88;
+  --color-neon-green: #83EFAA;
   --color-neon-purple: #8b5cf6;
   --color-neon-orange: #ff8c00;
 
@@ -53,7 +53,7 @@
   --color-dark-border-subtle: #1a1a1a;
 
   /* Status Colors */
-  --color-success-500: #00ff88;
+  --color-success-500: #83EFAA;
   --color-warning-500: #ff8c00;
   --color-error-500: #ff4757;
   --color-info-500: #0ea5e9;

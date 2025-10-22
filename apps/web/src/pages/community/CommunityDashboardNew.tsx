@@ -51,7 +51,7 @@ export function CommunityDashboardNew() {
         <div className="text-center">
           <div
             className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4"
-            style={{ borderColor: "#00ff88" }}
+            style={{ borderColor: "#83EFAA" }}
           ></div>
           <p className="text-gray-400">Loading...</p>
         </div>
@@ -75,7 +75,7 @@ export function CommunityDashboardNew() {
             onClick={() => navigate("/auth/signin")}
             className="px-8 py-3 rounded-xl font-semibold transition-all duration-200"
             style={{
-              background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+              background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
               color: "#000",
               boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
             }}
@@ -96,7 +96,7 @@ export function CommunityDashboardNew() {
         <div className="text-center">
           <div
             className="animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4"
-            style={{ borderColor: "#00ff88" }}
+            style={{ borderColor: "#83EFAA" }}
           ></div>
           <p className="text-gray-400">Loading...</p>
         </div>
@@ -114,14 +114,14 @@ export function CommunityDashboardNew() {
         <div
           className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
             opacity: 0.08,
           }}
         ></div>
         <div
           className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
             opacity: 0.06,
             animationDelay: "1s",
           }}
@@ -149,7 +149,7 @@ export function CommunityDashboardNew() {
                 onClick={() => navigate("/community/referrals")}
                 className="px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all duration-200 text-sm sm:text-base w-full sm:w-auto"
                 style={{
-                  background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+                  background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
                   color: "#000",
                   boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                 }}
@@ -200,7 +200,7 @@ export function CommunityDashboardNew() {
             >
               <Search
                 className="h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12 mx-auto mb-3 sm:mb-4 transition-transform group-hover:scale-110"
-                style={{ color: "#00ff88" }}
+                style={{ color: "#83EFAA" }}
               />
               <h3 className="text-lg sm:text-xl font-bold text-white mb-2 text-center">
                 Explore Quests
@@ -210,7 +210,7 @@ export function CommunityDashboardNew() {
               </p>
               <div
                 className="flex items-center justify-center transition-colors"
-                style={{ color: "#00ff88" }}
+                style={{ color: "#83EFAA" }}
               >
                 <span className="mr-1 sm:mr-2 text-xs sm:text-sm font-semibold">
                   <span className="hidden sm:inline">Start Exploring</span>
@@ -341,7 +341,7 @@ export function CommunityDashboardNew() {
             >
               <Share2
                 className="h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12 mx-auto mb-3 sm:mb-4 transition-transform group-hover:scale-110"
-                style={{ color: "#00ff88" }}
+                style={{ color: "#83EFAA" }}
               />
               <h3 className="text-lg sm:text-xl font-bold text-white mb-2 text-center">
                 Refer Friends
@@ -351,7 +351,7 @@ export function CommunityDashboardNew() {
               </p>
               <div
                 className="flex items-center justify-center transition-colors"
-                style={{ color: "#00ff88" }}
+                style={{ color: "#83EFAA" }}
               >
                 <span className="mr-1 sm:mr-2 text-xs sm:text-sm font-semibold">
                   <span className="hidden sm:inline">Start Referring</span>
@@ -380,7 +380,7 @@ export function CommunityDashboardNew() {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = "rgba(0, 255, 136, 0.5)";
-                e.currentTarget.style.color = "#00ff88";
+                e.currentTarget.style.color = "#83EFAA";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = "rgba(60, 60, 60, 0.5)";
@@ -429,7 +429,7 @@ export function CommunityDashboardNew() {
                       </h3>
                       <div
                         className="flex items-center gap-1 flex-shrink-0"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       >
                         <Trophy className="h-3 w-3 sm:h-4 sm:w-4" />
                         <span className="font-bold text-sm sm:text-base">
@@ -450,7 +450,7 @@ export function CommunityDashboardNew() {
                       </div>
                       <div
                         className="text-xs sm:text-sm font-semibold group-hover:text-emerald-300 transition-colors"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       >
                         <span className="hidden sm:inline">Join Quest →</span>
                         <span className="sm:hidden">Join →</span>
@@ -487,7 +487,7 @@ export function CommunityDashboardNew() {
           >
             <Sparkles
               className="h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-3 sm:mb-4"
-              style={{ color: "#00ff88" }}
+              style={{ color: "#83EFAA" }}
             />
             <h3 className="text-xl sm:text-2xl font-bold text-white mb-3 sm:mb-4">
               Ready to Start Your Journey?
@@ -503,7 +503,7 @@ export function CommunityDashboardNew() {
                 }}
                 className="px-6 py-2.5 sm:px-8 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all duration-200 inline-flex items-center justify-center text-sm sm:text-base"
                 style={{
-                  background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+                  background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
                   color: "#000",
                   boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                 }}
@@ -532,7 +532,7 @@ export function CommunityDashboardNew() {
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.borderColor = "rgba(0, 255, 136, 0.5)";
-                  e.currentTarget.style.color = "#00ff88";
+                  e.currentTarget.style.color = "#83EFAA";
                   e.currentTarget.style.transform = "translateY(-2px)";
                 }}
                 onMouseLeave={(e) => {

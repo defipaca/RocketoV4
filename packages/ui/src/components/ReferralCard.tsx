@@ -143,7 +143,7 @@ Join the community:`;
 					<div
 						className='flex items-center justify-center w-12 h-12 rounded-xl'
 						style={{
-							background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+							background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 						}}>
 						<Share2 className='w-6 h-6 text-black' />
 					</div>
@@ -246,7 +246,7 @@ Join the community:`;
 						onClick={() => copyToClipboard(referralUrl)}
 						className='flex items-center justify-center w-full gap-2 px-4 py-3 text-sm font-semibold text-black transition-all duration-200 rounded-lg'
 						style={{
-							background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+							background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 							boxShadow: '0 2px 10px rgba(0, 255, 136, 0.3)',
 						}}
 						onMouseEnter={(e) => {
@@ -286,7 +286,7 @@ Join the community:`;
 							<span
 								className='flex items-center justify-center w-8 h-8 text-sm font-bold text-black rounded-full'
 								style={{
-									background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+									background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 								}}>
 								1
 							</span>
@@ -296,7 +296,7 @@ Join the community:`;
 							<span
 								className='flex items-center justify-center w-8 h-8 text-sm font-bold text-black rounded-full'
 								style={{
-									background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+									background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 								}}>
 								2
 							</span>
@@ -306,7 +306,7 @@ Join the community:`;
 							<span
 								className='flex items-center justify-center w-8 h-8 text-sm font-bold text-black rounded-full'
 								style={{
-									background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+									background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 								}}>
 								3
 							</span>

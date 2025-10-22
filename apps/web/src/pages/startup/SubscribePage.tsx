@@ -172,7 +172,7 @@ export function SubscribePage() {
 					onClick={() => navigate('/startup')}
 					className='inline-flex items-center px-4 py-2 mb-6 text-sm font-semibold transition-all duration-200 border rounded-lg group'
 					style={{
-						color: '#00ff88',
+						color: '#83EFAA',
 						borderColor: 'rgba(0, 255, 136, 0.3)',
 						backgroundColor: 'rgba(0, 255, 136, 0.05)',
 					}}
@@ -199,7 +199,7 @@ export function SubscribePage() {
 					}}>
 					<div className='text-center'>
 						<div className='flex items-center justify-center mb-3'>
-							<Rocket className='w-10 h-10' style={{ color: '#00ffaa' }} />
+							<Rocket className='w-10 h-10' style={{ color: '#83EFAA' }} />
 						</div>
 						<h2 className='mb-2 text-xl font-bold text-transparent bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text'>
 							Beta Launch - Early Access
@@ -208,7 +208,7 @@ export function SubscribePage() {
 							We're in beta mode! All features are currently available to
 							everyone.
 							<br />
-							<span className='font-semibold' style={{ color: '#00ffaa' }}>
+							<span className='font-semibold' style={{ color: '#83EFAA' }}>
 								Premium benefits will be activated after beta testing.
 							</span>
 						</p>
@@ -219,7 +219,7 @@ export function SubscribePage() {
 								borderColor: 'rgba(0, 255, 136, 0.2)',
 							}}>
 							<p className='mb-2 text-gray-300'>
-								<strong style={{ color: '#00ffaa' }}>
+								<strong style={{ color: '#83EFAA' }}>
 									What happens when you subscribe:
 								</strong>
 							</p>
@@ -227,7 +227,7 @@ export function SubscribePage() {
 								<li className='flex items-center gap-2'>
 									<CheckCircle
 										className='w-4 h-4'
-										style={{ color: '#00ff88' }}
+										style={{ color: '#83EFAA' }}
 									/>
 									<span className='text-gray-300'>
 										Secure your beta pricing (locked-in for life)
@@ -236,7 +236,7 @@ export function SubscribePage() {
 								<li className='flex items-center gap-2'>
 									<CheckCircle
 										className='w-4 h-4'
-										style={{ color: '#00ff88' }}
+										style={{ color: '#83EFAA' }}
 									/>
 									<span className='text-gray-300'>
 										Get priority access to new features
@@ -245,7 +245,7 @@ export function SubscribePage() {
 								<li className='flex items-center gap-2'>
 									<CheckCircle
 										className='w-4 h-4'
-										style={{ color: '#00ff88' }}
+										style={{ color: '#83EFAA' }}
 									/>
 									<span className='text-gray-300'>
 										Join the exclusive OG community
@@ -349,7 +349,7 @@ export function SubscribePage() {
 										<div
 											className='flex items-center gap-2 px-4 py-1 rounded-full'
 											style={{
-												background: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+												background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 												color: '#000',
 											}}>
 											<Crown className='w-4 h-4' />
@@ -376,7 +376,7 @@ export function SubscribePage() {
 												</span>
 												<span
 													className='ml-2 text-sm font-bold'
-													style={{ color: '#00ffaa' }}>
+													style={{ color: '#83EFAA' }}>
 													67% OFF
 												</span>
 											</div>
@@ -404,7 +404,7 @@ export function SubscribePage() {
 											<li key={index} className='flex items-center gap-3'>
 												<CheckCircle
 													className='flex-shrink-0 w-5 h-5'
-													style={{ color: '#00ffaa' }}
+													style={{ color: '#83EFAA' }}
 												/>
 												<span className='text-sm text-gray-300'>{feature}</span>
 											</li>
@@ -421,7 +421,7 @@ export function SubscribePage() {
 													!startupId || plan.slotsLeft <= 0
 														? 'rgba(100, 100, 100, 0.5)'
 														: plan.popular
-														? 'linear-gradient(135deg, #00ff88, #00ffaa)'
+														? 'linear-gradient(135deg, #83EFAA, #83EFAA)'
 														: 'linear-gradient(135deg, #0066ff, #0088ff)',
 												color:
 													!startupId || plan.slotsLeft <= 0 ? '#666' : '#000',
@@ -461,7 +461,7 @@ export function SubscribePage() {
 											<div className='mt-4 text-center'>
 												<div
 													className='flex items-center justify-center gap-2 text-sm'
-													style={{ color: '#00ffaa' }}>
+													style={{ color: '#83EFAA' }}>
 													<Star className='w-4 h-4' />
 													<span>Limited time beta pricing</span>
 												</div>
@@ -476,11 +476,11 @@ export function SubscribePage() {
 
 				<div className='mt-8 text-sm text-center text-gray-400'>
 					<div className='flex items-center justify-center gap-2 mb-2'>
-						<Lock className='w-4 h-4' style={{ color: '#00ffaa' }} />
+						<Lock className='w-4 h-4' style={{ color: '#83EFAA' }} />
 						<p>Secure payment powered by Stripe</p>
 					</div>
 					<div className='flex items-center justify-center gap-2'>
-						<Shield className='w-4 h-4' style={{ color: '#00ffaa' }} />
+						<Shield className='w-4 h-4' style={{ color: '#83EFAA' }} />
 						<p>All plans include our 30-day money-back guarantee</p>
 					</div>
 				</div>

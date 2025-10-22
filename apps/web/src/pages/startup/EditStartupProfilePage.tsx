@@ -164,13 +164,13 @@ export function EditStartupProfilePage() {
 					<div
 						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 							opacity: 0.08,
 						}}></div>
 					<div
 						className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 							opacity: 0.06,
 							animationDelay: '1s',
 						}}></div>
@@ -180,7 +180,7 @@ export function EditStartupProfilePage() {
 					<div className='text-center'>
 						<div
 							className='w-12 h-12 mx-auto mb-4 border-4 rounded-full animate-spin border-t-transparent'
-							style={{ borderColor: '#00ff88' }}></div>
+							style={{ borderColor: '#83EFAA' }}></div>
 						<p className='text-gray-400'>Loading profile...</p>
 					</div>
 				</div>
@@ -197,13 +197,13 @@ export function EditStartupProfilePage() {
 				<div
 					className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 					style={{
-						background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+						background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 						opacity: 0.08,
 					}}></div>
 				<div
 					className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 					style={{
-						background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+						background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 						opacity: 0.06,
 						animationDelay: '1s',
 					}}></div>
@@ -216,7 +216,7 @@ export function EditStartupProfilePage() {
 						onClick={() => navigate('/startup')}
 						className='inline-flex items-center px-4 py-2 mb-6 text-sm font-semibold transition-all duration-200 border rounded-lg'
 						style={{
-							color: '#00ff88',
+							color: '#83EFAA',
 							borderColor: 'rgba(0, 255, 136, 0.3)',
 							backgroundColor: 'rgba(0, 255, 136, 0.05)',
 						}}
@@ -359,7 +359,7 @@ export function EditStartupProfilePage() {
 										backgroundColor: 'rgba(17, 17, 17, 0.8)',
 									}}
 									onMouseEnter={(e) => {
-										e.currentTarget.style.color = '#00ff88';
+										e.currentTarget.style.color = '#83EFAA';
 										e.currentTarget.style.borderColor =
 											'rgba(0, 255, 136, 0.5)';
 									}}
@@ -376,7 +376,7 @@ export function EditStartupProfilePage() {
 									style={{
 										background: saving
 											? 'rgba(0, 255, 136, 0.5)'
-											: 'linear-gradient(135deg, #00ff88, #00ffaa)',
+											: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
 										color: '#000',
 										boxShadow: '0 2px 10px rgba(0, 255, 136, 0.3)',
 										cursor: saving ? 'not-allowed' : 'pointer',

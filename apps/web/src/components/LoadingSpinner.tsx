@@ -40,7 +40,7 @@ export function LoadingSpinner({
 						<div
 							className='absolute inset-0 rounded-full blur-2xl animate-pulse'
 							style={{
-								background: 'linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)',
+								background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
 								opacity: 0.2,
 							}}></div>
 
@@ -48,7 +48,7 @@ export function LoadingSpinner({
 						<div
 							className='absolute inset-0 border-4 border-transparent rounded-full animate-spin'
 							style={{
-								borderTopColor: '#00ff88',
+								borderTopColor: '#83EFAA',
 								borderRightColor: '#00ffaa',
 								boxShadow: '0 0 20px rgba(0, 255, 136, 0.4)',
 							}}></div>
@@ -76,7 +76,7 @@ export function LoadingSpinner({
 							<Rocket
 								className={`${rocketSizes[size]}`}
 								style={{
-									color: '#00ff88',
+									color: '#83EFAA',
 									filter: 'drop-shadow(0 0 12px rgba(0, 255, 136, 0.8))',
 									animation: 'rocketFloat 2s ease-in-out infinite',
 								}}
@@ -90,7 +90,7 @@ export function LoadingSpinner({
 					<p
 						className='text-base font-semibold animate-pulse'
 						style={{
-							background: 'linear-gradient(90deg, #00ff88, #22d3ee, #60a5fa)',
+							background: 'linear-gradient(90deg, #83EFAA, #22d3ee, #60a5fa)',
 							WebkitBackgroundClip: 'text',
 							WebkitTextFillColor: 'transparent',
 							backgroundClip: 'text',
@@ -103,7 +103,7 @@ export function LoadingSpinner({
 						<div
 							className='w-2 h-2 rounded-full animate-bounce'
 							style={{
-								backgroundColor: '#00ff88',
+								backgroundColor: '#83EFAA',
 								boxShadow: '0 0 8px rgba(0, 255, 136, 0.6)',
 								animationDelay: '0ms',
 							}}></div>
@@ -128,21 +128,21 @@ export function LoadingSpinner({
 						className='inline-flex items-center gap-2 px-4 py-2 mt-4 border rounded-full backdrop-blur-sm'
 						style={{
 							backgroundColor: 'rgba(11, 11, 11, 0.8)',
-							borderColor: '#00ff88',
+							borderColor: '#83EFAA',
 							boxShadow: '0 0 15px rgba(0, 255, 136, 0.2)',
 						}}>
 						<div
 							className='w-2 h-2 rounded-full animate-pulse'
 							style={{
-								backgroundColor: '#00ff88',
-								boxShadow: '0 0 10px #00ff88',
+								backgroundColor: '#83EFAA',
+								boxShadow: '0 0 10px #83EFAA',
 							}}></div>
 						<span
 							className='text-xs font-semibold'
-							style={{ color: '#00ff88' }}>
+							style={{ color: '#83EFAA' }}>
 							LOADING
 						</span>
-						<TrendingUp className='w-3 h-3' style={{ color: '#00ff88' }} />
+						<TrendingUp className='w-3 h-3' style={{ color: '#83EFAA' }} />
 					</div>
 				</div>
 

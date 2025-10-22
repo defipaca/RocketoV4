@@ -558,7 +558,7 @@ export function HomePage() {
                   </span>
                   <TrendingUp
                     className="w-4 h-4"
-                    style={{ color: "#00ff88" }}
+                    style={{ color: "#83EFAA" }}
                   />
                 </div>
               </div>
@@ -602,7 +602,7 @@ export function HomePage() {
                   className="relative px-10 py-4 overflow-hidden font-semibold text-black transition-all duration-200 group rounded-xl hover:shadow-lg"
                   style={{
                     background:
-                      "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                      "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                     boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                   }}
                   onMouseEnter={(e) => {
@@ -625,7 +625,7 @@ export function HomePage() {
                   className="relative px-10 py-4 overflow-hidden font-semibold text-white transition-all duration-200 border-2 group rounded-xl"
                   style={{
                     backgroundColor: "rgba(11, 11, 11, 0.8)",
-                    borderColor: "#00ff88",
+                    borderColor: "#83EFAA",
                     boxShadow: "0 2px 10px rgba(0, 255, 136, 0.2)",
                   }}
                   onMouseEnter={(e) => {
@@ -654,7 +654,7 @@ export function HomePage() {
                     <div
                       className="mb-2 text-2xl font-bold text-white transition-colors duration-200 sm:text-3xl"
                       style={{
-                        color: "#00ff88",
+                        color: "#83EFAA",
                       }}
                     >
                       {Math.max(47, stats.totalMembers).toLocaleString()}
@@ -668,7 +668,7 @@ export function HomePage() {
                     <div
                       className="mb-2 text-2xl font-bold text-white transition-colors duration-200 sm:text-3xl"
                       style={{
-                        color: "#00ffaa",
+                        color: "#83EFAA",
                       }}
                     >
                       {Math.max(3, stats.activeCampaigns)}
@@ -682,7 +682,7 @@ export function HomePage() {
                     <div
                       className="mb-2 text-2xl font-bold text-white transition-colors duration-200 sm:text-3xl"
                       style={{
-                        color: "#00ff55",
+                        color: "#83EFAA",
                       }}
                     >
                       {Math.max(12700, stats.totalRewardsPaid).toLocaleString()}
@@ -816,7 +816,7 @@ export function HomePage() {
                 style={{
                   background:
                     "linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 255, 170, 0.08))",
-                  color: "#00ff88",
+                  color: "#83EFAA",
                   border: "2px solid rgba(0, 255, 136, 0.3)",
                   borderRadius: "12px",
                   boxShadow: "0 4px 16px rgba(0, 255, 136, 0.15)",
@@ -1348,7 +1348,7 @@ export function HomePage() {
                 style={{
                   backgroundColor: "rgba(0, 255, 136, 0.05)",
                   borderColor: "rgba(0, 255, 136, 0.2)",
-                  color: "#00ff88",
+                  color: "#83EFAA",
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.backgroundColor =

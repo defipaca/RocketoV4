@@ -137,14 +137,14 @@ export function WalletPage() {
           <div
             className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.08,
             }}
           ></div>
           <div
             className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.06,
               animationDelay: "1s",
             }}
@@ -155,7 +155,7 @@ export function WalletPage() {
           <div className="text-center">
             <div
               className="w-12 h-12 mx-auto mb-4 border-4 rounded-full animate-spin border-t-transparent"
-              style={{ borderColor: "#00ff88" }}
+              style={{ borderColor: "#83EFAA" }}
             ></div>
             <p className="text-gray-400">Loading your wallet...</p>
           </div>
@@ -286,14 +286,14 @@ export function WalletPage() {
         <div
           className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.08,
           }}
         ></div>
         <div
           className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.06,
             animationDelay: "1s",
           }}
@@ -303,7 +303,7 @@ export function WalletPage() {
       <div className="relative z-10 max-w-6xl mx-auto">
         <div className="mb-8">
           <h1 className="flex items-center gap-3 mb-4 text-3xl font-black text-transparent lg:text-4xl bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text">
-            <Coins className="w-8 h-8" style={{ color: "#00ffaa" }} />
+            <Coins className="w-8 h-8" style={{ color: "#83EFAA" }} />
             {user ? "My Points" : "Available Rewards"}
           </h1>
           <p className="text-gray-300 text-lg">
@@ -374,7 +374,7 @@ export function WalletPage() {
                       <div className="font-bold text-white text-lg flex items-center gap-2">
                         <Target
                           className="w-5 h-5"
-                          style={{ color: "#00ffaa" }}
+                          style={{ color: "#83EFAA" }}
                         />
                         {user.email.split("@")[0]}
                       </div>
@@ -664,7 +664,7 @@ export function WalletPage() {
                   </div>
                   <div>
                     <h3 className="text-2xl font-bold text-white flex items-center gap-2">
-                      <Gift className="w-6 h-6" style={{ color: "#00ffaa" }} />
+                      <Gift className="w-6 h-6" style={{ color: "#83EFAA" }} />
                       Growth Arcade Store
                     </h3>
                     <p className="text-accent-300 text-sm">

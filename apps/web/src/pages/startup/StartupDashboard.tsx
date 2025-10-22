@@ -140,7 +140,7 @@ function CampaignCard({
             <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm">
               <div
                 className="flex items-center gap-1"
-                style={{ color: "#00ffaa" }}
+                style={{ color: "#83EFAA" }}
               >
                 <Users className="w-3 h-3 sm:w-4 sm:h-4" />
                 {loadingStats ? "..." : campaignStats.totalParticipants}{" "}
@@ -149,7 +149,7 @@ function CampaignCard({
               </div>
               <div
                 className="flex items-center gap-1"
-                style={{ color: "#00ff88" }}
+                style={{ color: "#83EFAA" }}
               >
                 <Award className="w-3 h-3 sm:w-4 sm:h-4" />
                 {loadingStats ? "..." : campaignStats.totalSubmissions}{" "}
@@ -158,7 +158,7 @@ function CampaignCard({
               </div>
               <div
                 className="flex items-center gap-1"
-                style={{ color: "#00ff88" }}
+                style={{ color: "#83EFAA" }}
               >
                 <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
                 {loadingStats ? "..." : campaignStats.approvedSubmissions}{" "}
@@ -195,7 +195,7 @@ function CampaignCard({
               onClick={onViewSubmissions}
               className="inline-flex items-center justify-center px-3 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 border rounded-lg sm:rounded-xl"
               style={{
-                color: "#00ffaa",
+                color: "#83EFAA",
                 borderColor: "rgba(0, 255, 170, 0.3)",
                 backgroundColor: "rgba(0, 255, 170, 0.05)",
               }}
@@ -224,7 +224,7 @@ function CampaignCard({
                 onClick={onDownloadEmails}
                 className="inline-flex items-center justify-center px-3 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 border rounded-lg sm:rounded-xl"
                 style={{
-                  color: "#00ff55",
+                  color: "#83EFAA",
                   borderColor: "rgba(0, 255, 85, 0.3)",
                   backgroundColor: "rgba(0, 255, 85, 0.05)",
                 }}
@@ -254,7 +254,7 @@ function CampaignCard({
               onClick={onPublish}
               className="inline-flex items-center justify-center px-3 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 rounded-lg sm:rounded-xl"
               style={{
-                background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+                background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                 color: "#000",
                 boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
               }}
@@ -543,7 +543,7 @@ export function StartupDashboard() {
         <div className="text-center">
           <div
             className="w-12 h-12 mx-auto mb-4 border-4 rounded-full animate-spin border-t-transparent"
-            style={{ borderColor: "#00ff88" }}
+            style={{ borderColor: "#83EFAA" }}
           ></div>
           <p className="text-gray-400">Loading dashboard...</p>
         </div>
@@ -562,14 +562,14 @@ export function StartupDashboard() {
           <div
             className="absolute rounded-full -top-20 -right-20 w-40 h-40 sm:-top-40 sm:-right-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.08,
             }}
           ></div>
           <div
             className="absolute rounded-full -bottom-20 -left-20 w-40 h-40 sm:-bottom-40 sm:-left-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.06,
               animationDelay: "1s",
             }}
@@ -579,7 +579,7 @@ export function StartupDashboard() {
         <div className="relative z-10 text-center">
           <Building
             className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 sm:mb-6"
-            style={{ color: "#00ff88" }}
+            style={{ color: "#83EFAA" }}
           />
           <div className="max-w-3xl mx-auto">
             <h1 className="mb-3 sm:mb-4 text-2xl sm:text-3xl lg:text-4xl font-bold">
@@ -602,7 +602,7 @@ export function StartupDashboard() {
                 <div className="min-w-0 flex-1">
                   <div
                     className="flex items-center gap-2 mb-1 font-bold"
-                    style={{ color: "#00ff88" }}
+                    style={{ color: "#83EFAA" }}
                   >
                     <Rocket className="w-4 h-4 sm:w-5 sm:h-5" />
                     <span className="text-sm sm:text-base">Beta Access</span>
@@ -618,7 +618,7 @@ export function StartupDashboard() {
                     }
                     className="px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold transition-all duration-200 border rounded-lg sm:rounded-xl w-full sm:w-auto"
                     style={{
-                      color: "#00ff88",
+                      color: "#83EFAA",
                       borderColor: "rgba(0, 255, 136, 0.5)",
                       backgroundColor: "rgba(0, 255, 136, 0.05)",
                     }}
@@ -677,7 +677,7 @@ export function StartupDashboard() {
               onClick={() => navigate("/startup/profile")}
               className="px-6 py-3 sm:px-8 sm:py-4 text-base sm:text-lg font-semibold transition-all duration-200 rounded-lg sm:rounded-xl w-full sm:w-auto"
               style={{
-                background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+                background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                 color: "#000",
                 boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
               }}
@@ -699,21 +699,21 @@ export function StartupDashboard() {
               <div className="flex items-center gap-2">
                 <div
                   className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full"
-                  style={{ backgroundColor: "#00ff88" }}
+                  style={{ backgroundColor: "#83EFAA" }}
                 ></div>
                 <span>2 min setup</span>
               </div>
               <div className="flex items-center gap-2">
                 <div
                   className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full"
-                  style={{ backgroundColor: "#00ffaa" }}
+                  style={{ backgroundColor: "#83EFAA" }}
                 ></div>
                 <span>Instant approval</span>
               </div>
               <div className="flex items-center gap-2">
                 <div
                   className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full"
-                  style={{ backgroundColor: "#00ff55" }}
+                  style={{ backgroundColor: "#83EFAA" }}
                 ></div>
                 <span>Users in 24h</span>
               </div>
@@ -734,14 +734,14 @@ export function StartupDashboard() {
         <div
           className="absolute rounded-full -top-20 -right-20 w-40 h-40 sm:-top-40 sm:-right-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.08,
           }}
         ></div>
         <div
           className="absolute rounded-full -bottom-20 -left-20 w-40 h-40 sm:-bottom-40 sm:-left-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.06,
             animationDelay: "1s",
           }}
@@ -764,7 +764,7 @@ export function StartupDashboard() {
                 <div className="flex items-center justify-center mb-4">
                   <PartyPopper
                     className="w-16 h-16"
-                    style={{ color: "#00ff88" }}
+                    style={{ color: "#83EFAA" }}
                   />
                 </div>
                 <h2 className="mb-3 text-2xl font-bold text-white">
@@ -787,14 +787,14 @@ export function StartupDashboard() {
                     <li className="flex items-center gap-2">
                       <CheckCircle
                         className="w-4 h-4"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       />
                       <span>Your payment has been processed</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle
                         className="w-4 h-4"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       />
                       <span>
                         You've secured beta pricing (locked-in for life)
@@ -803,7 +803,7 @@ export function StartupDashboard() {
                     <li className="flex items-center gap-2">
                       <CheckCircle
                         className="w-4 h-4"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       />
                       <span>You'll get priority access to new features</span>
                     </li>
@@ -819,7 +819,7 @@ export function StartupDashboard() {
                   onClick={() => setShowSuccessMessage(false)}
                   className="px-6 py-2 font-semibold transition-all duration-200 rounded-xl"
                   style={{
-                    background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+                    background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                     color: "#000",
                     boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                   }}
@@ -845,7 +845,7 @@ export function StartupDashboard() {
               onClick={() => navigate("/startup/wallet")}
               className="inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2 font-semibold transition-all duration-200 border rounded-lg sm:rounded-xl text-sm sm:text-base"
               style={{
-                color: "#00ff88",
+                color: "#83EFAA",
                 borderColor: "rgba(0, 255, 136, 0.3)",
                 backgroundColor: "rgba(0, 255, 136, 0.05)",
               }}
@@ -867,7 +867,7 @@ export function StartupDashboard() {
               onClick={() => navigate("/startup/campaigns/new")}
               className="inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2 font-semibold transition-all duration-200 rounded-lg sm:rounded-xl text-sm sm:text-base"
               style={{
-                background: "linear-gradient(135deg, #00ff88, #00ffaa)",
+                background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                 color: "#000",
                 boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
               }}
@@ -902,7 +902,7 @@ export function StartupDashboard() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
               <h2
                 className="text-lg sm:text-xl font-semibold"
-                style={{ color: "#00ffaa" }}
+                style={{ color: "#83EFAA" }}
               >
                 Project Profile
               </h2>
@@ -918,7 +918,7 @@ export function StartupDashboard() {
                         : "rgba(251, 191, 36, 0.1)",
                     color:
                       startup.status === "verified"
-                        ? "#00ff88"
+                        ? "#83EFAA"
                         : startup.status === "rejected"
                         ? "#ef4444"
                         : "#fbbf24",
@@ -937,7 +937,7 @@ export function StartupDashboard() {
                   onClick={() => navigate("/startup/profile/edit")}
                   className="px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold transition-all duration-200 border rounded-lg w-full xs:w-auto"
                   style={{
-                    color: "#00ff88",
+                    color: "#83EFAA",
                     borderColor: "rgba(0, 255, 136, 0.3)",
                     backgroundColor: "rgba(0, 255, 136, 0.05)",
                   }}
@@ -977,7 +977,7 @@ export function StartupDashboard() {
                 ) : (
                   <Building
                     className="w-5 h-5 sm:w-6 sm:h-6"
-                    style={{ color: "#00ff88" }}
+                    style={{ color: "#83EFAA" }}
                   />
                 )}
               </div>
@@ -991,12 +991,12 @@ export function StartupDashboard() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs sm:text-sm transition-colors duration-200 truncate block"
-                    style={{ color: "#00ffaa" }}
+                    style={{ color: "#83EFAA" }}
                     onMouseEnter={(e) =>
-                      (e.currentTarget.style.color = "#00ff55")
+                      (e.currentTarget.style.color = "#83EFAA")
                     }
                     onMouseLeave={(e) =>
-                      (e.currentTarget.style.color = "#00ffaa")
+                      (e.currentTarget.style.color = "#83EFAA")
                     }
                   >
                     {startup.website}
@@ -1050,7 +1050,7 @@ export function StartupDashboard() {
               >
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm" style={{ color: "#00ffaa" }}>
+                    <p className="text-sm" style={{ color: "#83EFAA" }}>
                       Trial active: You can publish 1 quest (500 pts budget).
                       Subscribe to unlock multiple live quests and higher
                       budgets.
@@ -1060,7 +1060,7 @@ export function StartupDashboard() {
                     onClick={() => navigate("/startup/subscribe")}
                     className="px-3 py-2 sm:px-4 sm:py-2 w-full sm:w-auto text-xs sm:text-sm font-semibold transition-all duration-200 border rounded-lg"
                     style={{
-                      color: "#00ff88",
+                      color: "#83EFAA",
                       borderColor: "rgba(0, 255, 136, 0.3)",
                       backgroundColor: "rgba(0, 255, 136, 0.05)",
                     }}
@@ -1103,7 +1103,7 @@ export function StartupDashboard() {
               >
                 <h2
                   className="text-lg sm:text-xl font-semibold"
-                  style={{ color: "#00ffaa" }}
+                  style={{ color: "#83EFAA" }}
                 >
                   Your Campaigns
                 </h2>
@@ -1113,7 +1113,7 @@ export function StartupDashboard() {
                   <div className="py-8 sm:py-12 text-center">
                     <TrendingUp
                       className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 sm:mb-4"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     />
                     <p className="mb-3 sm:mb-4 text-sm sm:text-base text-gray-300">
                       No campaigns created yet
@@ -1123,7 +1123,7 @@ export function StartupDashboard() {
                         onClick={() => navigate("/startup/campaigns/new")}
                         className="px-3 py-2 sm:px-4 sm:py-2 font-semibold transition-all duration-200 border rounded-lg text-sm sm:text-base"
                         style={{
-                          color: "#00ff88",
+                          color: "#83EFAA",
                           borderColor: "rgba(0, 255, 136, 0.3)",
                           backgroundColor: "rgba(0, 255, 136, 0.05)",
                         }}
@@ -1184,7 +1184,7 @@ export function StartupDashboard() {
               <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
                 <Users
                   className="w-6 h-6 sm:w-8 sm:h-8"
-                  style={{ color: "#00ff88" }}
+                  style={{ color: "#83EFAA" }}
                 />
                 <div>
                   <div className="text-lg sm:text-2xl font-bold text-white">
@@ -1209,7 +1209,7 @@ export function StartupDashboard() {
               <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
                 <DollarSign
                   className="w-6 h-6 sm:w-8 sm:h-8"
-                  style={{ color: "#00ffaa" }}
+                  style={{ color: "#83EFAA" }}
                 />
                 <div>
                   <div className="text-lg sm:text-2xl font-bold text-white">
@@ -1234,7 +1234,7 @@ export function StartupDashboard() {
               <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
                 <Award
                   className="w-6 h-6 sm:w-8 sm:h-8"
-                  style={{ color: "#00ff88" }}
+                  style={{ color: "#83EFAA" }}
                 />
                 <div>
                   <div className="text-lg sm:text-2xl font-bold text-white">
@@ -1259,7 +1259,7 @@ export function StartupDashboard() {
               <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
                 <CheckCircle
                   className="w-6 h-6 sm:w-8 sm:h-8"
-                  style={{ color: "#00ff88" }}
+                  style={{ color: "#83EFAA" }}
                 />
                 <div>
                   <div className="text-lg sm:text-2xl font-bold text-white">

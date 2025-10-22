@@ -76,7 +76,7 @@ export class ErrorBoundary extends Component<Props, State> {
 								style={{
 									background:
 										'linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 255, 170, 0.08))',
-									color: '#00ff88',
+									color: '#83EFAA',
 									border: '1px solid rgba(0, 255, 136, 0.3)',
 								}}
 								onMouseEnter={(e) => {

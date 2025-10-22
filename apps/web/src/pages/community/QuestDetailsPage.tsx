@@ -431,9 +431,9 @@ export function QuestDetailsPage() {
         <div
           className="animate-spin h-8 w-8 border-4 border-transparent rounded-full"
           style={{
-            borderTopColor: "#00ff88",
-            borderRightColor: "#00ffaa",
-            borderBottomColor: "#00ff55",
+            borderTopColor: "#83EFAA",
+            borderRightColor: "#83EFAA",
+            borderBottomColor: "#83EFAA",
           }}
         ></div>
       </div>
@@ -452,7 +452,7 @@ export function QuestDetailsPage() {
           className="px-6 py-3 font-semibold text-white transition-all duration-200 rounded-lg"
           style={{
             background:
-              "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+              "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
             boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
           }}
           onMouseEnter={(e) => {
@@ -484,14 +484,14 @@ export function QuestDetailsPage() {
           <div
             className="absolute rounded-full -top-20 -right-20 w-40 h-40 sm:-top-40 sm:-right-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.15,
             }}
           ></div>
           <div
             className="absolute rounded-full -top-20 -left-20 w-40 h-40 sm:-top-40 sm:-left-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.12,
               animationDelay: "1s",
             }}
@@ -517,7 +517,7 @@ export function QuestDetailsPage() {
                 className="inline-flex items-center gap-1 sm:gap-2 px-4 py-2 sm:px-6 sm:py-3 font-bold text-white transition-all duration-300 transform hover:scale-105 rounded-lg text-sm sm:text-base"
                 style={{
                   background:
-                    "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                    "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                   boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                 }}
                 onMouseEnter={(e) => {
@@ -556,7 +556,7 @@ export function QuestDetailsPage() {
                     Join our community to participate in this quest and earn{" "}
                     <span
                       className="font-semibold"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       {tasks.reduce((sum, task) => sum + task.rewardPoints, 0)}{" "}
                       points total
@@ -572,7 +572,7 @@ export function QuestDetailsPage() {
                     className="px-4 py-2.5 sm:px-6 sm:py-3 font-semibold text-black transition-all duration-200 rounded-lg text-sm sm:text-base"
                     style={{
                       background:
-                        "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                        "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                       boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                     }}
                     onMouseEnter={(e) => {
@@ -591,7 +591,7 @@ export function QuestDetailsPage() {
                     className="px-4 py-2.5 sm:px-6 sm:py-3 font-semibold text-white transition-all duration-200 border rounded-lg text-sm sm:text-base"
                     style={{
                       backgroundColor: "rgba(11, 11, 11, 0.8)",
-                      borderColor: "#00ff88",
+                      borderColor: "#83EFAA",
                       boxShadow: "0 2px 10px rgba(0, 255, 136, 0.2)",
                     }}
                     onMouseEnter={(e) => {
@@ -622,7 +622,7 @@ export function QuestDetailsPage() {
                   className="w-10 h-10 sm:w-12 sm:h-12 lg:w-16 lg:h-16 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
                   style={{
                     background:
-                      "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                      "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                     boxShadow: "0 4px 16px rgba(0, 255, 136, 0.3)",
                   }}
                 >
@@ -658,7 +658,7 @@ export function QuestDetailsPage() {
                   <div className="flex flex-wrap items-center gap-2 sm:gap-4 lg:gap-6 text-xs sm:text-sm">
                     <div
                       className="flex flex-col xs:flex-row xs:items-center gap-0.5 xs:gap-2"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       <div className="flex items-center gap-1 sm:gap-2">
                         <Coins className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -668,14 +668,14 @@ export function QuestDetailsPage() {
                       </div>
                       <span
                         className="text-xs hidden xs:inline"
-                        style={{ color: "#00ffaa" }}
+                        style={{ color: "#83EFAA" }}
                       >
                         total budget
                       </span>
                     </div>
                     <div
                       className="flex items-center gap-1 sm:gap-2"
-                      style={{ color: "#00ffaa" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       <Target className="w-3 h-3 sm:w-4 sm:h-4" />
                       <span className="font-semibold">
@@ -684,7 +684,7 @@ export function QuestDetailsPage() {
                     </div>
                     <div
                       className="flex items-center gap-1 sm:gap-2"
-                      style={{ color: "#00ff55" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       <Rocket className="w-3 h-3 sm:w-4 sm:h-4" />
                       <span className="font-semibold">LIVE</span>
@@ -717,7 +717,7 @@ export function QuestDetailsPage() {
                       className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0"
                       style={{
                         background:
-                          "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                          "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                         boxShadow: "0 4px 16px rgba(0, 255, 136, 0.3)",
                       }}
                     >
@@ -729,7 +729,7 @@ export function QuestDetailsPage() {
                       </h3>
                       <p
                         className="text-xs sm:text-sm"
-                        style={{ color: "#00ffaa" }}
+                        style={{ color: "#83EFAA" }}
                       >
                         Live submission statistics
                       </p>
@@ -742,7 +742,7 @@ export function QuestDetailsPage() {
                     className="px-4 py-2 sm:px-6 sm:py-3 font-semibold text-white transition-all duration-200 rounded-lg text-sm sm:text-base w-full sm:w-auto"
                     style={{
                       background:
-                        "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                        "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                       boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                     }}
                     onMouseEnter={(e) => {
@@ -773,16 +773,16 @@ export function QuestDetailsPage() {
                     <div className="flex justify-center mb-1 sm:mb-2">
                       <FileText
                         className="w-5 h-5 sm:w-6 sm:h-6"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       />
                     </div>
                     <div
                       className="text-lg sm:text-2xl font-bold"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       {submissionStats.totalSubmissions}
                     </div>
-                    <div className="text-xs" style={{ color: "#00ffaa" }}>
+                    <div className="text-xs" style={{ color: "#83EFAA" }}>
                       <span className="hidden sm:inline">
                         Total Submissions
                       </span>
@@ -800,16 +800,16 @@ export function QuestDetailsPage() {
                     <div className="flex justify-center mb-1 sm:mb-2">
                       <CheckCircle
                         className="w-5 h-5 sm:w-6 sm:h-6"
-                        style={{ color: "#00ffaa" }}
+                        style={{ color: "#83EFAA" }}
                       />
                     </div>
                     <div
                       className="text-lg sm:text-2xl font-bold"
-                      style={{ color: "#00ffaa" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       {submissionStats.approvedSubmissions}
                     </div>
-                    <div className="text-xs" style={{ color: "#00ff88" }}>
+                    <div className="text-xs" style={{ color: "#83EFAA" }}>
                       Approved
                     </div>
                   </div>
@@ -824,16 +824,16 @@ export function QuestDetailsPage() {
                     <div className="flex justify-center mb-1 sm:mb-2">
                       <Clock
                         className="w-5 h-5 sm:w-6 sm:h-6"
-                        style={{ color: "#00ff55" }}
+                        style={{ color: "#83EFAA" }}
                       />
                     </div>
                     <div
                       className="text-lg sm:text-2xl font-bold"
-                      style={{ color: "#00ff55" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       {submissionStats.pendingSubmissions}
                     </div>
-                    <div className="text-xs" style={{ color: "#00ffaa" }}>
+                    <div className="text-xs" style={{ color: "#83EFAA" }}>
                       <span className="hidden sm:inline">Pending Review</span>
                       <span className="sm:hidden">Pending</span>
                     </div>
@@ -849,16 +849,16 @@ export function QuestDetailsPage() {
                     <div className="flex justify-center mb-1 sm:mb-2">
                       <Users
                         className="w-5 h-5 sm:w-6 sm:h-6"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       />
                     </div>
                     <div
                       className="text-lg sm:text-2xl font-bold"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       {submissionStats.totalParticipants}
                     </div>
-                    <div className="text-xs" style={{ color: "#00ffaa" }}>
+                    <div className="text-xs" style={{ color: "#83EFAA" }}>
                       Participants
                     </div>
                   </div>
@@ -874,14 +874,14 @@ export function QuestDetailsPage() {
                         </div>
                         <div
                           className="text-lg sm:text-xl font-bold"
-                          style={{ color: "#00ff88" }}
+                          style={{ color: "#83EFAA" }}
                         >
                           {submissionStats.totalPointsDistributed.toLocaleString()}
                         </div>
                       </div>
                       <Coins
                         className="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       />
                     </div>
                   </div>
@@ -894,7 +894,7 @@ export function QuestDetailsPage() {
                         </div>
                         <div
                           className="text-lg sm:text-xl font-bold"
-                          style={{ color: "#00ffaa" }}
+                          style={{ color: "#83EFAA" }}
                         >
                           {submissionStats.totalSubmissions > 0
                             ? Math.round(
@@ -908,7 +908,7 @@ export function QuestDetailsPage() {
                       </div>
                       <TrendingUp
                         className="w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0"
-                        style={{ color: "#00ffaa" }}
+                        style={{ color: "#83EFAA" }}
                       />
                     </div>
                   </div>
@@ -975,7 +975,7 @@ export function QuestDetailsPage() {
                           className="px-6 py-3 font-semibold text-white transition-all duration-200 border rounded-lg"
                           style={{
                             backgroundColor: "rgba(11, 11, 11, 0.8)",
-                            borderColor: "#00ff88",
+                            borderColor: "#83EFAA",
                             boxShadow: "0 2px 10px rgba(0, 255, 136, 0.2)",
                           }}
                           onMouseEnter={(e) => {
@@ -1011,7 +1011,7 @@ export function QuestDetailsPage() {
                       className="w-7 h-7 sm:w-8 sm:h-8 lg:w-10 lg:h-10 rounded-lg flex items-center justify-center flex-shrink-0"
                       style={{
                         background:
-                          "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                          "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                         boxShadow: "0 4px 16px rgba(0, 255, 136, 0.3)",
                       }}
                     >
@@ -1023,7 +1023,7 @@ export function QuestDetailsPage() {
                       </h3>
                       <p
                         className="text-xs sm:text-sm"
-                        style={{ color: "#00ffaa" }}
+                        style={{ color: "#83EFAA" }}
                       >
                         {stats.completedTasks}/{stats.totalTasks} tasks
                         completed
@@ -1033,7 +1033,7 @@ export function QuestDetailsPage() {
                   <div className="text-right flex-shrink-0">
                     <div
                       className="text-lg sm:text-2xl font-bold"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       {stats.totalTasks > 0
                         ? Math.round(
@@ -1042,7 +1042,7 @@ export function QuestDetailsPage() {
                         : 0}
                       %
                     </div>
-                    <div className="text-xs" style={{ color: "#00ffaa" }}>
+                    <div className="text-xs" style={{ color: "#83EFAA" }}>
                       Complete
                     </div>
                   </div>
@@ -1055,7 +1055,7 @@ export function QuestDetailsPage() {
                       className="h-1.5 sm:h-2 rounded-full transition-all duration-500 ease-out"
                       style={{
                         background:
-                          "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+                          "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
                         width: `${
                           stats.totalTasks > 0
                             ? (stats.completedTasks / stats.totalTasks) * 100
@@ -1070,7 +1070,7 @@ export function QuestDetailsPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-0 text-xs sm:text-sm">
                   <div
                     className="flex items-center gap-1 sm:gap-2"
-                    style={{ color: "#00ff88" }}
+                    style={{ color: "#83EFAA" }}
                   >
                     <Coins className="w-3 h-3 sm:w-4 sm:h-4" />
                     <span className="font-semibold">
@@ -1081,7 +1081,7 @@ export function QuestDetailsPage() {
                     stats.totalTasks > 0 && (
                       <div
                         className="font-medium text-xs sm:text-sm"
-                        style={{ color: "#00ffaa" }}
+                        style={{ color: "#83EFAA" }}
                       >
                         <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
                         Quest Complete!
@@ -1100,7 +1100,7 @@ export function QuestDetailsPage() {
                   className="w-7 h-7 sm:w-8 sm:h-8 lg:w-10 lg:h-10 rounded-lg flex items-center justify-center flex-shrink-0"
                   style={{
                     background:
-                      "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                      "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                     boxShadow: "0 4px 16px rgba(0, 255, 136, 0.3)",
                   }}
                 >
@@ -1112,7 +1112,7 @@ export function QuestDetailsPage() {
                   </h2>
                   <p
                     className="text-xs sm:text-sm"
-                    style={{ color: "#00ffaa" }}
+                    style={{ color: "#83EFAA" }}
                   >
                     Complete all tasks to finish this quest
                   </p>
@@ -1122,7 +1122,7 @@ export function QuestDetailsPage() {
                 <div
                   className="text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border font-medium self-start sm:self-auto"
                   style={{
-                    color: "#00ff88",
+                    color: "#83EFAA",
                     backgroundColor: "rgba(0, 255, 136, 0.1)",
                     borderColor: "rgba(0, 255, 136, 0.3)",
                   }}
@@ -1139,7 +1139,7 @@ export function QuestDetailsPage() {
                   <div className="text-gray-400 mb-3 sm:mb-4">
                     <Award
                       className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-3 sm:mb-4"
-                      style={{ color: "#00ff88" }}
+                      style={{ color: "#83EFAA" }}
                     />
                     <h3 className="text-base sm:text-lg font-semibold text-white mb-2">
                       No Tasks Yet
@@ -1154,7 +1154,7 @@ export function QuestDetailsPage() {
                       className="mt-3 sm:mt-4 px-4 py-2 sm:px-6 sm:py-3 font-semibold text-white transition-all duration-200 rounded-lg text-sm sm:text-base"
                       style={{
                         background:
-                          "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                          "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                         boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                       }}
                       onMouseEnter={(e) => {
@@ -1180,7 +1180,7 @@ export function QuestDetailsPage() {
                       className="absolute -left-0.5 sm:-left-1 top-1.5 sm:top-2 lg:top-3 w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 rounded-full flex items-center justify-center text-black font-bold text-xs sm:text-sm z-10 shadow-lg border-2 border-gray-900"
                       style={{
                         background:
-                          "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                          "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                         boxShadow: "0 4px 16px rgba(0, 255, 136, 0.3)",
                       }}
                     >
@@ -1223,7 +1223,7 @@ export function QuestDetailsPage() {
                     <div className="mb-2 sm:mb-3">
                       <Sparkles
                         className="w-10 h-10 sm:w-12 sm:h-12 mx-auto"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       />
                     </div>
                     <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
@@ -1231,7 +1231,7 @@ export function QuestDetailsPage() {
                     </h3>
                     <p
                       className="text-base sm:text-lg mb-3 sm:mb-4"
-                      style={{ color: "#00ffaa" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       <strong>+{stats.earnedPoints} points</strong> earned!
                     </p>
@@ -1241,7 +1241,7 @@ export function QuestDetailsPage() {
                         className="px-4 py-2.5 sm:px-6 sm:py-3 font-semibold text-white transition-all duration-200 rounded-lg text-sm sm:text-base"
                         style={{
                           background:
-                            "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                            "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                           boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                         }}
                         onMouseEnter={(e) => {
@@ -1260,7 +1260,7 @@ export function QuestDetailsPage() {
                         className="px-4 py-2.5 sm:px-6 sm:py-3 font-semibold text-white transition-all duration-200 border rounded-lg text-sm sm:text-base"
                         style={{
                           backgroundColor: "rgba(11, 11, 11, 0.8)",
-                          borderColor: "#00ff88",
+                          borderColor: "#83EFAA",
                           boxShadow: "0 2px 10px rgba(0, 255, 136, 0.2)",
                         }}
                         onMouseEnter={(e) => {
@@ -1286,7 +1286,7 @@ export function QuestDetailsPage() {
                       Keep Going!{" "}
                       <Rocket
                         className="w-4 h-4 sm:w-5 sm:h-5"
-                        style={{ color: "#00ff88" }}
+                        style={{ color: "#83EFAA" }}
                       />
                     </h3>
                     <p className="text-gray-300 mb-3 sm:mb-4 text-xs sm:text-sm lg:text-base">
@@ -1309,7 +1309,7 @@ export function QuestDetailsPage() {
                       className="px-4 py-2.5 sm:px-6 sm:py-3 font-semibold text-gray-800 transition-all duration-200 rounded-lg text-sm sm:text-base"
                       style={{
                         background:
-                          "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                          "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                         boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                       }}
                       onMouseEnter={(e) => {

@@ -138,14 +138,14 @@ export function Header({ isClerkConfigured }: HeaderProps) {
         <div
           className="absolute w-40 h-40 rounded-full -top-20 -right-20 blur-2xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.08,
           }}
         ></div>
         <div
           className="absolute w-40 h-40 rounded-full -top-20 -left-20 blur-2xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #00ff88, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.06,
             animationDelay: "1s",
           }}
@@ -336,7 +336,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                   e.currentTarget.style.backgroundColor =
                     "rgba(0, 255, 136, 0.05)";
                   e.currentTarget.style.borderColor = "rgba(0, 255, 136, 0.3)";
-                  e.currentTarget.style.color = "#00ff88";
+                  e.currentTarget.style.color = "#83EFAA";
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor =
@@ -360,7 +360,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                   e.currentTarget.style.backgroundColor =
                     "rgba(0, 255, 136, 0.05)";
                   e.currentTarget.style.borderColor = "rgba(0, 255, 136, 0.3)";
-                  e.currentTarget.style.color = "#00ff88";
+                  e.currentTarget.style.color = "#83EFAA";
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor =
@@ -520,7 +520,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                     <X className="w-4 h-4 text-gray-400 lg:w-5 lg:h-5 group-hover:text-white" />
                   </a>
                   <a
-                    href="https://discord.gg/PhpqH2bh"
+                    href="https://discord.gg/qqsBY9n7Kb"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center w-8 h-8 transition-colors duration-200 bg-gray-800 rounded-lg lg:w-10 lg:h-10 hover:bg-indigo-600 group"
@@ -550,7 +550,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                     className="relative inline-flex items-center px-6 py-3 overflow-hidden font-semibold text-black transition-all duration-300 group rounded-xl whitespace-nowrap"
                     style={{
                       background:
-                        "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                        "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                       boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                     }}
                     onMouseEnter={(e) => {
@@ -688,7 +688,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                       <X className="w-5 h-5 text-gray-400 hover:text-white" />
                     </a>
                     <a
-                      href="https://discord.gg/PhpqH2bh"
+                      href="https://discord.gg/qqsBY9n7Kb"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-center w-10 h-10 transition-colors bg-gray-800 rounded-lg hover:bg-indigo-600"
@@ -721,7 +721,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                       className="relative w-full px-4 py-3 overflow-hidden font-semibold text-black transition-all duration-300 group rounded-xl"
                       style={{
                         background:
-                          "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                          "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                         boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                       }}
                       onMouseEnter={(e) => {

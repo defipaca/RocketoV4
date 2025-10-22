@@ -18,7 +18,7 @@ export function BetaFeedbackButton({ context }: BetaFeedbackButtonProps) {
         className="fixed z-40 flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-3 text-gray-600 transition-all duration-300 transform rounded-full shadow-lg bottom-4 sm:bottom-6 right-4 sm:right-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 hover:shadow-xl hover:scale-110 group max-w-[calc(100vw-2rem)] sm:max-w-none"
         style={{
           background:
-            "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+            "linear-gradient(135deg, #83EFAA 0%, #00ffaa 50%, #00ff55 100%)",
           boxShadow: "0 4px 20px rgba(0, 255, 136, 0.3)",
         }}
         onMouseEnter={(e) => {

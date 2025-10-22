@@ -64,7 +64,7 @@ export function Footer() {
 									className='flex items-center justify-center w-8 h-8 rounded-lg'
 									style={{
 										background:
-											'linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)',
+											'linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)',
 									}}>
 									<Rocket className='w-5 h-5 text-black' />
 								</div>
@@ -83,7 +83,7 @@ export function Footer() {
 									<Twitter className='w-4 h-4 text-gray-400 group-hover:text-cyan-400' />
 								</a>
 								<a
-									href='https://discord.gg/PhpqH2bh'
+									href='https://discord.gg/qqsBY9n7Kb'
 									target='_blank'
 									rel='noopener noreferrer'
 									className='flex items-center justify-center w-10 h-10 transition-all duration-200 border rounded-lg bg-gray-800/60 hover:bg-gray-700 border-gray-700/50 group'>
@@ -158,7 +158,7 @@ export function Footer() {
 										background: isSubscribed
 											? 'rgba(0, 255, 136, 0.1)'
 											: 'linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 255, 170, 0.08))',
-										color: '#00ff88',
+										color: '#83EFAA',
 										border: '1px solid rgba(0, 255, 136, 0.3)',
 									}}
 									onMouseEnter={(e) => {

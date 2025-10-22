@@ -127,7 +127,7 @@ export function BetaFeedbackModal({
                 className="text-white font-medium px-6 py-2 rounded-lg transition-all duration-200"
                 style={{
                   background:
-                    "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                    "linear-gradient(135deg, #83EFAA 0%, #00ffaa 50%, #00ff55 100%)",
                   boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                 }}
                 onMouseEnter={(e) => {
@@ -275,7 +275,7 @@ export function BetaFeedbackModal({
                 className="flex-1 text-white font-medium transition-all duration-200"
                 style={{
                   background:
-                    "linear-gradient(135deg, #00ff88 0%, #00ffaa 50%, #00ff55 100%)",
+                    "linear-gradient(135deg, #83EFAA 0%, #00ffaa 50%, #00ff55 100%)",
                   boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                 }}
                 onMouseEnter={(e) => {
