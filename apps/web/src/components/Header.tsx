@@ -130,8 +130,10 @@ export function Header({ isClerkConfigured }: HeaderProps) {
 
   return (
     <header
-      className="sticky top-0 z-50 transition-all duration-500 ease-in-out border-b backdrop-blur-xl border-gray-800/50"
-      style={{ backgroundColor: "#0B0B0B" }}
+      className="transition-all duration-500 ease-in-out border-b backdrop-blur-xl border-gray-800/50"
+      style={{ 
+        backgroundColor: "#0B0B0B"
+      }}
     >
       {/* Cosmic Background Effects */}
       <div className="absolute inset-0 overflow-hidden">
