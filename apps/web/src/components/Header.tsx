@@ -152,7 +152,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
         ></div>
       </div>
 
-      <div className="relative max-w-full px-4 mx-auto sm:px-6 lg:px-8">
+      <div className="sticky top-0 z-50 relative max-w-full px-4 mx-auto sm:px-6 lg:px-8 bg-gray-900/95 backdrop-blur-xl border-b border-gray-700/50">
         <div className="flex items-center justify-between h-20">
           {/* Logo Section - Left */}
           <div className="flex items-center gap-3 lg:gap-6">
@@ -346,7 +346,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                 }}
               >
                 <Search className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-                <span>Explore Quests</span>
+                <span>Explore</span>
               </Link>
               <Link
                 to="/rewards"
