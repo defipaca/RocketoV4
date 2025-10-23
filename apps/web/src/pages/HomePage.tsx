@@ -13,10 +13,13 @@ import type { Campaign, SiteStats, StartupProfile } from "@rocketo/domain";
 import {
   ArrowRight,
   Award,
+  Building,
   CheckCircle,
+  Gamepad2,
   Gift,
   Monitor,
   Rocket,
+  Search,
   Share2,
   Shield,
   Star,
@@ -50,7 +53,9 @@ export function HomePage() {
   const [stats, setStats] = useState<SiteStats | null>(null);
   const [projects, setProjects] = useState<StartupProfile[]>([]);
   const [questData, setQuestData] = useState<QuestData[]>([]);
-  const [, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<"quests" | "projects">("quests");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const { trackClick, trackPageView, trackConversion, trackUserJourney } =
     useAnalytics();
@@ -647,6 +652,56 @@ export function HomePage() {
                   </div>
                 </button>
               </div>
+              
+              {/* View Mode Toggle and Search */}
+              <div className="max-w-2xl mx-auto mb-8">
+                {/* Toggle */}
+                <div className="flex items-center justify-center mb-6">
+                  <div className="bg-gray-800/60 backdrop-blur-sm rounded-xl p-1 border border-gray-700/50">
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => setViewMode("quests")}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 text-sm ${
+                          viewMode === "quests"
+                            ? "bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-lg"
+                            : "text-gray-400 hover:text-white hover:bg-gray-700/50"
+                        }`}
+                      >
+                        <Gamepad2 className="h-4 w-4" />
+                        <span className="font-semibold">Quests</span>
+                      </button>
+                      <button
+                        onClick={() => setViewMode("projects")}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 text-sm ${
+                          viewMode === "projects"
+                            ? "bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-lg"
+                            : "text-gray-400 hover:text-white hover:bg-gray-700/50"
+                        }`}
+                      >
+                        <Building className="h-4 w-4" />
+                        <span className="font-semibold">Projects</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Search Bar */}
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder={
+                      viewMode === "quests"
+                        ? "Search for quests..."
+                        : "Search for projects..."
+                    }
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 text-white rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 placeholder-gray-400 transition-all text-sm"
+                  />
+                </div>
+              </div>
+              
               {/* Real Live Stats */}
               {stats && (
                 <div className="grid max-w-2xl grid-cols-3 gap-6 mx-auto sm:gap-8">
