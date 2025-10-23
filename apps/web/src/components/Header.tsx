@@ -620,7 +620,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Search className="w-5 h-5" />
-                      <span className="font-medium">Explore Quests</span>
+                      <span className="font-medium">Explore</span>
                     </Link>
                     <Link
                       to="/rewards"
@@ -664,7 +664,7 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <Search className="w-5 h-5" />
-                      <span className="font-medium">Explore Quests</span>
+                      <span className="font-medium">Explore</span>
                     </Link>
                     <Link
                       to="/rewards"

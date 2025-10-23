@@ -649,33 +649,6 @@ export function HomePage() {
                     <span>Join Community</span>
                   </div>
                 </button>
-                
-                <button
-                  onClick={() => navigate("/browse")}
-                  className="relative px-10 py-4 overflow-hidden font-semibold text-white transition-all duration-200 border-2 group rounded-xl"
-                  style={{
-                    backgroundColor: "rgba(11, 11, 11, 0.8)",
-                    borderColor: "#3b82f6",
-                    boxShadow: "0 2px 10px rgba(59, 130, 246, 0.2)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor =
-                      "rgba(59, 130, 246, 0.08)";
-                    e.currentTarget.style.boxShadow =
-                      "0 4px 20px rgba(59, 130, 246, 0.35)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor =
-                      "rgba(11, 11, 11, 0.8)";
-                    e.currentTarget.style.boxShadow =
-                      "0 2px 10px rgba(59, 130, 246, 0.2)";
-                  }}
-                >
-                  <div className="flex items-center justify-center gap-2">
-                    <Search className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    <span>Explore</span>
-                  </div>
-                </button>
               </div>
               
               {/* Real Live Stats */}
