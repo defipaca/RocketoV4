@@ -16,13 +16,21 @@ export class SupabaseWallets implements Wallets {
 
   async getWallet(userId: string): Promise<Wallet> {
     // Beta mode: Use regular supabase client since RLS is disabled
-    console.log("🔧 Beta mode: Using regular supabase client for wallet (RLS disabled)");
+    console.log(
+      "🔧 Beta mode: Using regular supabase client for wallet (RLS disabled)"
+    );
     console.log("🔍 Getting wallet for user ID:", userId);
     console.log("🔍 User ID type:", typeof userId);
     console.log("🔍 User ID length:", userId?.length);
-    console.log("🔍 Supabase URL:", (import.meta as any).env?.VITE_SUPABASE_URL || "not set");
-    console.log("🔍 Supabase Key exists:", !!(import.meta as any).env?.VITE_SUPABASE_ANON_KEY);
-    
+    console.log(
+      "🔍 Supabase URL:",
+      (import.meta as any).env?.VITE_SUPABASE_URL || "not set"
+    );
+    console.log(
+      "🔍 Supabase Key exists:",
+      !!(import.meta as any).env?.VITE_SUPABASE_ANON_KEY
+    );
+
     try {
       const { data, error } = await supabase
         .from("wallets")
@@ -38,13 +46,16 @@ export class SupabaseWallets implements Wallets {
           message: error.message,
           details: error.details,
           hint: error.hint,
-          code: error.code
+          code: error.code,
         });
         throw new Error(`Failed to fetch wallet: ${error.message}`);
       }
 
       if (!data) {
-        console.log("💰 No wallet found, creating new wallet for user:", userId);
+        console.log(
+          "💰 No wallet found, creating new wallet for user:",
+          userId
+        );
         // Create wallet if it doesn't exist
         const { data: newWallet, error: createError } = await supabase
           .from("wallets")
@@ -65,7 +76,7 @@ export class SupabaseWallets implements Wallets {
             message: createError.message,
             details: createError.details,
             hint: createError.hint,
-            code: createError.code
+            code: createError.code,
           });
           throw new Error(`Failed to create wallet: ${createError.message}`);
         }
@@ -100,12 +111,17 @@ export class SupabaseWallets implements Wallets {
     description: string,
     meta?: Record<string, any>
   ): Promise<void> {
-    console.log("🔄 creditPoints called with:", { userId, points, description, meta });
-    
+    console.log("🔄 creditPoints called with:", {
+      userId,
+      points,
+      description,
+      meta,
+    });
+
     // For now, use fallback method directly since database function is not available
     console.log("📡 Using fallback method (database function not available)");
     await this.creditPointsFallback(userId, points, description, meta);
-    
+
     // TODO: Re-enable RPC call when database function is available
     /*
     try {
@@ -138,7 +154,7 @@ export class SupabaseWallets implements Wallets {
   ): Promise<void> {
     console.log("🔄 Using creditPointsFallback method...");
     // Beta mode: Use regular supabase client since RLS is disabled
-    
+
     try {
       // Insert transaction record
       console.log("📝 Inserting transaction record...");
@@ -160,32 +176,35 @@ export class SupabaseWallets implements Wallets {
 
       // Update or create wallet - ADD points to existing balance
       console.log("💰 Updating wallet...");
-      
+
       // First, get current wallet balance
       const { data: currentWallet } = await supabase
         .from("wallets")
         .select("points, lifetime_points")
         .eq("user_id", userId)
         .single();
-      
+
       const currentPoints = currentWallet?.points || 0;
       const currentLifetimePoints = currentWallet?.lifetime_points || 0;
       const newPoints = currentPoints + points;
       const newLifetimePoints = currentLifetimePoints + points;
-      
-      console.log(`💰 Wallet update: ${currentPoints} + ${points} = ${newPoints} points`);
-      
-      const { error: walletError } = await supabase
-        .from("wallets")
-        .upsert({
+
+      console.log(
+        `💰 Wallet update: ${currentPoints} + ${points} = ${newPoints} points`
+      );
+
+      const { error: walletError } = await supabase.from("wallets").upsert(
+        {
           user_id: userId,
           points: newPoints,
           lifetime_points: newLifetimePoints,
           updated_at: new Date().toISOString(),
-        }, {
+        },
+        {
           onConflict: "user_id",
-          ignoreDuplicates: false
-        });
+          ignoreDuplicates: false,
+        }
+      );
 
       if (walletError) {
         console.error("❌ Failed to update wallet:", walletError);
@@ -204,11 +223,11 @@ export class SupabaseWallets implements Wallets {
     description: string
   ): Promise<void> {
     console.log("🔄 debitPoints called with:", { userId, points, description });
-    
+
     // For now, use fallback method directly since database function is not available
     console.log("📡 Using fallback method (database function not available)");
     await this.debitPointsFallback(userId, points, description);
-    
+
     // TODO: Re-enable RPC call when database function is available
     /*
     try {
@@ -236,7 +255,7 @@ export class SupabaseWallets implements Wallets {
   ): Promise<void> {
     console.log("🔄 Using debitPointsFallback method...");
     // Beta mode: Use regular supabase client since RLS is disabled
-    
+
     try {
       // Check current balance first
       console.log("💰 Checking current wallet balance...");
@@ -252,7 +271,10 @@ export class SupabaseWallets implements Wallets {
       }
 
       if (!wallet || wallet.points < points) {
-        console.error("❌ Insufficient points balance:", { current: wallet?.points, required: points });
+        console.error("❌ Insufficient points balance:", {
+          current: wallet?.points,
+          required: points,
+        });
         throw new Error("Insufficient points balance");
       }
 
@@ -360,6 +382,104 @@ export class SupabaseWallets implements Wallets {
       createdAt: new Date(item.created_at),
       fulfilledAt: item.fulfilled_at ? new Date(item.fulfilled_at) : undefined,
     }));
+  }
+
+  async createWithdrawal(
+    userId: string,
+    amountCents: number,
+    description?: string
+  ): Promise<{
+    withdrawalId: string;
+    transferId: string;
+    amountCents: number;
+    netAmountCents: number;
+    platformFeeCents: number;
+    platformFeePercent: number;
+    status: string;
+  }> {
+    console.log("💰 Creating withdrawal for user:", {
+      userId,
+      amountCents,
+      description,
+    });
+
+    try {
+      const response = await fetch("/api/stripe/create-withdrawal", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId,
+          amountCents,
+          description: description || "Points to cash withdrawal",
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response
+          .json()
+          .catch(() => ({ error: "Unknown error" }));
+        console.error("❌ Withdrawal API error:", errorData);
+        throw new Error(
+          `Withdrawal error: ${errorData.error || response.statusText}`
+        );
+      }
+
+      const result = await response.json();
+      console.log("✅ Withdrawal created successfully:", result);
+
+      return result;
+    } catch (error) {
+      console.error("❌ Error creating withdrawal:", error);
+      throw error;
+    }
+  }
+
+  async getWithdrawals(userId: string): Promise<any[]> {
+    console.log("📋 Getting withdrawals for user:", userId);
+
+    try {
+      const { data, error } = await supabase
+        .from("transactions")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("type", "debit")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("❌ Error fetching withdrawals:", error);
+        throw new Error(`Failed to fetch withdrawals: ${error.message}`);
+      }
+
+      // Filter for withdrawal transactions and transform data
+      const withdrawals = (data || [])
+        .filter(
+          (transaction) =>
+            transaction.metadata?.transaction_type === "withdrawal"
+        )
+        .map((transaction) => ({
+          id: transaction.id,
+          user_id: transaction.user_id,
+          amount_cents:
+            transaction.metadata?.amount_cents || transaction.points,
+          platform_fee_cents:
+            transaction.metadata?.platform_fee_cents ||
+            Math.round(transaction.points * 0.06),
+          net_amount_cents:
+            transaction.metadata?.net_amount_cents ||
+            Math.round(transaction.points * 0.94),
+          status: transaction.metadata?.status || "completed",
+          description: transaction.description,
+          created_at: transaction.created_at,
+          updated_at: transaction.created_at,
+        }));
+
+      return withdrawals;
+    } catch (error) {
+      console.error("❌ Error in getWithdrawals:", error);
+      throw error;
+    }
   }
 }
 

@@ -27,6 +27,7 @@ import {
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SEOConfigs, SEOHead } from "../../components/SEOHead";
+import { WithdrawalModal } from "../../components/WithdrawalModal";
 import { useAuth } from "../../contexts/AuthContext";
 
 export function WalletPage() {
@@ -39,6 +40,9 @@ export function WalletPage() {
   const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showWithdrawalModal, setShowWithdrawalModal] = useState(false);
+  const [withdrawalLoading, setWithdrawalLoading] = useState(false);
+  const [withdrawals, setWithdrawals] = useState<any[]>([]);
 
   useEffect(() => {
     loadWalletData();
@@ -75,8 +79,13 @@ export function WalletPage() {
       const transactionData = await walletsService.getTransactions(user.id);
       console.log("✅ Transaction data received:", transactionData);
 
+      console.log("📡 Calling walletsService.getWithdrawals...");
+      const withdrawalData = await walletsService.getWithdrawals(user.id);
+      console.log("✅ Withdrawal data received:", withdrawalData);
+
       setWallet(walletData);
       setTransactions(transactionData);
+      setWithdrawals(withdrawalData);
 
       console.log("✅ Wallet data loaded successfully:", {
         points: walletData?.points,
@@ -123,6 +132,43 @@ export function WalletPage() {
     } catch (error: any) {
       console.error("Failed to redeem reward:", error);
       alert(error.message);
+    }
+  };
+
+  const handleWithdrawal = async (amountCents: number) => {
+    if (!user || !wallet) return;
+
+    setWithdrawalLoading(true);
+    try {
+      console.log("💰 Processing withdrawal:", { amountCents });
+
+      const result = await walletsService.createWithdrawal(
+        user.id,
+        amountCents,
+        "Points to cash withdrawal"
+      );
+
+      console.log("✅ Withdrawal successful:", result);
+
+      // Show success message with details
+      const netAmount = result.netAmountCents / 100;
+      const platformFee = result.platformFeeCents / 100;
+
+      alert(
+        `Withdrawal successful!\n\n` +
+          `Amount requested: $${(amountCents / 100).toFixed(2)}\n` +
+          `Platform fee (6%): -$${platformFee.toFixed(2)}\n` +
+          `Net amount: $${netAmount.toFixed(2)}\n\n` +
+          `Funds will be transferred to your connected account.`
+      );
+
+      // Reload wallet data
+      await loadWalletData();
+    } catch (error: any) {
+      console.error("❌ Withdrawal failed:", error);
+      alert(`Withdrawal failed: ${error.message}`);
+    } finally {
+      setWithdrawalLoading(false);
     }
   };
 
@@ -473,6 +519,70 @@ export function WalletPage() {
                 </CardContent>
               </Card>
 
+              {/* Withdrawal Section */}
+              <Card className="bg-gradient-to-br from-blue-900/40 to-purple-900/40 border-blue-500/50">
+                <CardHeader>
+                  <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                    <DollarSign
+                      className="w-5 h-5"
+                      style={{ color: "#83EFAA" }}
+                    />
+                    Convert Points to Cash
+                  </h3>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    <div className="bg-blue-900/30 rounded-lg p-4">
+                      <div className="text-sm text-blue-200 mb-2">
+                        💡 <strong>How it works:</strong>
+                      </div>
+                      <ul className="text-xs text-blue-300 space-y-1">
+                        <li>• 1 point = $0.01 (1 cent)</li>
+                        <li>• 6% platform fee deducted</li>
+                        <li>• Minimum withdrawal: $1.00 (100 points)</li>
+                        <li>• Funds sent to your connected account</li>
+                      </ul>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-white font-medium">
+                          Available Points:
+                        </span>
+                        <span className="text-emerald-400 font-bold">
+                          {wallet?.points.toLocaleString() || 0}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-gray-300">Maximum Cash:</span>
+                        <span className="text-white">
+                          ${(((wallet?.points || 0) * 0.94) / 100).toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => setShowWithdrawalModal(true)}
+                      disabled={
+                        !wallet || wallet.points < 100 || withdrawalLoading
+                      }
+                      className="w-full px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-600 disabled:to-gray-600 text-white font-semibold rounded-lg transition-all duration-200 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    >
+                      {withdrawalLoading ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          Processing...
+                        </>
+                      ) : !wallet || wallet.points < 100 ? (
+                        "Minimum 100 points required"
+                      ) : (
+                        "Withdraw Cash"
+                      )}
+                    </button>
+                  </div>
+                </CardContent>
+              </Card>
+
               {/* Recent Transactions */}
               <Card>
                 <CardHeader>
@@ -510,6 +620,76 @@ export function WalletPage() {
                           >
                             {transaction.type === "credit" ? "+" : "-"}
                             {transaction.points}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Withdrawal History */}
+              <Card>
+                <CardHeader>
+                  <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                    <DollarSign
+                      className="w-5 h-5"
+                      style={{ color: "#83EFAA" }}
+                    />
+                    Withdrawal History
+                  </h3>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {withdrawals.length === 0 ? (
+                    <div className="p-6 text-center">
+                      <DollarSign className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                      <p className="text-gray-300">No withdrawals yet</p>
+                      <p className="text-gray-400 text-sm mt-1">
+                        Convert your points to cash to see your withdrawal
+                        history
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-gray-700">
+                      {withdrawals.slice(0, 5).map((withdrawal) => (
+                        <div
+                          key={withdrawal.id}
+                          className="p-4 flex items-center justify-between"
+                        >
+                          <div className="flex-1">
+                            <p className="font-medium text-white text-sm">
+                              Withdrawal Request
+                            </p>
+                            <p className="text-xs text-gray-400">
+                              {new Date(
+                                withdrawal.created_at
+                              ).toLocaleDateString()}
+                            </p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span
+                                className={`px-2 py-1 text-xs rounded-full ${
+                                  withdrawal.status === "completed"
+                                    ? "bg-green-900/30 text-green-400"
+                                    : withdrawal.status === "pending"
+                                    ? "bg-yellow-900/30 text-yellow-400"
+                                    : "bg-red-900/30 text-red-400"
+                                }`}
+                              >
+                                {withdrawal.status}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="font-semibold text-white text-sm">
+                              ${(withdrawal.net_amount_cents / 100).toFixed(2)}
+                            </div>
+                            <div className="text-xs text-gray-400">
+                              -$
+                              {(withdrawal.platform_fee_cents / 100).toFixed(
+                                2
+                              )}{" "}
+                              fee
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -782,6 +962,17 @@ export function WalletPage() {
             reward={selectedReward}
             wallet={wallet}
             onRedeem={handleRedeemReward}
+          />
+        )}
+
+        {/* Withdrawal Modal */}
+        {wallet && (
+          <WithdrawalModal
+            isOpen={showWithdrawalModal}
+            onClose={() => setShowWithdrawalModal(false)}
+            onWithdraw={handleWithdrawal}
+            availablePoints={wallet.points}
+            loading={withdrawalLoading}
           />
         )}
       </div>
