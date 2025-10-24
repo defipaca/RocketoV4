@@ -24,7 +24,7 @@ export class SupabaseCampaigns implements Campaigns {
         // First, verify the startup exists
         const { data: startupCheck, error: startupError } = await supabase
           .from("startup_profiles")
-          .select("id")
+          .select("id, owner_id")
           .eq("id", input.startupId)
           .single();
           
@@ -34,6 +34,23 @@ export class SupabaseCampaigns implements Campaigns {
         }
         
         console.log("✅ Startup verified:", startupCheck);
+        
+        // Check campaign creation limits
+        const { data: limitsData, error: limitsError } = await supabase.rpc('check_campaign_creation_limits', {
+          p_user_id: startupCheck.owner_id,
+          p_startup_id: input.startupId
+        });
+        
+        if (limitsError) {
+          console.error("❌ Error checking campaign limits:", limitsError);
+          // Continue without limits check in beta mode
+          console.log("🔧 Beta mode: Skipping limits check due to error");
+        } else if (limitsData && !limitsData.can_create_campaign) {
+          console.error("❌ Campaign creation limit reached:", limitsData);
+          throw new Error(limitsData.limit_message || "Campaign creation limit reached");
+        }
+        
+        console.log("✅ Campaign limits check passed:", limitsData);
         
         const { data, error } = await supabase
       .from("campaigns")
@@ -819,6 +836,32 @@ async deleteTask(taskId: string): Promise<void> {
     console.log("🔍 Validating campaign creation eligibility for user:", userId);
     
     try {
+      // Try the enhanced validation with campaign limits first
+      const { data: enhancedData, error: enhancedError } = await supabase.rpc('validate_campaign_creation_with_limits', {
+        p_user_id: userId
+      });
+
+      if (!enhancedError && enhancedData) {
+        const result = enhancedData as any;
+        
+        return {
+          userId: result.user_id,
+          userRole: result.user_role,
+          questCompletion: {
+            hasCompletedQuests: result.quest_completion.has_completed_quests,
+            completedQuestsCount: result.quest_completion.completed_quests_count,
+            totalQuestsAttempted: result.quest_completion.total_quests_attempted,
+            latestCompletionDate: result.quest_completion.latest_completion_date ? new Date(result.quest_completion.latest_completion_date) : undefined,
+            questDetails: result.quest_completion.quest_details || [],
+            canCreateCampaigns: result.quest_completion.can_create_campaigns
+          },
+          isEligible: result.is_eligible,
+          requirementMessage: result.requirement_message
+        };
+      }
+
+      // Fallback to original method if enhanced validation fails
+      console.log("🔧 Enhanced validation failed, trying original method...");
       const { data, error } = await supabase.rpc('validate_campaign_creation_eligibility', {
         p_user_id: userId
       });

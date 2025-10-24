@@ -664,7 +664,7 @@ export function HomePage() {
                       {Math.max(47, stats.totalMembers).toLocaleString()}
                     </div>
                     <div className="text-xs font-medium text-gray-400 sm:text-sm">
-                      Beta Users
+                      Community Users
                     </div>
                   </div>
 
