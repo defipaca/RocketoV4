@@ -43,16 +43,35 @@ export default async function handler(req, res) {
       });
     }
 
-    // Get user's wallet to check balance
-    const { data: wallet, error: walletError } = await supabase
+    // Get user's wallet to check balance, create if doesn't exist
+    let { data: wallet, error: walletError } = await supabase
       .from("wallets")
       .select("points, cash_cents")
       .eq("user_id", userId)
       .single();
 
     if (walletError || !wallet) {
-      console.error("❌ Wallet not found:", walletError);
-      return res.status(404).json({ error: "Wallet not found" });
+      console.log("💰 No wallet found, creating new wallet for user:", userId);
+
+      // Create wallet if it doesn't exist
+      const { data: newWallet, error: createError } = await supabase
+        .from("wallets")
+        .insert({
+          user_id: userId,
+          points: 0,
+          lifetime_points: 0,
+          cash_cents: 0,
+        })
+        .select("points, cash_cents")
+        .single();
+
+      if (createError) {
+        console.error("❌ Error creating wallet:", createError);
+        return res.status(500).json({ error: "Failed to create wallet" });
+      }
+
+      wallet = newWallet;
+      console.log("✅ Created new wallet for user:", userId);
     }
 
     // Calculate withdrawal amount (6% platform fee)
