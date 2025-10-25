@@ -7,10 +7,17 @@ const stripe = new Stripe(
 );
 
 // Supabase client with service role key for database operations
-const supabase = createClient(
-  process.env.VITE_SUPABASE_URL || "https://ipdeztlhknzcjjtzjpri.supabase.co",
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY
-);
+const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://ipdeztlhknzcjjtzjpri.supabase.co";
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+
+console.log("🔍 Supabase config:", {
+  url: supabaseUrl,
+  hasServiceKey: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
+  hasAnonKey: !!process.env.VITE_SUPABASE_ANON_KEY,
+  usingServiceKey: !!process.env.SUPABASE_SERVICE_ROLE_KEY
+});
+
+const supabase = createClient(supabaseUrl, supabaseKey);
 
 export default async function handler(req, res) {
   // Set CORS headers
@@ -43,36 +50,25 @@ export default async function handler(req, res) {
       });
     }
 
-    // Get user's wallet to check balance, create if doesn't exist
-    let { data: wallet, error: walletError } = await supabase
+    // Get user's wallet to check balance
+    console.log("🔍 Looking for wallet for user:", userId);
+    const { data: wallet, error: walletError } = await supabase
       .from("wallets")
       .select("points, cash_cents")
       .eq("user_id", userId)
       .single();
 
+    console.log("🔍 Wallet query result:", { wallet, walletError });
+
     if (walletError || !wallet) {
-      console.log("💰 No wallet found, creating new wallet for user:", userId);
-
-      // Create wallet if it doesn't exist
-      const { data: newWallet, error: createError } = await supabase
-        .from("wallets")
-        .insert({
-          user_id: userId,
-          points: 0,
-          lifetime_points: 0,
-          cash_cents: 0,
-        })
-        .select("points, cash_cents")
-        .single();
-
-      if (createError) {
-        console.error("❌ Error creating wallet:", createError);
-        return res.status(500).json({ error: "Failed to create wallet" });
-      }
-
-      wallet = newWallet;
-      console.log("✅ Created new wallet for user:", userId);
+      console.error("❌ Wallet not found:", walletError);
+      return res.status(404).json({ 
+        error: "Wallet not found",
+        details: walletError?.message || "No wallet found for this user"
+      });
     }
+
+    console.log("✅ Found wallet:", wallet);
 
     // Calculate withdrawal amount (6% platform fee)
     const platformFeePercent = 6;
