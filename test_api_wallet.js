@@ -2,7 +2,8 @@
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = "https://ipdeztlhknzcjjtzjpri.supabase.co";
-const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwZGV6dGxoa256Y2pqdHpqcHJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTYzOTA2MDYsImV4cCI6MjA3MTk2NjYwNn0.0UL7nvUwtTDlNT5N37H9QeZzvzTQ37Yc_OWTX_SEO-o";
+const supabaseKey =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwZGV6dGxoa256Y2pqdHpqcHJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTYzOTA2MDYsImV4cCI6MjA3MTk2NjYwNn0.0UL7nvUwtTDlNT5N37H9QeZzvzTQ37Yc_OWTX_SEO-o";
 
 console.log("🔍 Testing Supabase connection...");
 console.log("URL:", supabaseUrl);
@@ -13,9 +14,9 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 async function testWalletAccess() {
   const userId = "user_32EUTIJrdHa7E2dno6buRHqehrF";
-  
+
   console.log("🔍 Testing wallet access for user:", userId);
-  
+
   try {
     const { data, error } = await supabase
       .from("wallets")
@@ -24,7 +25,7 @@ async function testWalletAccess() {
       .single();
 
     console.log("🔍 Wallet query result:", { data, error });
-    
+
     if (error) {
       console.error("❌ Error:", error);
       console.error("❌ Error details:", {

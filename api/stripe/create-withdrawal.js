@@ -7,14 +7,16 @@ const stripe = new Stripe(
 );
 
 // Supabase client with service role key for database operations
-const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://ipdeztlhknzcjjtzjpri.supabase.co";
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+const supabaseUrl =
+  process.env.VITE_SUPABASE_URL || "https://ipdeztlhknzcjjtzjpri.supabase.co";
+const supabaseKey =
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 
 console.log("🔍 Supabase config:", {
   url: supabaseUrl,
   hasServiceKey: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
   hasAnonKey: !!process.env.VITE_SUPABASE_ANON_KEY,
-  usingServiceKey: !!process.env.SUPABASE_SERVICE_ROLE_KEY
+  usingServiceKey: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
 });
 
 const supabase = createClient(supabaseUrl, supabaseKey);
@@ -56,15 +58,15 @@ export default async function handler(req, res) {
       .from("wallets")
       .select("points, cash_cents")
       .eq("user_id", userId)
-      .single();
+      .maybeSingle();
 
     console.log("🔍 Wallet query result:", { wallet, walletError });
 
     if (walletError || !wallet) {
       console.error("❌ Wallet not found:", walletError);
-      return res.status(404).json({ 
+      return res.status(404).json({
         error: "Wallet not found",
-        details: walletError?.message || "No wallet found for this user"
+        details: walletError?.message || "No wallet found for this user",
       });
     }
 
