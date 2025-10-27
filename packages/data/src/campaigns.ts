@@ -55,13 +55,13 @@ export class SupabaseCampaigns implements Campaigns {
         console.log("✅ Beta limit check passed:", { campaignCount, maxAllowed: 1 });
         
         // Get startup owner to debit points
-        const { data: startupData, error: startupError } = await supabase
+        const { data: startupData, error: startupDataError } = await supabase
           .from("startup_profiles")
           .select("owner_user_id")
           .eq("id", input.startupId)
           .single();
           
-        if (startupError || !startupData) {
+        if (startupDataError || !startupData) {
           throw new Error("Startup profile not found");
         }
         

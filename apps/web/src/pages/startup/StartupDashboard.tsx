@@ -167,12 +167,10 @@ function CampaignCard({
               </div>
               {campaignStats.pendingSubmissions > 0 && (
                 <div
-                  className="flex items-center gap-1"
-                  className="text-warning-500"
+                  className="flex items-center gap-1 text-warning-500"
                 >
                   <span
-                    className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full"
-                    className="bg-warning-500"
+                    className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-warning-500"
                   ></span>
                   {loadingStats ? "..." : campaignStats.pendingSubmissions}{" "}
                   pending
@@ -678,8 +676,7 @@ export function StartupDashboard() {
                 }}
               >
                 <div
-                  className="flex items-center gap-2 mb-2 font-bold"
-                  className="text-warning-500"
+                  className="flex items-center gap-2 mb-2 font-bold text-warning-500"
                 >
                   <Wrench className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span>Debug Info:</span>
