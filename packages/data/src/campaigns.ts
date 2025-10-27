@@ -24,7 +24,7 @@ export class SupabaseCampaigns implements Campaigns {
         // First, verify the startup exists
         const { data: startupCheck, error: startupError } = await supabase
           .from("startup_profiles")
-          .select("id")
+          .select("id, owner_user_id")
           .eq("id", input.startupId)
           .single();
           
@@ -34,6 +34,25 @@ export class SupabaseCampaigns implements Campaigns {
         }
         
         console.log("✅ Startup verified:", startupCheck);
+
+        // BETA LIMIT: Check if user has already created a quest (1 quest limit)
+        const { data: existingCampaigns, error: campaignCountError } = await supabase
+          .from("campaigns")
+          .select("id")
+          .eq("startup_id", input.startupId);
+
+        if (campaignCountError) {
+          console.error("❌ Error checking existing campaigns:", campaignCountError);
+          throw new Error(`Failed to check campaign limits: ${campaignCountError.message}`);
+        }
+
+        const campaignCount = existingCampaigns?.length || 0;
+        if (campaignCount >= 1) {
+          console.error("❌ Beta limit reached: User already has 1 quest");
+          throw new Error("Beta limit reached: You can only create 1 quest during the beta period. Please wait for the full launch to create more quests.");
+        }
+
+        console.log("✅ Beta limit check passed:", { campaignCount, maxAllowed: 1 });
         
         const { data, error } = await supabase
       .from("campaigns")

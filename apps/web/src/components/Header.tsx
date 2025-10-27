@@ -6,6 +6,7 @@ import {
   Home,
   LogOut,
   Menu,
+  Rocket,
   Search,
   Settings,
   Sparkles,
@@ -614,6 +615,40 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                     </div>
                   </div>
 
+                  {/* Role Switch for Users with Multiple Roles */}
+                  {canSwitchRoles && (
+                    <div className="mb-6">
+                      <div className="flex items-center gap-1 p-1 bg-gray-800 rounded-xl">
+                        <button
+                          onClick={() => {
+                            switchRole("community");
+                            setMobileMenuOpen(false);
+                          }}
+                          className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                            getCurrentViewRole() === "community"
+                              ? "bg-emerald-600 text-white"
+                              : "text-gray-400 hover:text-white hover:bg-gray-700"
+                          }`}
+                        >
+                          Community
+                        </button>
+                        <button
+                          onClick={() => {
+                            switchRole("startup_unverified");
+                            setMobileMenuOpen(false);
+                          }}
+                          className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                            getCurrentViewRole() === "startup_unverified"
+                              ? "bg-blue-600 text-white"
+                              : "text-gray-400 hover:text-white hover:bg-gray-700"
+                          }`}
+                        >
+                          Project
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Navigation Links */}
                   <div className="mb-6 space-y-2">
                     <Link
@@ -645,6 +680,23 @@ export function Header({ isClerkConfigured }: HeaderProps) {
                           : "Community Dashboard"}
                       </span>
                     </Link>
+                    
+                    {/* Create Quest Button for Startup Users */}
+                    {(authUser?.clerkRole === "startup_unverified" || 
+                      authUser?.clerkRole === "startup_verified") && (
+                      <Link
+                        to="/startup/create-quest"
+                        className="flex items-center gap-3 px-4 py-3 text-white transition-colors rounded-lg hover:bg-emerald-600/20"
+                        style={{
+                          backgroundColor: "rgba(131, 239, 170, 0.1)",
+                          border: "1px solid rgba(131, 239, 170, 0.3)",
+                        }}
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        <Rocket className="w-5 h-5" style={{ color: "#83EFAA" }} />
+                        <span className="font-medium">Create Quest</span>
+                      </Link>
+                    )}
                   </div>
 
                   {/* Sign Out Button */}

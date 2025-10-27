@@ -270,7 +270,15 @@ export function CreateCampaignPage() {
         return;
       }
 
-      // Check trial limit
+      // BETA LIMIT: Maximum 500 points per quest
+      if (questData.rewardAmount > 500) {
+        alert(
+          `Beta limit exceeded: Maximum 500 points per quest during the beta period. You entered ${questData.rewardAmount} points.`
+        );
+        return;
+      }
+
+      // Check trial limit for total budget
       const totalBudget = questData.rewardAmount * questData.maxParticipants;
       if (totalBudget > 500) {
         alert(
