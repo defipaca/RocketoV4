@@ -678,47 +678,41 @@ export function QuestDetailsPage() {
             </Card>
           )}
 
-          {/* Quest Header - Simplified */}
+          {/* Quest Header - Minimal */}
           <Card className="mb-4 sm:mb-6 bg-gray-800/60 backdrop-blur-md border-gray-700/50 shadow-lg">
             <CardContent className="p-4 sm:p-6">
-              <div className="flex items-start gap-3 sm:gap-4">
-                <div
-                  className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
-                  style={{
-                    background: "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
-                    boxShadow: "0 4px 16px rgba(131, 239, 170, 0.3)",
-                  }}
-                >
-                  <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-black" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-3 break-words leading-tight">
-                    {campaign.title}
-                  </h1>
-                  
-                  <div className="text-sm sm:text-base text-gray-300 mb-4 leading-relaxed">
-                    <MarkdownText className="text-sm sm:text-base text-gray-300 break-words leading-relaxed prose prose-invert max-w-none">
-                      {campaign.summary}
-                    </MarkdownText>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <div
+                    className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
+                    style={{
+                      background: "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
+                      boxShadow: "0 4px 16px rgba(131, 239, 170, 0.3)",
+                    }}
+                  >
+                    <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-black" />
                   </div>
-
-                  {/* Quest Stats */}
-                  <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm">
-                    <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
-                      <Coins className="w-4 h-4" />
-                      <span className="font-semibold">
-                        {campaign.budgetPoints.toLocaleString()} points
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
-                      <Target className="w-4 h-4" />
-                      <span className="font-semibold">
-                        {tasks.length} tasks
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
-                      <Rocket className="w-4 h-4" />
-                      <span className="font-semibold">LIVE</span>
+                  <div>
+                    <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-2 break-words leading-tight">
+                      {campaign.title}
+                    </h1>
+                    <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm">
+                      <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
+                        <Coins className="w-4 h-4" />
+                        <span className="font-semibold">
+                          {campaign.budgetPoints.toLocaleString()} points
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
+                        <Target className="w-4 h-4" />
+                        <span className="font-semibold">
+                          {tasks.length} task{tasks.length !== 1 ? 's' : ''}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
+                        <Rocket className="w-4 h-4" />
+                        <span className="font-semibold">LIVE</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1113,7 +1107,7 @@ export function QuestDetailsPage() {
 
           {/* Tasks Section */}
           <div className="mb-3 sm:mb-4 lg:mb-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 sm:mb-4 gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
               <div className="flex items-center gap-2 sm:gap-3">
                 <div
                   className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0"
@@ -1126,10 +1120,10 @@ export function QuestDetailsPage() {
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-lg sm:text-xl font-bold text-white">
-                    Tasks to Complete
+                    Complete These Tasks
                   </h2>
                   <p className="text-sm text-gray-300">
-                    {tasks.length} task{tasks.length !== 1 ? 's' : ''} • {campaign.budgetPoints.toLocaleString()} points total
+                    Follow the instructions below to earn your rewards
                   </p>
                 </div>
               </div>
