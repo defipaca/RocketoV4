@@ -179,6 +179,17 @@ export function CreateCampaignPage() {
         setEligibilityLoading(true);
         console.log("🔍 Checking quest eligibility for user:", user.id);
 
+        // First check if user has a startup profile
+        const startupProfile = await profilesService.getStartupByOwner(user.id);
+        if (!startupProfile) {
+          console.log("❌ No startup profile found, redirecting to create one");
+          alert("You need to create a startup profile first before creating quests. Redirecting...");
+          navigate("/startup/create");
+          return;
+        }
+
+        console.log("✅ Startup profile found:", startupProfile);
+
         const [eligibility, quests] = await Promise.all([
           campaignsService.validateCampaignCreationEligibility(user.id),
           campaignsService.getAvailableQuestsForNewUser(user.id),
@@ -272,12 +283,13 @@ export function CreateCampaignPage() {
 
       if (!startupProfile) {
         console.log("❌ No startup profile found for user:", user.id);
-        alert("Please create your project profile first");
+        alert("Please create your startup profile first. You need a startup profile to create quests. Redirecting to profile creation...");
         navigate("/startup/create");
         return;
       }
 
       console.log("✅ Startup profile found:", startupProfile);
+      console.log("🔍 Using startup ID:", startupProfile.id);
 
       // Calculate budget based on reward amount (for internal tracking)
       const totalBudget = questData.rewardAmount * questData.maxParticipants;
@@ -331,7 +343,21 @@ export function CreateCampaignPage() {
       navigate("/startup");
     } catch (error: any) {
       console.error("❌ Failed to create quest:", error);
-      alert(error.message || "Failed to create quest");
+      
+      // Provide more specific error messages
+      let errorMessage = "Failed to create quest";
+      
+      if (error.message?.includes("Startup with ID") && error.message?.includes("not found")) {
+        errorMessage = "Your startup profile was not found. Please create your startup profile first and try again.";
+      } else if (error.message?.includes("Insufficient points")) {
+        errorMessage = "You don't have enough points to create this quest. Please check your wallet balance.";
+      } else if (error.message?.includes("Campaign creation failed")) {
+        errorMessage = "Failed to create the quest. Please try again or contact support if the issue persists.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      alert(errorMessage);
     } finally {
       setLoading(false);
     }
