@@ -615,47 +615,48 @@ export function QuestDetailsPage() {
             </div>
           )}
 
-          {/* Streamlined Quest Header */}
-          <Card className="mb-3 sm:mb-4 lg:mb-6 bg-gray-800/60 backdrop-blur-md border-gray-700/50 shadow-lg">
-            <CardContent className="p-3 sm:p-4 lg:p-6">
-              <div className="flex items-start gap-2 sm:gap-3 lg:gap-4">
-                <div
-                  className="w-10 h-10 sm:w-12 sm:h-12 lg:w-16 lg:h-16 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
-                    boxShadow: "0 4px 16px rgba(0, 255, 136, 0.3)",
-                  }}
-                >
-                  <Trophy className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 text-black" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-col gap-2 sm:gap-3 mb-2 sm:mb-3">
-                    <h1 className="text-lg sm:text-xl lg:text-3xl font-bold text-white break-words leading-tight">
-                      {campaign.title}
-                    </h1>
-                    {startup && (
-                      <div className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1 bg-emerald-900/30 border border-emerald-500/30 rounded-full self-start">
-                        <Building className="h-3 w-3 text-emerald-400" />
-                        <span className="text-emerald-300 font-medium text-xs sm:text-sm truncate">
+          {/* Company Introduction Section */}
+          {startup && (
+            <Card className="mb-4 sm:mb-6 bg-gray-800/60 backdrop-blur-md border-gray-700/50 shadow-lg">
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <div
+                    className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
+                    style={{
+                      background: "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
+                      boxShadow: "0 4px 16px rgba(131, 239, 170, 0.3)",
+                    }}
+                  >
+                    <Building className="w-6 h-6 sm:w-8 sm:h-8 text-black" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">
+                      <div>
+                        <h2 className="text-lg sm:text-xl font-bold text-white mb-1">
                           {startup.name}
-                        </span>
-                        {startup.status === "verified" && (
-                          <span className="text-xs bg-emerald-600 text-white px-1 sm:px-1.5 py-0.5 rounded-full flex-shrink-0">
-                            ✓
+                        </h2>
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-sm text-gray-300">
+                            {startup.status === "verified" ? "Verified Startup" : "Startup"}
                           </span>
+                          {startup.status === "verified" && (
+                            <span className="text-xs bg-emerald-600 text-white px-2 py-1 rounded-full flex-shrink-0">
+                              ✓ Verified
+                            </span>
+                          )}
+                        </div>
+                        {startup.description && (
+                          <p className="text-sm text-gray-300 leading-relaxed">
+                            {startup.description}
+                          </p>
                         )}
                       </div>
-                    )}
-                    
-                    {/* Action buttons */}
-                    {startup && (
                       <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                         <button
                           onClick={() => navigate(`/community/project/${startup.id}`)}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-gray-700/50 hover:bg-gray-600/50 border border-gray-600/50 hover:border-gray-500/50 rounded-lg transition-colors duration-200 text-xs sm:text-sm text-gray-300 hover:text-white"
+                          className="flex items-center gap-1 px-3 py-2 bg-gray-700/50 hover:bg-gray-600/50 border border-gray-600/50 hover:border-gray-500/50 rounded-lg transition-colors duration-200 text-sm text-gray-300 hover:text-white"
                         >
-                          <Building className="h-3 w-3" />
+                          <Building className="h-4 w-4" />
                           <span>View Profile</span>
                         </button>
                         {startup.website && (
@@ -663,55 +664,60 @@ export function QuestDetailsPage() {
                             href={startup.website}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1 px-3 py-1.5 bg-blue-700/50 hover:bg-blue-600/50 border border-blue-600/50 hover:border-blue-500/50 rounded-lg transition-colors duration-200 text-xs sm:text-sm text-blue-300 hover:text-white"
+                            className="flex items-center gap-1 px-3 py-2 bg-blue-700/50 hover:bg-blue-600/50 border border-blue-600/50 hover:border-blue-500/50 rounded-lg transition-colors duration-200 text-sm text-blue-300 hover:text-white"
                           >
-                            <Globe className="h-3 w-3" />
+                            <Globe className="h-4 w-4" />
                             <span>Visit Website</span>
                           </a>
                         )}
                       </div>
-                    )}
+                    </div>
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
-                  <div className="text-sm sm:text-base lg:text-lg text-gray-300 mb-3 sm:mb-4 leading-relaxed">
-                    <MarkdownText className="text-sm sm:text-base lg:text-lg text-gray-300 break-words leading-relaxed prose prose-invert max-w-none">
+          {/* Quest Header - Simplified */}
+          <Card className="mb-4 sm:mb-6 bg-gray-800/60 backdrop-blur-md border-gray-700/50 shadow-lg">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-start gap-3 sm:gap-4">
+                <div
+                  className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
+                  style={{
+                    background: "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
+                    boxShadow: "0 4px 16px rgba(131, 239, 170, 0.3)",
+                  }}
+                >
+                  <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-black" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-3 break-words leading-tight">
+                    {campaign.title}
+                  </h1>
+                  
+                  <div className="text-sm sm:text-base text-gray-300 mb-4 leading-relaxed">
+                    <MarkdownText className="text-sm sm:text-base text-gray-300 break-words leading-relaxed prose prose-invert max-w-none">
                       {campaign.summary}
                     </MarkdownText>
                   </div>
 
-                  {/* Compact Stats */}
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 lg:gap-6 text-xs sm:text-sm">
-                    <div
-                      className="flex flex-col xs:flex-row xs:items-center gap-0.5 xs:gap-2"
-                      style={{ color: "#83EFAA" }}
-                    >
-                      <div className="flex items-center gap-1 sm:gap-2">
-                        <Coins className="w-3 h-3 sm:w-4 sm:h-4" />
-                        <span className="font-semibold">
-                          {campaign.budgetPoints.toLocaleString()} pts
-                        </span>
-                      </div>
-                      <span
-                        className="text-xs hidden xs:inline"
-                        style={{ color: "#83EFAA" }}
-                      >
-                        total budget
+                  {/* Quest Stats */}
+                  <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm">
+                    <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
+                      <Coins className="w-4 h-4" />
+                      <span className="font-semibold">
+                        {campaign.budgetPoints.toLocaleString()} points
                       </span>
                     </div>
-                    <div
-                      className="flex items-center gap-1 sm:gap-2"
-                      style={{ color: "#83EFAA" }}
-                    >
-                      <Target className="w-3 h-3 sm:w-4 sm:h-4" />
+                    <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
+                      <Target className="w-4 h-4" />
                       <span className="font-semibold">
                         {tasks.length} tasks
                       </span>
                     </div>
-                    <div
-                      className="flex items-center gap-1 sm:gap-2"
-                      style={{ color: "#83EFAA" }}
-                    >
-                      <Rocket className="w-3 h-3 sm:w-4 sm:h-4" />
+                    <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
+                      <Rocket className="w-4 h-4" />
                       <span className="font-semibold">LIVE</span>
                     </div>
                   </div>
@@ -1105,39 +1111,35 @@ export function QuestDetailsPage() {
             </Card>
           )}
 
-          {/* Epic Missions */}
+          {/* Tasks Section */}
           <div className="mb-3 sm:mb-4 lg:mb-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 sm:mb-3 lg:mb-4 gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 sm:mb-4 gap-2">
               <div className="flex items-center gap-2 sm:gap-3">
                 <div
-                  className="w-7 h-7 sm:w-8 sm:h-8 lg:w-10 lg:h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0"
                   style={{
-                    background:
-                      "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
-                    boxShadow: "0 4px 16px rgba(0, 255, 136, 0.3)",
+                    background: "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
+                    boxShadow: "0 4px 16px rgba(131, 239, 170, 0.3)",
                   }}
                 >
-                  <Target className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 text-black" />
+                  <Target className="w-4 h-4 sm:w-5 sm:h-5 text-black" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-base sm:text-lg lg:text-2xl font-bold text-white">
-                    Epic Missions
+                  <h2 className="text-lg sm:text-xl font-bold text-white">
+                    Tasks to Complete
                   </h2>
-                  <p
-                    className="text-xs sm:text-sm"
-                    style={{ color: "#83EFAA" }}
-                  >
-                    Complete all tasks to finish this quest
+                  <p className="text-sm text-gray-300">
+                    {tasks.length} task{tasks.length !== 1 ? 's' : ''} • {campaign.budgetPoints.toLocaleString()} points total
                   </p>
                 </div>
               </div>
               {features.betaFrictionless && user && !isOwner && (
                 <div
-                  className="text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border font-medium self-start sm:self-auto"
+                  className="text-xs sm:text-sm px-3 py-1.5 rounded-full border font-medium"
                   style={{
                     color: "#83EFAA",
-                    backgroundColor: "rgba(0, 255, 136, 0.1)",
-                    borderColor: "rgba(0, 255, 136, 0.3)",
+                    backgroundColor: "rgba(131, 239, 170, 0.1)",
+                    borderColor: "rgba(131, 239, 170, 0.3)",
                   }}
                 >
                   <Zap className="w-3 h-3 inline mr-1" />
