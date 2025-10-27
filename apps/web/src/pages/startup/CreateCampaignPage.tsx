@@ -180,6 +180,10 @@ export function CreateCampaignPage() {
         console.log("🔍 Checking quest eligibility for user:", user.id);
 
         // First check if user has a startup profile
+        console.log("🔍 User ID being used for startup lookup:", user.id);
+        console.log("🔍 User ID type:", typeof user.id);
+        console.log("🔍 User ID length:", user.id?.length);
+        
         const startupProfile = await profilesService.getStartupByOwner(user.id);
         if (!startupProfile) {
           console.log("❌ No startup profile found, redirecting to create one");
@@ -189,6 +193,8 @@ export function CreateCampaignPage() {
         }
 
         console.log("✅ Startup profile found:", startupProfile);
+        console.log("🔍 Startup ID:", startupProfile.id);
+        console.log("🔍 Owner User ID:", startupProfile.ownerUserId);
 
         const [eligibility, quests] = await Promise.all([
           campaignsService.validateCampaignCreationEligibility(user.id),
@@ -278,6 +284,9 @@ export function CreateCampaignPage() {
     try {
       // Get user's startup profile first
       console.log("🔍 Looking for startup profile for user ID:", user.id);
+      console.log("🔍 User ID type:", typeof user.id);
+      console.log("🔍 User ID length:", user.id?.length);
+      
       const startupProfile = await profilesService.getStartupByOwner(user.id);
       console.log("📋 Startup profile result:", startupProfile);
 
@@ -290,6 +299,8 @@ export function CreateCampaignPage() {
 
       console.log("✅ Startup profile found:", startupProfile);
       console.log("🔍 Using startup ID:", startupProfile.id);
+      console.log("🔍 Startup ID type:", typeof startupProfile.id);
+      console.log("🔍 Owner User ID from profile:", startupProfile.ownerUserId);
 
       // Calculate budget based on reward amount (for internal tracking)
       const totalBudget = questData.rewardAmount * questData.maxParticipants;
