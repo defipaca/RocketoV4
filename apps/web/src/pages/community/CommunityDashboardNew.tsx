@@ -75,7 +75,7 @@ export function CommunityDashboardNew() {
             onClick={() => navigate("/auth/signin")}
             className="px-8 py-3 rounded-xl font-semibold transition-all duration-200"
             style={{
-              background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
+              background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
               color: "#000",
               boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
             }}
@@ -114,14 +114,14 @@ export function CommunityDashboardNew() {
         <div
           className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.08,
           }}
         ></div>
         <div
           className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.06,
             animationDelay: "1s",
           }}
@@ -149,7 +149,7 @@ export function CommunityDashboardNew() {
                 onClick={() => navigate("/community/referrals")}
                 className="px-4 py-2.5 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all duration-200 text-sm sm:text-base w-full sm:w-auto"
                 style={{
-                  background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                  background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                   color: "#000",
                   boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                 }}
@@ -247,7 +247,7 @@ export function CommunityDashboardNew() {
             >
               <Building
                 className="h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12 mx-auto mb-3 sm:mb-4 transition-transform group-hover:scale-110"
-                style={{ color: "#00ffaa" }}
+                style={{ color: "#83EFAA" }}
               />
               <h3 className="text-lg sm:text-xl font-bold text-white mb-2 text-center">
                 Discover Projects
@@ -257,7 +257,7 @@ export function CommunityDashboardNew() {
               </p>
               <div
                 className="flex items-center justify-center transition-colors"
-                style={{ color: "#00ffaa" }}
+                style={{ color: "#83EFAA" }}
               >
                 <span className="mr-1 sm:mr-2 text-xs sm:text-sm font-semibold">
                   <span className="hidden sm:inline">View Projects</span>
@@ -294,7 +294,7 @@ export function CommunityDashboardNew() {
             >
               <Award
                 className="h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12 mx-auto mb-3 sm:mb-4 transition-transform group-hover:scale-110"
-                style={{ color: "#00ff55" }}
+                style={{ color: "#83EFAA" }}
               />
               <h3 className="text-lg sm:text-xl font-bold text-white mb-2 text-center">
                 Rewards & Points
@@ -304,7 +304,7 @@ export function CommunityDashboardNew() {
               </p>
               <div
                 className="flex items-center justify-center transition-colors"
-                style={{ color: "#00ff55" }}
+                style={{ color: "#83EFAA" }}
               >
                 <span className="mr-1 sm:mr-2 text-xs sm:text-sm font-semibold">
                   <span className="hidden sm:inline">View Rewards</span>
@@ -503,7 +503,7 @@ export function CommunityDashboardNew() {
                 }}
                 className="px-6 py-2.5 sm:px-8 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all duration-200 inline-flex items-center justify-center text-sm sm:text-base"
                 style={{
-                  background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                  background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                   color: "#000",
                   boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                 }}

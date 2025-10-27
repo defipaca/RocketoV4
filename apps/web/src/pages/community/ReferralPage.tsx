@@ -107,7 +107,7 @@ export function ReferralPage() {
 					<div
 						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 							opacity: 0.08,
 						}}></div>
 				</div>
@@ -117,7 +117,7 @@ export function ReferralPage() {
 						<div
 							className='flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full'
 							style={{
-								background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
+								background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 							}}>
 							<Gift className='w-8 h-8 text-black' />
 						</div>
@@ -131,7 +131,7 @@ export function ReferralPage() {
 							onClick={() => navigate('/auth/signin')}
 							className='inline-flex items-center gap-2 px-6 py-3 font-bold transition-all duration-200 rounded-lg'
 							style={{
-								background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
+								background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 								color: '#000',
 								boxShadow: '0 2px 10px rgba(0, 255, 136, 0.3)',
 							}}
@@ -164,13 +164,13 @@ export function ReferralPage() {
 					<div
 						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 							opacity: 0.08,
 						}}></div>
 					<div
 						className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 							opacity: 0.06,
 							animationDelay: '1s',
 						}}></div>
@@ -201,13 +201,13 @@ export function ReferralPage() {
 						<div
 							className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 							style={{
-								background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+								background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 								opacity: 0.15,
 							}}></div>
 						<div
 							className='absolute rounded-full -top-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 							style={{
-								background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+								background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 								opacity: 0.12,
 								animationDelay: '1s',
 							}}></div>
@@ -243,7 +243,7 @@ export function ReferralPage() {
 									<div
 										className='flex items-center justify-center w-12 h-12 rounded-xl'
 										style={{
-											background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
+											background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 										}}>
 										<Gift className='text-black w-7 h-7' />
 									</div>
@@ -279,7 +279,7 @@ export function ReferralPage() {
 											<div
 												className='mb-2 text-2xl font-bold text-white transition-colors duration-200 sm:text-3xl'
 												style={{
-													color: '#00ffaa',
+													color: '#83EFAA',
 												}}>
 												{referralStats.totalPointsEarned.toLocaleString()}
 											</div>
@@ -292,7 +292,7 @@ export function ReferralPage() {
 											<div
 												className='mb-2 text-2xl font-bold text-white transition-colors duration-200 sm:text-3xl'
 												style={{
-													color: '#00ff55',
+													color: '#83EFAA',
 												}}>
 												{referralStats.clicks}
 											</div>
@@ -435,14 +435,14 @@ export function ReferralPage() {
 									<div
 										className='flex items-center justify-center w-12 h-12 rounded-xl'
 										style={{
-											background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
+											background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 										}}>
 										<TrendingUp className='w-6 h-6 text-black' />
 									</div>
 									<div>
 										<h2
 											className='text-xl font-bold'
-											style={{ color: '#00ffaa' }}>
+											style={{ color: '#83EFAA' }}>
 											Maximize Your Referrals
 										</h2>
 										<p className='text-sm text-gray-300'>
@@ -455,7 +455,7 @@ export function ReferralPage() {
 									<div>
 										<h4
 											className='flex items-center gap-2 mb-3 font-semibold text-white'
-											style={{ color: '#00ffaa' }}>
+											style={{ color: '#83EFAA' }}>
 											<Target className='w-5 h-5' />
 											Best Practices
 										</h4>
@@ -463,7 +463,7 @@ export function ReferralPage() {
 											<li className='flex items-start gap-2'>
 												<CheckCircle
 													className='w-4 h-4 mt-0.5'
-													style={{ color: '#00ffaa' }}
+													style={{ color: '#83EFAA' }}
 												/>
 												<span>
 													Share with friends interested in startups and tech
@@ -472,14 +472,14 @@ export function ReferralPage() {
 											<li className='flex items-start gap-2'>
 												<CheckCircle
 													className='w-4 h-4 mt-0.5'
-													style={{ color: '#00ffaa' }}
+													style={{ color: '#83EFAA' }}
 												/>
 												<span>Post in relevant Discord/Slack communities</span>
 											</li>
 											<li className='flex items-start gap-2'>
 												<CheckCircle
 													className='w-4 h-4 mt-0.5'
-													style={{ color: '#00ffaa' }}
+													style={{ color: '#83EFAA' }}
 												/>
 												<span>
 													Share on social media with context about Rocketo
@@ -488,7 +488,7 @@ export function ReferralPage() {
 											<li className='flex items-start gap-2'>
 												<CheckCircle
 													className='w-4 h-4 mt-0.5'
-													style={{ color: '#00ffaa' }}
+													style={{ color: '#83EFAA' }}
 												/>
 												<span>
 													Explain the value: earn points by helping startups
@@ -500,7 +500,7 @@ export function ReferralPage() {
 									<div>
 										<h4
 											className='flex items-center gap-2 mb-3 font-semibold text-white'
-											style={{ color: '#00ffaa' }}>
+											style={{ color: '#83EFAA' }}>
 											<Award className='w-5 h-5' />
 											Reward Structure
 										</h4>
@@ -511,7 +511,7 @@ export function ReferralPage() {
 												<div className='flex items-center gap-2'>
 													<Star
 														className='w-4 h-4'
-														style={{ color: '#00ffaa' }}
+														style={{ color: '#83EFAA' }}
 													/>
 													<span className='text-gray-300'>You earn</span>
 												</div>
@@ -525,7 +525,7 @@ export function ReferralPage() {
 												<div className='flex items-center gap-2'>
 													<Gift
 														className='w-4 h-4'
-														style={{ color: '#00ffaa' }}
+														style={{ color: '#83EFAA' }}
 													/>
 													<span className='text-gray-300'>They earn</span>
 												</div>

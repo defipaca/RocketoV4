@@ -40,7 +40,7 @@ export function LoadingSpinner({
 						<div
 							className='absolute inset-0 rounded-full blur-2xl animate-pulse'
 							style={{
-								background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+								background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 								opacity: 0.2,
 							}}></div>
 
@@ -49,7 +49,7 @@ export function LoadingSpinner({
 							className='absolute inset-0 border-4 border-transparent rounded-full animate-spin'
 							style={{
 								borderTopColor: '#83EFAA',
-								borderRightColor: '#00ffaa',
+								borderRightColor: '#83EFAA',
 								boxShadow: '0 0 20px rgba(0, 255, 136, 0.4)',
 							}}></div>
 
@@ -110,7 +110,7 @@ export function LoadingSpinner({
 						<div
 							className='w-2 h-2 rounded-full animate-bounce'
 							style={{
-								backgroundColor: '#00ffaa',
+								backgroundColor: '#83EFAA',
 								boxShadow: '0 0 8px rgba(0, 255, 170, 0.6)',
 								animationDelay: '150ms',
 							}}></div>

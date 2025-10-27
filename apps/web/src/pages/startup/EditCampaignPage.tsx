@@ -318,14 +318,14 @@ export function EditCampaignPage() {
           <div
             className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.08,
             }}
           ></div>
           <div
             className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.06,
               animationDelay: "1s",
             }}
@@ -355,14 +355,14 @@ export function EditCampaignPage() {
         <div
           className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.08,
           }}
         ></div>
         <div
           className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.06,
             animationDelay: "1s",
           }}
@@ -435,7 +435,7 @@ export function EditCampaignPage() {
               style={{
                 background: saving
                   ? "rgba(0, 255, 136, 0.5)"
-                  : "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                  : "linear-gradient(135deg, #83EFAA, #83EFAA)",
                 color: "#000",
                 boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                 cursor: saving ? "not-allowed" : "pointer",
@@ -470,7 +470,7 @@ export function EditCampaignPage() {
 
         <div className="mb-8 text-center">
           <h1 className="flex items-center justify-center gap-3 mb-4 text-3xl font-black text-transparent lg:text-4xl bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text">
-            <Edit className="w-8 h-8" style={{ color: "#00ffaa" }} />
+            <Edit className="w-8 h-8" style={{ color: "#83EFAA" }} />
             Edit Campaign
           </h1>
           <p className="max-w-xl mx-auto text-lg text-gray-300">
@@ -485,13 +485,13 @@ export function EditCampaignPage() {
               <div
                 className="flex items-center justify-center w-12 h-12 rounded-xl"
                 style={{
-                  background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                  background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                 }}
               >
                 <Target className="w-6 h-6 text-black" />
               </div>
               <div>
-                <h2 className="text-xl font-bold" style={{ color: "#00ffaa" }}>
+                <h2 className="text-xl font-bold" style={{ color: "#83EFAA" }}>
                   Campaign Details
                 </h2>
                 <p className="text-sm text-gray-300">
@@ -504,7 +504,7 @@ export function EditCampaignPage() {
               <div className="md:col-span-2">
                 <label
                   className="flex items-center gap-2 mb-2 text-sm font-bold"
-                  style={{ color: "#00ffaa" }}
+                  style={{ color: "#83EFAA" }}
                 >
                   <FileText className="w-4 h-4" /> Campaign Title *
                 </label>
@@ -533,7 +533,7 @@ export function EditCampaignPage() {
               <div className="md:col-span-2">
                 <label
                   className="flex items-center gap-2 mb-2 text-sm font-bold"
-                  style={{ color: "#00ffaa" }}
+                  style={{ color: "#83EFAA" }}
                 >
                   <FileText className="w-4 h-4" /> Campaign Summary *
                 </label>
@@ -563,7 +563,7 @@ export function EditCampaignPage() {
               <div className="md:col-span-2">
                 <label
                   className="flex items-center gap-2 mb-2 text-sm font-bold"
-                  style={{ color: "#00ffaa" }}
+                  style={{ color: "#83EFAA" }}
                 >
                   <FileText className="w-4 h-4" /> Campaign Details *
                 </label>
@@ -582,7 +582,7 @@ export function EditCampaignPage() {
               <div>
                 <label
                   className="flex items-center gap-2 mb-2 text-sm font-bold"
-                  style={{ color: "#00ffaa" }}
+                  style={{ color: "#83EFAA" }}
                 >
                   <DollarSign className="w-4 h-4" /> Points Budget *
                 </label>
@@ -711,11 +711,11 @@ export function EditCampaignPage() {
                 >
                   <Rocket
                     className="w-8 h-8 mx-auto mb-2"
-                    style={{ color: "#00ffaa" }}
+                    style={{ color: "#83EFAA" }}
                   />
                   <div
                     className="text-sm font-bold"
-                    style={{ color: "#00ffaa" }}
+                    style={{ color: "#83EFAA" }}
                   >
                     Campaign Status
                   </div>
@@ -732,7 +732,7 @@ export function EditCampaignPage() {
             <div className="flex items-center justify-between mb-6">
               <h2
                 className="text-xl font-semibold"
-                style={{ color: "#00ffaa" }}
+                style={{ color: "#83EFAA" }}
               >
                 Quest Tasks
               </h2>
@@ -756,7 +756,7 @@ export function EditCampaignPage() {
                     );
                     return totalAllocatedPoints >= budgetPoints
                       ? "#9ca3af"
-                      : "#00ffaa";
+                      : "#83EFAA";
                   })(),
                   borderColor: (() => {
                     const totalAllocatedPoints = taskForms.reduce(
@@ -837,7 +837,7 @@ export function EditCampaignPage() {
                 <div className="mb-4 text-gray-400">
                   <Edit
                     className="w-12 h-12 mx-auto mb-4"
-                    style={{ color: "#00ffaa" }}
+                    style={{ color: "#83EFAA" }}
                   />
                   <h3 className="mb-2 text-lg font-semibold text-white">
                     No Tasks Yet
@@ -852,7 +852,7 @@ export function EditCampaignPage() {
                     background:
                       budgetPoints <= 0
                         ? "rgba(0, 255, 136, 0.5)"
-                        : "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                        : "linear-gradient(135deg, #83EFAA, #83EFAA)",
                     color: "#000",
                     boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                     cursor: budgetPoints <= 0 ? "not-allowed" : "pointer",
@@ -1062,7 +1062,7 @@ export function EditCampaignPage() {
             style={{
               background: saving
                 ? "rgba(0, 255, 136, 0.5)"
-                : "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                : "linear-gradient(135deg, #83EFAA, #83EFAA)",
               color: "#000",
               boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
               cursor: saving ? "not-allowed" : "pointer",

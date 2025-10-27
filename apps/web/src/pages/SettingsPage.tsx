@@ -87,14 +87,14 @@ export function SettingsPage() {
           <div
             className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.08,
             }}
           ></div>
           <div
             className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.06,
               animationDelay: "1s",
             }}
@@ -126,7 +126,7 @@ export function SettingsPage() {
           <div
             className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
             style={{
-              background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+              background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
               opacity: 0.08,
             }}
           ></div>
@@ -137,7 +137,7 @@ export function SettingsPage() {
             <div
               className="w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center"
               style={{
-                background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
               }}
             >
               <Settings className="w-8 h-8 text-black" />
@@ -152,7 +152,7 @@ export function SettingsPage() {
               onClick={() => navigate("/auth/signin")}
               className="inline-flex items-center gap-2 px-6 py-3 font-bold transition-all duration-200 rounded-lg"
               style={{
-                background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                 color: "#000",
                 boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
               }}
@@ -213,14 +213,14 @@ export function SettingsPage() {
         <div
           className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.08,
           }}
         ></div>
         <div
           className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.06,
             animationDelay: "1s",
           }}
@@ -253,7 +253,7 @@ export function SettingsPage() {
 
           <div className="text-center">
             <h1 className="flex items-center justify-center gap-3 mb-4 text-3xl font-black text-transparent lg:text-4xl bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text">
-              <Settings className="w-8 h-8" style={{ color: "#00ffaa" }} />
+              <Settings className="w-8 h-8" style={{ color: "#83EFAA" }} />
               Settings
             </h1>
             <p className="max-w-xl mx-auto text-lg text-gray-300">
@@ -269,13 +269,13 @@ export function SettingsPage() {
               <div
                 className="flex items-center justify-center w-12 h-12 rounded-xl"
                 style={{
-                  background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                  background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                 }}
               >
                 <User className="w-6 h-6 text-black" />
               </div>
               <div>
-                <h2 className="text-xl font-bold" style={{ color: "#00ffaa" }}>
+                <h2 className="text-xl font-bold" style={{ color: "#83EFAA" }}>
                   Profile Information
                 </h2>
                 <p className="text-sm text-gray-300">
@@ -287,7 +287,7 @@ export function SettingsPage() {
               <div>
                 <label
                   className="flex items-center gap-2 mb-2 text-sm font-bold"
-                  style={{ color: "#00ffaa" }}
+                  style={{ color: "#83EFAA" }}
                 >
                   <User className="w-4 h-4" /> Display Name *
                 </label>
@@ -307,7 +307,7 @@ export function SettingsPage() {
               <div>
                 <label
                   className="flex items-center gap-2 mb-2 text-sm font-bold"
-                  style={{ color: "#00ffaa" }}
+                  style={{ color: "#83EFAA" }}
                 >
                   <User className="w-4 h-4" /> Username *
                 </label>
@@ -327,7 +327,7 @@ export function SettingsPage() {
               <div>
                 <label
                   className="flex items-center gap-2 mb-2 text-sm font-bold"
-                  style={{ color: "#00ffaa" }}
+                  style={{ color: "#83EFAA" }}
                 >
                   <Mail className="w-4 h-4" /> Email Address *
                 </label>
@@ -378,7 +378,7 @@ export function SettingsPage() {
                   style={{
                     background: loading
                       ? "rgba(0, 255, 136, 0.5)"
-                      : "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                      : "linear-gradient(135deg, #83EFAA, #83EFAA)",
                     color: "#000",
                     boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                     cursor: loading ? "not-allowed" : "pointer",
@@ -418,13 +418,13 @@ export function SettingsPage() {
               <div
                 className="flex items-center justify-center w-12 h-12 rounded-xl"
                 style={{
-                  background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                  background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                 }}
               >
                 <Shield className="w-6 h-6 text-black" />
               </div>
               <div>
-                <h2 className="text-xl font-bold" style={{ color: "#00ffaa" }}>
+                <h2 className="text-xl font-bold" style={{ color: "#83EFAA" }}>
                   Account Status
                 </h2>
                 <p className="text-sm text-gray-300">
@@ -439,14 +439,14 @@ export function SettingsPage() {
                 style={{ borderColor: "rgba(0, 255, 136, 0.1)" }}
               >
                 <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4" style={{ color: "#00ffaa" }} />
+                  <Shield className="w-4 h-4" style={{ color: "#83EFAA" }} />
                   <span className="text-gray-300">Role</span>
                 </div>
                 <span
                   className="px-3 py-1 rounded-full text-xs font-bold"
                   style={{
                     background: "rgba(0, 255, 136, 0.1)",
-                    color: "#00ffaa",
+                    color: "#83EFAA",
                     border: "1px solid rgba(0, 255, 136, 0.3)",
                   }}
                 >
@@ -460,7 +460,7 @@ export function SettingsPage() {
                 <div className="flex items-center gap-2">
                   <CheckCircle
                     className="w-4 h-4"
-                    style={{ color: "#00ffaa" }}
+                    style={{ color: "#83EFAA" }}
                   />
                   <span className="text-gray-300">Status</span>
                 </div>
@@ -468,7 +468,7 @@ export function SettingsPage() {
                   className="px-3 py-1 rounded-full text-xs font-bold"
                   style={{
                     background: "rgba(0, 255, 136, 0.1)",
-                    color: "#00ffaa",
+                    color: "#83EFAA",
                     border: "1px solid rgba(0, 255, 136, 0.3)",
                   }}
                 >
@@ -480,7 +480,7 @@ export function SettingsPage() {
                 style={{ borderColor: "rgba(0, 255, 136, 0.1)" }}
               >
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4" style={{ color: "#00ffaa" }} />
+                  <Calendar className="w-4 h-4" style={{ color: "#83EFAA" }} />
                   <span className="text-gray-300">Member Since</span>
                 </div>
                 <span className="text-white font-bold">Beta User</span>
@@ -496,13 +496,13 @@ export function SettingsPage() {
               <div
                 className="flex items-center justify-center w-12 h-12 rounded-xl"
                 style={{
-                  background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                  background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                 }}
               >
                 <Zap className="w-6 h-6 text-black" />
               </div>
               <div>
-                <h2 className="text-xl font-bold" style={{ color: "#00ffaa" }}>
+                <h2 className="text-xl font-bold" style={{ color: "#83EFAA" }}>
                   Quick Actions
                 </h2>
                 <p className="text-sm text-gray-300">
@@ -526,7 +526,7 @@ export function SettingsPage() {
                   e.currentTarget.style.backgroundColor = "transparent";
                 }}
               >
-                <User className="h-4 w-4" style={{ color: "#00ffaa" }} />
+                <User className="h-4 w-4" style={{ color: "#83EFAA" }} />
                 <span className="text-gray-300">Edit Profile</span>
               </Link>
               <button
@@ -543,7 +543,7 @@ export function SettingsPage() {
                   e.currentTarget.style.backgroundColor = "transparent";
                 }}
               >
-                <Wallet className="h-4 w-4" style={{ color: "#00ffaa" }} />
+                <Wallet className="h-4 w-4" style={{ color: "#83EFAA" }} />
                 <span className="text-gray-300">View Wallet</span>
               </button>
               <button
@@ -560,7 +560,7 @@ export function SettingsPage() {
                   e.currentTarget.style.backgroundColor = "transparent";
                 }}
               >
-                <Gamepad2 className="h-4 w-4" style={{ color: "#00ffaa" }} />
+                <Gamepad2 className="h-4 w-4" style={{ color: "#83EFAA" }} />
                 <span className="text-gray-300">Browse Quests</span>
               </button>
             </div>

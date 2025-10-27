@@ -57,14 +57,14 @@ export function SignInPage() {
         <div
           className="absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.12,
           }}
         ></div>
         <div
           className="absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.1,
             animationDelay: "1s",
           }}
@@ -198,7 +198,7 @@ export function SignInPage() {
                       : "rgba(30, 30, 30, 0.5)",
                   borderColor:
                     selectedRole === "startup_unverified"
-                      ? "#00ffaa"
+                      ? "#83EFAA"
                       : "rgba(60, 60, 60, 0.5)",
                   boxShadow:
                     selectedRole === "startup_unverified"
@@ -211,7 +211,7 @@ export function SignInPage() {
                   style={{
                     color:
                       selectedRole === "startup_unverified"
-                        ? "#00ffaa"
+                        ? "#83EFAA"
                         : "#9ca3af",
                   }}
                 />
@@ -220,7 +220,7 @@ export function SignInPage() {
                   style={{
                     color:
                       selectedRole === "startup_unverified"
-                        ? "#00ffaa"
+                        ? "#83EFAA"
                         : "#e5e7eb",
                   }}
                 >
@@ -242,14 +242,14 @@ export function SignInPage() {
             appearance={{
               elements: {
                 formButtonPrimary: {
-                  background: "linear-gradient(135deg, #83EFAA, #00ffaa)",
+                  background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                   color: "#000",
                   fontSize: "14px",
                   textTransform: "none",
                   fontWeight: "600",
                   boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
                   "&:hover": {
-                    background: "linear-gradient(135deg, #00ffaa, #83EFAA)",
+                    background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
                     boxShadow: "0 4px 20px rgba(0, 255, 136, 0.5)",
                   },
                 },
@@ -285,7 +285,7 @@ export function SignInPage() {
               className="font-semibold transition-colors duration-200"
               style={{ color: "#83EFAA" }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.color = "#00ffaa";
+                e.currentTarget.style.color = "#83EFAA";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.color = "#83EFAA";

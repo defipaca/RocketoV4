@@ -192,13 +192,13 @@ export function EditStartupProfilePage() {
 					<div
 						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 							opacity: 0.08,
 						}}></div>
 					<div
 						className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 							opacity: 0.06,
 							animationDelay: '1s',
 						}}></div>
@@ -225,13 +225,13 @@ export function EditStartupProfilePage() {
 				<div
 					className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 					style={{
-						background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+						background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 						opacity: 0.08,
 					}}></div>
 				<div
 					className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 					style={{
-						background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+						background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 						opacity: 0.06,
 						animationDelay: '1s',
 					}}></div>
@@ -276,7 +276,7 @@ export function EditStartupProfilePage() {
 					<div
 						className='p-6 border-b'
 						style={{ borderColor: 'rgba(0, 255, 136, 0.1)' }}>
-						<h2 className='text-xl font-semibold' style={{ color: '#00ffaa' }}>
+						<h2 className='text-xl font-semibold' style={{ color: '#83EFAA' }}>
 							Project Information
 						</h2>
 					</div>
@@ -404,7 +404,7 @@ export function EditStartupProfilePage() {
 									style={{
 										background: saving
 											? 'rgba(0, 255, 136, 0.5)'
-											: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
+											: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 										color: '#000',
 										boxShadow: '0 2px 10px rgba(0, 255, 136, 0.3)',
 										cursor: saving ? 'not-allowed' : 'pointer',

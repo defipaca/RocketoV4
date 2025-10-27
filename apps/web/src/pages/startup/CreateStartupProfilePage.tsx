@@ -195,13 +195,13 @@ export function CreateStartupProfilePage() {
 					<div
 						className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 							opacity: 0.08,
 						}}></div>
 					<div
 						className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 						style={{
-							background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+							background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 							opacity: 0.06,
 							animationDelay: '1s',
 						}}></div>
@@ -211,7 +211,7 @@ export function CreateStartupProfilePage() {
 					<div
 						className='flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full'
 						style={{
-							background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
+							background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 							boxShadow: '0 4px 20px rgba(0, 255, 136, 0.4)',
 						}}>
 						<CheckCircle className='w-8 h-8 text-black' />
@@ -228,7 +228,7 @@ export function CreateStartupProfilePage() {
 							onClick={handleContinue}
 							className='px-8 py-3 text-lg font-semibold transition-all duration-200 rounded-xl'
 							style={{
-								background: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
+								background: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 								color: '#000',
 								boxShadow: '0 2px 10px rgba(0, 255, 136, 0.3)',
 							}}
@@ -262,13 +262,13 @@ export function CreateStartupProfilePage() {
 				<div
 					className='absolute rounded-full -top-40 -right-40 w-80 h-80 blur-3xl animate-cosmic-float'
 					style={{
-						background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+						background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 						opacity: 0.08,
 					}}></div>
 				<div
 					className='absolute rounded-full -bottom-40 -left-40 w-80 h-80 blur-3xl animate-cosmic-float'
 					style={{
-						background: 'linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)',
+						background: 'linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)',
 						opacity: 0.06,
 						animationDelay: '1s',
 					}}></div>
@@ -316,7 +316,7 @@ export function CreateStartupProfilePage() {
 					<div
 						className='p-6 border-b'
 						style={{ borderColor: 'rgba(0, 255, 136, 0.1)' }}>
-						<h2 className='text-xl font-semibold' style={{ color: '#00ffaa' }}>
+						<h2 className='text-xl font-semibold' style={{ color: '#83EFAA' }}>
 							Project Information
 						</h2>
 						<p className='text-sm text-gray-300'>
@@ -463,7 +463,7 @@ export function CreateStartupProfilePage() {
 									background: 'rgba(0, 255, 136, 0.05)',
 									borderColor: 'rgba(0, 255, 136, 0.2)',
 								}}>
-								<h3 className='mb-2 font-medium' style={{ color: '#00ffaa' }}>
+								<h3 className='mb-2 font-medium' style={{ color: '#83EFAA' }}>
 									Beta Fast-Track
 								</h3>
 								<ul className='space-y-1 text-sm text-gray-300'>
@@ -512,7 +512,7 @@ export function CreateStartupProfilePage() {
 									style={{
 										background: loading
 											? 'rgba(0, 255, 136, 0.5)'
-											: 'linear-gradient(135deg, #83EFAA, #00ffaa)',
+											: 'linear-gradient(135deg, #83EFAA, #83EFAA)',
 										color: '#000',
 										boxShadow: '0 2px 10px rgba(0, 255, 136, 0.3)',
 										cursor: loading ? 'not-allowed' : 'pointer',

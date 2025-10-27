@@ -112,14 +112,14 @@ export function StartupWalletPage() {
         <div
           className="absolute rounded-full -top-20 -right-20 w-40 h-40 sm:-top-40 sm:-right-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.08,
           }}
         ></div>
         <div
           className="absolute rounded-full -bottom-20 -left-20 w-40 h-40 sm:-bottom-40 sm:-left-40 sm:w-80 sm:h-80 blur-3xl animate-cosmic-float"
           style={{
-            background: "linear-gradient(90deg, #83EFAA, #00ffaa, #00ff55)",
+            background: "linear-gradient(90deg, #83EFAA, #83EFAA, #83EFAA)",
             opacity: 0.06,
             animationDelay: "1s",
           }}
@@ -240,7 +240,7 @@ export function StartupWalletPage() {
                     </p>
                     <p
                       className="text-xs sm:text-sm"
-                      style={{ color: "#00ffaa" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       points
                     </p>
@@ -279,7 +279,7 @@ export function StartupWalletPage() {
                   <div>
                     <p
                       className="text-sm sm:text-base font-medium"
-                      style={{ color: "#00ffaa" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       Lifetime Earned
                     </p>
@@ -299,7 +299,7 @@ export function StartupWalletPage() {
                   >
                     <TrendingUp
                       className="h-5 w-5 sm:h-6 sm:w-6"
-                      style={{ color: "#00ffaa" }}
+                      style={{ color: "#83EFAA" }}
                     />
                   </div>
                 </div>
@@ -327,7 +327,7 @@ export function StartupWalletPage() {
                   <div>
                     <p
                       className="text-sm sm:text-base font-medium"
-                      style={{ color: "#00ff55" }}
+                      style={{ color: "#83EFAA" }}
                     >
                       Campaigns
                     </p>
@@ -351,7 +351,7 @@ export function StartupWalletPage() {
                   >
                     <Gift
                       className="h-5 w-5 sm:h-6 sm:w-6"
-                      style={{ color: "#00ff55" }}
+                      style={{ color: "#83EFAA" }}
                     />
                   </div>
                 </div>
