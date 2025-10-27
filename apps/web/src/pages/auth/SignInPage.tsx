@@ -247,10 +247,10 @@ export function SignInPage() {
                   fontSize: "14px",
                   textTransform: "none",
                   fontWeight: "600",
-                  boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
+                  boxShadow: "0 2px 10px rgba(131, 239, 170, 0.3)",
                   "&:hover": {
                     background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
-                    boxShadow: "0 4px 20px rgba(0, 255, 136, 0.5)",
+                    boxShadow: "0 4px 20px rgba(131, 239, 170, 0.5)",
                   },
                 },
                 socialButton: {
@@ -259,10 +259,10 @@ export function SignInPage() {
                   fontSize: "14px",
                   textTransform: "none",
                   fontWeight: "600",
-                  boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
+                  boxShadow: "0 2px 10px rgba(131, 239, 170, 0.3)",
                   "&:hover": {
                     background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
-                    boxShadow: "0 4px 20px rgba(0, 255, 136, 0.5)",
+                    boxShadow: "0 4px 20px rgba(131, 239, 170, 0.5)",
                   },
                 },
                 card: {
@@ -282,6 +282,51 @@ export function SignInPage() {
                 },
                 formFieldLabel: {
                   color: "#d1d5db",
+                },
+                // Links and text
+                footerActionLink: {
+                  color: "#83EFAA",
+                  "&:hover": {
+                    color: "#83EFAA",
+                  },
+                },
+                footerActionText: {
+                  color: "#d1d5db",
+                },
+                // Alternative methods
+                alternativeMethodsBlockButton: {
+                  color: "#83EFAA",
+                  "&:hover": {
+                    color: "#83EFAA",
+                  },
+                },
+                // Form resend code
+                formResendCodeLink: {
+                  color: "#83EFAA",
+                },
+                // Form field error
+                formFieldErrorText: {
+                  color: "#ef4444",
+                },
+                // Form field success
+                formFieldSuccessText: {
+                  color: "#83EFAA",
+                },
+                // Form field warning
+                formFieldWarningText: {
+                  color: "#f59e0b",
+                },
+                // Form field info
+                formFieldInfoText: {
+                  color: "#6b7280",
+                },
+                // Form field hint
+                formFieldHintText: {
+                  color: "#9ca3af",
+                },
+                // Form field action
+                formFieldAction: {
+                  color: "#83EFAA",
                 },
               },
             }}

@@ -280,10 +280,10 @@ export function SignUpPage() {
                   fontSize: "14px",
                   textTransform: "none",
                   fontWeight: "600",
-                  boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
+                  boxShadow: "0 2px 10px rgba(131, 239, 170, 0.3)",
                   "&:hover": {
                     background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
-                    boxShadow: "0 4px 20px rgba(0, 255, 136, 0.5)",
+                    boxShadow: "0 4px 20px rgba(131, 239, 170, 0.5)",
                   },
                 },
                 socialButton: {
@@ -292,10 +292,10 @@ export function SignUpPage() {
                   fontSize: "14px",
                   textTransform: "none",
                   fontWeight: "600",
-                  boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
+                  boxShadow: "0 2px 10px rgba(131, 239, 170, 0.3)",
                   "&:hover": {
                     background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
-                    boxShadow: "0 4px 20px rgba(0, 255, 136, 0.5)",
+                    boxShadow: "0 4px 20px rgba(131, 239, 170, 0.5)",
                   },
                 },
                 card: {
@@ -315,6 +315,207 @@ export function SignUpPage() {
                 },
                 formFieldLabel: {
                   color: "#d1d5db",
+                },
+                // Role selection buttons
+                identityPreview: {
+                  backgroundColor: "rgba(30, 30, 30, 0.6)",
+                  borderColor: "rgba(60, 60, 60, 0.5)",
+                },
+                identityPreviewText: {
+                  color: "#fff",
+                },
+                identityPreviewEditButton: {
+                  color: "#83EFAA",
+                },
+                // Role selection specific styling
+                roleSelector: {
+                  backgroundColor: "transparent",
+                },
+                roleButton: {
+                  backgroundColor: "rgba(30, 30, 30, 0.6)",
+                  borderColor: "rgba(60, 60, 60, 0.5)",
+                  color: "#fff",
+                  "&:hover": {
+                    backgroundColor: "rgba(40, 40, 40, 0.8)",
+                    borderColor: "rgba(131, 239, 170, 0.3)",
+                  },
+                },
+                roleButtonSelected: {
+                  backgroundColor: "rgba(131, 239, 170, 0.1)",
+                  borderColor: "#83EFAA",
+                  color: "#83EFAA",
+                },
+                // Links and text
+                footerActionLink: {
+                  color: "#83EFAA",
+                  "&:hover": {
+                    color: "#83EFAA",
+                  },
+                },
+                footerActionText: {
+                  color: "#d1d5db",
+                },
+                // Alternative methods
+                alternativeMethodsBlockButton: {
+                  color: "#83EFAA",
+                  "&:hover": {
+                    color: "#83EFAA",
+                  },
+                },
+                // Form resend code
+                formResendCodeLink: {
+                  color: "#83EFAA",
+                },
+                // Form field error
+                formFieldErrorText: {
+                  color: "#ef4444",
+                },
+                // Form field success
+                formFieldSuccessText: {
+                  color: "#83EFAA",
+                },
+                // Form field warning
+                formFieldWarningText: {
+                  color: "#f59e0b",
+                },
+                // Form field info
+                formFieldInfoText: {
+                  color: "#6b7280",
+                },
+                // Form field hint
+                formFieldHintText: {
+                  color: "#9ca3af",
+                },
+                // Form field action
+                formFieldAction: {
+                  color: "#83EFAA",
+                },
+                // Form field input group
+                formFieldInputGroup: {
+                  backgroundColor: "rgba(30, 30, 30, 0.6)",
+                  borderColor: "rgba(60, 60, 60, 0.5)",
+                },
+                // Form field input group input
+                formFieldInputGroupInput: {
+                  backgroundColor: "transparent",
+                  borderColor: "transparent",
+                  color: "#fff",
+                },
+                // Form field input group button
+                formFieldInputGroupButton: {
+                  backgroundColor: "transparent",
+                  borderColor: "transparent",
+                  color: "#9ca3af",
+                },
+                // Form field input group button hover
+                formFieldInputGroupButtonHover: {
+                  backgroundColor: "rgba(60, 60, 60, 0.5)",
+                  color: "#fff",
+                },
+                // Form field input group button focus
+                formFieldInputGroupButtonFocus: {
+                  backgroundColor: "rgba(60, 60, 60, 0.5)",
+                  color: "#fff",
+                },
+                // Form field input group button active
+                formFieldInputGroupButtonActive: {
+                  backgroundColor: "rgba(60, 60, 60, 0.7)",
+                  color: "#fff",
+                },
+                // Form field input group button disabled
+                formFieldInputGroupButtonDisabled: {
+                  backgroundColor: "transparent",
+                  color: "#6b7280",
+                },
+                // Form field input group button loading
+                formFieldInputGroupButtonLoading: {
+                  backgroundColor: "transparent",
+                  color: "#6b7280",
+                },
+                // Form field input group button error
+                formFieldInputGroupButtonError: {
+                  backgroundColor: "transparent",
+                  color: "#ef4444",
+                },
+                // Form field input group button success
+                formFieldInputGroupButtonSuccess: {
+                  backgroundColor: "transparent",
+                  color: "#83EFAA",
+                },
+                // Form field input group button warning
+                formFieldInputGroupButtonWarning: {
+                  backgroundColor: "transparent",
+                  color: "#f59e0b",
+                },
+                // Form field input group button info
+                formFieldInputGroupButtonInfo: {
+                  backgroundColor: "transparent",
+                  color: "#6b7280",
+                },
+                // Form field input group button hint
+                formFieldInputGroupButtonHint: {
+                  backgroundColor: "transparent",
+                  color: "#9ca3af",
+                },
+                // Form field input group button action
+                formFieldInputGroupButtonAction: {
+                  backgroundColor: "transparent",
+                  color: "#83EFAA",
+                },
+                // Form field input group button action hover
+                formFieldInputGroupButtonActionHover: {
+                  backgroundColor: "rgba(131, 239, 170, 0.1)",
+                  color: "#83EFAA",
+                },
+                // Form field input group button action focus
+                formFieldInputGroupButtonActionFocus: {
+                  backgroundColor: "rgba(131, 239, 170, 0.1)",
+                  color: "#83EFAA",
+                },
+                // Form field input group button action active
+                formFieldInputGroupButtonActionActive: {
+                  backgroundColor: "rgba(131, 239, 170, 0.2)",
+                  color: "#83EFAA",
+                },
+                // Form field input group button action disabled
+                formFieldInputGroupButtonActionDisabled: {
+                  backgroundColor: "transparent",
+                  color: "#6b7280",
+                },
+                // Form field input group button action loading
+                formFieldInputGroupButtonActionLoading: {
+                  backgroundColor: "transparent",
+                  color: "#6b7280",
+                },
+                // Form field input group button action error
+                formFieldInputGroupButtonActionError: {
+                  backgroundColor: "transparent",
+                  color: "#ef4444",
+                },
+                // Form field input group button action success
+                formFieldInputGroupButtonActionSuccess: {
+                  backgroundColor: "transparent",
+                  color: "#83EFAA",
+                },
+                // Form field input group button action warning
+                formFieldInputGroupButtonActionWarning: {
+                  backgroundColor: "transparent",
+                  color: "#f59e0b",
+                },
+                // Form field input group button action info
+                formFieldInputGroupButtonActionInfo: {
+                  backgroundColor: "transparent",
+                  color: "#6b7280",
+                },
+                // Form field input group button action hint
+                formFieldInputGroupButtonActionHint: {
+                  backgroundColor: "transparent",
+                  color: "#9ca3af",
+                },
+                // Form field input group button action action
+                formFieldInputGroupButtonActionAction: {
+                  backgroundColor: "transparent",
+                  color: "#83EFAA",
                 },
               },
             }}
