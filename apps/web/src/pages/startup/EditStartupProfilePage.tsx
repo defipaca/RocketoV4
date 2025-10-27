@@ -14,6 +14,7 @@ import {
 	Globe,
 	Image,
 	Save,
+	Trash2,
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -24,6 +25,7 @@ export function EditStartupProfilePage() {
 	const navigate = useNavigate();
 	const [loading, setLoading] = useState(false);
 	const [saving, setSaving] = useState(false);
+	const [deleting, setDeleting] = useState(false);
 	const [startup, setStartup] = useState<StartupProfile | null>(null);
 	const [formData, setFormData] = useState<CreateStartupProfileInput>({
 		name: '',
@@ -115,6 +117,32 @@ export function EditStartupProfilePage() {
 			alert(error.message || 'Failed to update startup profile');
 		} finally {
 			setSaving(false);
+		}
+	};
+
+	const handleDelete = async () => {
+		if (!user || !startup) return;
+
+		const confirmed = window.confirm(
+			`Are you sure you want to delete your startup profile "${startup.name}"? This action cannot be undone.\n\nNote: You must delete all your quests first before deleting your profile.`
+		);
+
+		if (!confirmed) return;
+
+		setDeleting(true);
+		try {
+			await profilesService.deleteStartupProfile(startup.id, user.id);
+			
+			// Show success message
+			alert('Startup profile deleted successfully! You can now create a new one.');
+			
+			// Redirect to create new profile
+			navigate('/startup/create');
+		} catch (error: any) {
+			console.error('Failed to delete startup profile:', error);
+			alert(error.message || 'Failed to delete startup profile');
+		} finally {
+			setDeleting(false);
 		}
 	};
 
@@ -400,6 +428,41 @@ export function EditStartupProfilePage() {
 										<>
 											<Save className='w-5 h-5 mr-2' />
 											Save Changes
+										</>
+									)}
+								</button>
+								<button
+									type='button'
+									onClick={handleDelete}
+									disabled={deleting}
+									className='flex items-center justify-center px-4 py-3 font-semibold transition-all duration-200 border rounded-lg'
+									style={{
+										color: deleting ? '#9ca3af' : '#ef4444',
+										borderColor: deleting ? 'rgba(60, 60, 60, 0.5)' : 'rgba(239, 68, 68, 0.5)',
+										backgroundColor: deleting ? 'rgba(17, 17, 17, 0.8)' : 'rgba(239, 68, 68, 0.1)',
+										cursor: deleting ? 'not-allowed' : 'pointer',
+									}}
+									onMouseEnter={(e) => {
+										if (!deleting) {
+											e.currentTarget.style.color = '#dc2626';
+											e.currentTarget.style.borderColor = 'rgba(220, 38, 38, 0.7)';
+											e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.2)';
+										}
+									}}
+									onMouseLeave={(e) => {
+										e.currentTarget.style.color = deleting ? '#9ca3af' : '#ef4444';
+										e.currentTarget.style.borderColor = deleting ? 'rgba(60, 60, 60, 0.5)' : 'rgba(239, 68, 68, 0.5)';
+										e.currentTarget.style.backgroundColor = deleting ? 'rgba(17, 17, 17, 0.8)' : 'rgba(239, 68, 68, 0.1)';
+									}}>
+									{deleting ? (
+										<>
+											<div className='w-5 h-5 mr-2 border-2 border-red-400 rounded-full animate-spin border-t-transparent'></div>
+											Deleting...
+										</>
+									) : (
+										<>
+											<Trash2 className='w-5 h-5 mr-2' />
+											Delete Profile
 										</>
 									)}
 								</button>

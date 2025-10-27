@@ -72,4 +72,5 @@ export interface Profiles {
   grantOgBadge(userId: string): Promise<void>;
   updateUserEmail(userId: string, email: string, displayName?: string): Promise<void>;
   getUserEmailByClerkId(userId: string): Promise<string | null>;
+  deleteStartupProfile(startupId: string, userId: string): Promise<void>;
 }

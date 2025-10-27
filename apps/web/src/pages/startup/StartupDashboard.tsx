@@ -21,6 +21,7 @@ import {
   PartyPopper,
   Plus,
   Rocket,
+  Trash2,
   TrendingUp,
   Users,
   Wrench,
@@ -295,6 +296,7 @@ export function StartupDashboard() {
   const [collectedEmails, setCollectedEmails] = useState<
     Record<string, string[]>
   >({});
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -380,6 +382,32 @@ export function StartupDashboard() {
       setStartup(null);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDeleteProfile = async () => {
+    if (!user || !startup) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete your startup profile "${startup.name}"? This action cannot be undone.\n\nNote: You must delete all your quests first before deleting your profile.`
+    );
+
+    if (!confirmed) return;
+
+    setDeleting(true);
+    try {
+      await profilesService.deleteStartupProfile(startup.id, user.id);
+      
+      // Show success message
+      alert('Startup profile deleted successfully! You can now create a new one.');
+      
+      // Redirect to create new profile
+      navigate('/startup/create');
+    } catch (error: any) {
+      console.error('Failed to delete startup profile:', error);
+      alert(error.message || 'Failed to delete startup profile');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -933,29 +961,64 @@ export function StartupDashboard() {
                 >
                   {startup.status}
                 </span>
-                <button
-                  onClick={() => navigate("/startup/profile/edit")}
-                  className="px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold transition-all duration-200 border rounded-lg w-full xs:w-auto"
-                  style={{
-                    color: "#83EFAA",
-                    borderColor: "rgba(0, 255, 136, 0.3)",
-                    backgroundColor: "rgba(0, 255, 136, 0.05)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor =
-                      "rgba(0, 255, 136, 0.5)";
-                    e.currentTarget.style.backgroundColor =
-                      "rgba(0, 255, 136, 0.1)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor =
-                      "rgba(0, 255, 136, 0.3)";
-                    e.currentTarget.style.backgroundColor =
-                      "rgba(0, 255, 136, 0.05)";
-                  }}
-                >
-                  Edit Profile
-                </button>
+                <div className="flex gap-2 w-full xs:w-auto">
+                  <button
+                    onClick={() => navigate("/startup/profile/edit")}
+                    className="flex-1 px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold transition-all duration-200 border rounded-lg"
+                    style={{
+                      color: "#83EFAA",
+                      borderColor: "rgba(0, 255, 136, 0.3)",
+                      backgroundColor: "rgba(0, 255, 136, 0.05)",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor =
+                        "rgba(0, 255, 136, 0.5)";
+                      e.currentTarget.style.backgroundColor =
+                        "rgba(0, 255, 136, 0.1)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor =
+                        "rgba(0, 255, 136, 0.3)";
+                      e.currentTarget.style.backgroundColor =
+                        "rgba(0, 255, 136, 0.05)";
+                    }}
+                  >
+                    Edit Profile
+                  </button>
+                  <button
+                    onClick={handleDeleteProfile}
+                    disabled={deleting}
+                    className="flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold transition-all duration-200 border rounded-lg"
+                    style={{
+                      color: deleting ? '#9ca3af' : '#ef4444',
+                      borderColor: deleting ? 'rgba(60, 60, 60, 0.5)' : 'rgba(239, 68, 68, 0.3)',
+                      backgroundColor: deleting ? 'rgba(17, 17, 17, 0.8)' : 'rgba(239, 68, 68, 0.05)',
+                      cursor: deleting ? 'not-allowed' : 'pointer',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!deleting) {
+                        e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+                        e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = deleting ? 'rgba(60, 60, 60, 0.5)' : 'rgba(239, 68, 68, 0.3)';
+                      e.currentTarget.style.backgroundColor = deleting ? 'rgba(17, 17, 17, 0.8)' : 'rgba(239, 68, 68, 0.05)';
+                    }}
+                  >
+                    {deleting ? (
+                      <>
+                        <div className="w-4 h-4 mr-1 border-2 border-red-400 rounded-full animate-spin border-t-transparent"></div>
+                        Deleting...
+                      </>
+                    ) : (
+                      <>
+                        <Trash2 className="w-4 h-4 mr-1" />
+                        Delete
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

@@ -562,6 +562,59 @@ export class SupabaseProfiles implements Profiles {
       return null;
     }
   }
+
+  async deleteStartupProfile(startupId: string, userId: string): Promise<void> {
+    try {
+      console.log('🗑️ Deleting startup profile:', startupId, 'for user:', userId);
+      
+      // First, verify the user owns this startup profile
+      const { data: startup, error: fetchError } = await supabase
+        .from("startup_profiles")
+        .select("id, owner_user_id")
+        .eq("id", startupId)
+        .single();
+
+      if (fetchError || !startup) {
+        throw new Error("Startup profile not found");
+      }
+
+      if (startup.owner_user_id !== userId) {
+        throw new Error("You don't have permission to delete this startup profile");
+      }
+
+      // Check if there are any campaigns associated with this startup
+      const { data: campaigns, error: campaignsError } = await supabase
+        .from("campaigns")
+        .select("id")
+        .eq("startup_id", startupId);
+
+      if (campaignsError) {
+        console.error('Failed to check campaigns:', campaignsError);
+        throw new Error("Failed to check associated campaigns");
+      }
+
+      if (campaigns && campaigns.length > 0) {
+        throw new Error(`Cannot delete startup profile: You have ${campaigns.length} active quest(s). Please delete all quests first before deleting your profile.`);
+      }
+
+      // Delete the startup profile
+      const { error: deleteError } = await supabase
+        .from("startup_profiles")
+        .delete()
+        .eq("id", startupId)
+        .eq("owner_user_id", userId); // Double-check ownership
+
+      if (deleteError) {
+        console.error('Failed to delete startup profile:', deleteError);
+        throw new Error(`Failed to delete startup profile: ${deleteError.message}`);
+      }
+
+      console.log('✅ Startup profile deleted successfully');
+    } catch (error) {
+      console.error('❌ Error deleting startup profile:', error);
+      throw error;
+    }
+  }
 }
 
 export const profilesService = new SupabaseProfiles();
