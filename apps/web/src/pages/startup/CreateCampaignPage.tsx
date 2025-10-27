@@ -305,22 +305,47 @@ export function CreateCampaignPage() {
         return;
       }
 
+      // BETA LIMIT: Check if user has already created a quest (1 quest limit)
+      console.log("🔍 Checking beta limits for startup:", startupProfile.id);
+      const existingCampaigns = await campaignsService.listByStartup(startupProfile.id);
+      console.log("📊 Existing campaigns:", existingCampaigns);
+
+      if (existingCampaigns && existingCampaigns.length >= 1) {
+        console.log("❌ Beta limit reached: User already has", existingCampaigns.length, "quest(s)");
+        alert("Beta limit reached: You can only create 1 quest during the beta period. Please wait for the full launch to create more quests.");
+        setLoading(false);
+        return;
+      }
+
+      // BETA LIMIT: Check total points used across all quests (500 points total limit)
+      const totalPointsUsed = existingCampaigns?.reduce((sum, campaign) => sum + (campaign.budgetPoints || 0), 0) || 0;
+      const newQuestPoints = questData.rewardAmount;
+      const totalPointsAfterNewQuest = totalPointsUsed + newQuestPoints;
+
+      console.log("📊 Points check:", { 
+        totalPointsUsed, 
+        newQuestPoints, 
+        totalPointsAfterNewQuest, 
+        limit: 500 
+      });
+
+      if (totalPointsAfterNewQuest > 500) {
+        console.log("❌ Beta limit exceeded: Total points would be", totalPointsAfterNewQuest, "exceeding 500 point limit");
+        alert(`Beta limit exceeded: You have already used ${totalPointsUsed} points. Adding ${newQuestPoints} more would exceed the 500 point limit. Please reduce the reward amount or wait for the full launch.`);
+        setLoading(false);
+        return;
+      }
+
+      console.log("✅ Beta limits check passed:", { 
+        questCount: existingCampaigns?.length || 0, 
+        totalPointsUsed, 
+        newQuestPoints 
+      });
+
       console.log("✅ Startup profile found:", startupProfile);
       console.log("🔍 Using startup ID:", startupProfile.id);
       console.log("🔍 Startup ID type:", typeof startupProfile.id);
       console.log("🔍 Owner User ID from profile:", startupProfile.ownerUserId);
-
-      // Calculate budget based on reward amount (for internal tracking)
-      const totalBudget = questData.rewardAmount * questData.maxParticipants;
-
-      // For trial users, limit total budget to 500 points
-      const maxTrialBudget = 500;
-      if (totalBudget > maxTrialBudget) {
-        alert(
-          `Trial limit: Your total budget (${totalBudget} points) exceeds the trial limit of ${maxTrialBudget} points. Please reduce either the reward amount or max participants.`
-        );
-        return;
-      }
 
       // Generate enhanced quest description with template-specific details
       const enhancedDescription = generateQuestDescription();
@@ -853,6 +878,22 @@ export function CreateCampaignPage() {
         >
           <form onSubmit={handleSubmit}>
             <div className="space-y-6 sm:space-y-8">
+              {/* Beta Limits Status */}
+              <div className="p-4 rounded-lg border" style={{
+                backgroundColor: "rgba(131, 239, 170, 0.05)",
+                borderColor: "rgba(131, 239, 170, 0.2)",
+              }}>
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: "#83EFAA" }}></div>
+                  <h3 className="font-semibold text-white text-sm">Beta Limits Status</h3>
+                </div>
+                <div className="text-xs text-gray-300">
+                  <p>• Maximum 1 quest per user during beta</p>
+                  <p>• Maximum 500 points total across all quests</p>
+                  <p>• These limits will be removed after the beta period</p>
+                </div>
+              </div>
+
               {/* Quest Title */}
               <div>
                 <label className="block mb-2 text-base sm:text-lg font-semibold text-white">
