@@ -286,6 +286,18 @@ export function SignUpPage() {
                     boxShadow: "0 4px 20px rgba(0, 255, 136, 0.5)",
                   },
                 },
+                socialButton: {
+                  background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
+                  color: "#000",
+                  fontSize: "14px",
+                  textTransform: "none",
+                  fontWeight: "600",
+                  boxShadow: "0 2px 10px rgba(0, 255, 136, 0.3)",
+                  "&:hover": {
+                    background: "linear-gradient(135deg, #83EFAA, #83EFAA)",
+                    boxShadow: "0 4px 20px rgba(0, 255, 136, 0.5)",
+                  },
+                },
                 card: {
                   boxShadow: "none",
                   background: "transparent",
