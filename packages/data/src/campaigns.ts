@@ -54,6 +54,30 @@ export class SupabaseCampaigns implements Campaigns {
 
         console.log("✅ Beta limit check passed:", { campaignCount, maxAllowed: 1 });
         
+        // Get startup owner to debit points
+        const { data: startupData, error: startupError } = await supabase
+          .from("startup_profiles")
+          .select("owner_user_id")
+          .eq("id", input.startupId)
+          .single();
+          
+        if (startupError || !startupData) {
+          throw new Error("Startup profile not found");
+        }
+        
+        // Debit points from startup owner for quest creation
+        const { walletsService } = await import("./wallets");
+        await walletsService.debitPoints(
+          startupData.owner_user_id,
+          input.budgetPoints,
+          `Quest creation: ${input.title}`
+        );
+        
+        console.log("✅ Points debited from startup owner:", { 
+          ownerId: startupData.owner_user_id, 
+          points: input.budgetPoints 
+        });
+        
         const { data, error } = await supabase
       .from("campaigns")
       .insert({

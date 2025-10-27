@@ -102,19 +102,13 @@ export class SupabaseWallets implements Wallets {
   ): Promise<void> {
     console.log("🔄 creditPoints called with:", { userId, points, description, meta });
     
-    // For now, use fallback method directly since database function is not available
-    console.log("📡 Using fallback method (database function not available)");
-    await this.creditPointsFallback(userId, points, description, meta);
-    
-    // TODO: Re-enable RPC call when database function is available
-    /*
     try {
       console.log("📡 Attempting to call credit_points_safe RPC...");
       const { error } = await supabase.rpc("credit_points_safe", {
+        user_id: userId,
         points_amount: points,
         transaction_description: description,
         transaction_metadata: meta || {},
-        user_id: userId,
       });
 
       if (error) {
@@ -127,7 +121,6 @@ export class SupabaseWallets implements Wallets {
       console.warn("⚠️ Failed to credit points via RPC, using fallback method:", error.message);
       await this.creditPointsFallback(userId, points, description, meta);
     }
-    */
   }
 
   private async creditPointsFallback(
@@ -205,13 +198,8 @@ export class SupabaseWallets implements Wallets {
   ): Promise<void> {
     console.log("🔄 debitPoints called with:", { userId, points, description });
     
-    // For now, use fallback method directly since database function is not available
-    console.log("📡 Using fallback method (database function not available)");
-    await this.debitPointsFallback(userId, points, description);
-    
-    // TODO: Re-enable RPC call when database function is available
-    /*
     try {
+      console.log("📡 Attempting to call debit_points_safe RPC...");
       const { error } = await supabase.rpc("debit_points_safe", {
         user_id: userId,
         points_amount: points,
@@ -219,14 +207,15 @@ export class SupabaseWallets implements Wallets {
       });
 
       if (error) {
-        console.warn("debit_points_safe function not available, using fallback method:", error.message);
+        console.warn("⚠️ debit_points_safe function not available, using fallback method:", error.message);
         await this.debitPointsFallback(userId, points, description);
+      } else {
+        console.log("✅ debit_points_safe RPC successful!");
       }
     } catch (error: any) {
-      console.warn("Failed to debit points via RPC, using fallback method:", error.message);
+      console.warn("⚠️ Failed to debit points via RPC, using fallback method:", error.message);
       await this.debitPointsFallback(userId, points, description);
     }
-    */
   }
 
   private async debitPointsFallback(
