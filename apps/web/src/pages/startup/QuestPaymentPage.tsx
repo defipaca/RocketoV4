@@ -218,6 +218,7 @@ export function QuestPaymentPage() {
         body: JSON.stringify({
           amount: Math.round(paymentData.totalWithFee * 100), // Convert to cents
           title: paymentData.title,
+          ...(campaignId && { campaignId }),
           successUrl: `${window.location.origin}/startup/quest-payment?payment_success=true`,
           cancelUrl: `${window.location.origin}/startup/quest-payment?payment_success=false`,
         }),

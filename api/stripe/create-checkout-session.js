@@ -51,11 +51,12 @@ export default async function handler(req, res) {
     });
 
     // Check if this is a quest payment
-    if (campaignId && amount && title) {
-      // Quest payment flow
+    if (amount && title) {
+      // Quest payment flow (campaignId may be null for new cash quests)
       console.log(
-        "🔧 Creating quest payment session for campaign:",
-        campaignId
+        "🔧 Creating quest payment session for quest:",
+        title,
+        campaignId ? `campaign: ${campaignId}` : "new quest"
       );
 
       const session = await stripe.checkout.sessions.create({
@@ -77,7 +78,7 @@ export default async function handler(req, res) {
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: {
-          campaignId,
+          ...(campaignId && { campaignId }),
           type: "quest_payment",
         },
       });
