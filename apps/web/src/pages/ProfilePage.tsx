@@ -1,6 +1,6 @@
 import { profilesService } from "@rocketo/data";
 import type { UserProfile } from "@rocketo/domain";
-import { Card, CardContent, Input } from "@rocketo/ui";
+import { Card, CardContent, Input, useNotificationContext } from "@rocketo/ui";
 import {
   ArrowLeft,
   Award,
@@ -21,6 +21,7 @@ import { useAuth } from "../contexts/AuthContext";
 export function ProfilePage() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const { showSuccess, showError } = useNotificationContext();
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
   const [, setUserProfile] = useState<UserProfile | null>(null);
@@ -179,7 +180,7 @@ export function ProfilePage() {
 
   const handleSave = async () => {
     if (!user) {
-      alert("Please sign in to update your profile");
+      showError('Authentication Required', 'Please sign in to update your profile');
       return;
     }
 
@@ -196,10 +197,10 @@ export function ProfilePage() {
       await loadUserProfile();
 
       setEditing(false);
-      alert("Profile updated successfully!");
+      showSuccess('Profile Updated', 'Profile updated successfully!');
     } catch (error) {
       console.error("Failed to update profile:", error);
-      alert("Failed to update profile. Please try again.");
+      showError('Update Failed', 'Failed to update profile. Please try again.');
     } finally {
       setLoading(false);
     }

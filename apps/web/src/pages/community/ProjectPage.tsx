@@ -9,7 +9,12 @@ import type {
   ProjectFeedback,
   StartupProfile,
 } from "@rocketo/domain";
-import { Card, CardContent, MarkdownText } from "@rocketo/ui";
+import {
+  Card,
+  CardContent,
+  MarkdownText,
+  useNotificationContext,
+} from "@rocketo/ui";
 import {
   ArrowLeft,
   Building,
@@ -28,6 +33,7 @@ import { useNavigate, useParams } from "react-router-dom";
 export function ProjectPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { showError, showSuccess } = useNotificationContext();
   const [project, setProject] = useState<StartupProfile | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
@@ -115,12 +121,15 @@ export function ProjectPage() {
 
   const handleSubmitFeedback = async () => {
     if (projectRating === 0 || !userFeedback.trim()) {
-      alert("Please provide both a rating and feedback.");
+      showError(
+        "Validation Error",
+        "Please provide both a rating and feedback."
+      );
       return;
     }
 
     if (!id) {
-      alert("Project ID not found.");
+      showError("Project Error", "Project ID not found.");
       return;
     }
 
@@ -150,13 +159,19 @@ export function ProjectPage() {
       // Reload feedback data
       await loadFeedbackData(id);
 
-      alert("Thank you for your feedback! It has been submitted.");
+      showSuccess(
+        "Feedback Submitted",
+        "Thank you for your feedback! It has been submitted."
+      );
       setUserFeedback("");
       setProjectRating(0);
       setShowFeedbackForm(false);
     } catch (error) {
       console.error("Failed to submit feedback:", error);
-      alert("Failed to submit feedback. Please try again.");
+      showError(
+        "Submission Failed",
+        "Failed to submit feedback. Please try again."
+      );
     } finally {
       setFeedbackLoading(false);
     }

@@ -21,6 +21,7 @@ import {
   CardContent,
   CardHeader,
   Input,
+  useNotificationContext,
 } from "@rocketo/ui";
 import {
   Activity,
@@ -82,6 +83,7 @@ interface AdminStats {
 
 export function AdminDashboard() {
   const navigate = useNavigate();
+  const { showSuccess, showError, showInfo } = useNotificationContext();
   const [loading, setLoading] = useState(true);
   const [tasksLoading, setTasksLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<
@@ -326,11 +328,11 @@ export function AdminDashboard() {
 
     try {
       await campaignsService.unpublishCampaign(campaignId);
-      alert("Quest deleted successfully");
+      showSuccess("Quest Deleted", "Quest deleted successfully");
       loadAdminData();
     } catch (error) {
       console.error("Failed to delete campaign:", error);
-      alert("Failed to delete quest. Please try again.");
+      showError("Delete Failed", "Failed to delete quest. Please try again.");
     }
   };
 
@@ -365,7 +367,7 @@ ${
     .join("\n") || "No tasks available"
 }`;
 
-    alert(details);
+    showInfo("Quest Details", details);
   };
 
   const handleEditCampaign = (campaign: Campaign) => {
@@ -393,7 +395,7 @@ Available Actions:
 Note: Full editing capabilities will be available in a future update.
 For now, you can view details and delete campaigns.`;
 
-    alert(editInfo);
+    showInfo("Campaign Edit Options", editInfo);
   };
 
   const downloadCampaignData = () => {
@@ -430,7 +432,7 @@ For now, you can view details and delete campaigns.`;
       document.body.removeChild(link);
     } catch (error) {
       console.error("Failed to export mailing list:", error);
-      alert("Failed to export mailing list");
+      showError("Export Failed", "Failed to export mailing list");
     }
   };
 
@@ -446,7 +448,7 @@ For now, you can view details and delete campaigns.`;
       document.body.removeChild(link);
     } catch (error) {
       console.error("Failed to export feedback:", error);
-      alert("Failed to export feedback");
+      showError("Export Failed", "Failed to export feedback");
     }
   };
 
@@ -467,10 +469,10 @@ For now, you can view details and delete campaigns.`;
       // Reload feedback data
       const feedbackData = await betaFeedbackService.getAllFeedback();
       setAllBetaFeedback(feedbackData);
-      alert("Feedback status updated successfully!");
+      showSuccess("Status Updated", "Feedback status updated successfully!");
     } catch (error) {
       console.error("Failed to update feedback status:", error);
-      alert("Failed to update feedback status");
+      showError("Update Failed", "Failed to update feedback status");
     }
   };
 
@@ -516,7 +518,7 @@ Campaigns: ${allCampaigns.filter((c) => c.startupId === startup.id).length}`;
             onclick="navigator.clipboard.writeText(\`${projectDetails.replace(
               /`/g,
               "\\`"
-            )}\`); alert('Project details copied to clipboard!');"
+            )}\`); showSuccess('Copied', 'Project details copied to clipboard!');"
           >
             📋 Copy All Details
           </button>
@@ -524,7 +526,7 @@ Campaigns: ${allCampaigns.filter((c) => c.startupId === startup.id).length}`;
             class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded font-medium"
             onclick="navigator.clipboard.writeText('${
               startup.ownerEmail || ""
-            }'); alert('Email copied to clipboard!');"
+            }'); showSuccess('Copied', 'Email copied to clipboard!');"
             ${
               !startup.ownerEmail
                 ? 'disabled class="bg-gray-600 cursor-not-allowed"'
@@ -568,10 +570,13 @@ Campaigns: ${allCampaigns.filter((c) => c.startupId === startup.id).length}`;
       );
       // Reload data
       await loadAdminData();
-      alert(`Project "${startup.name}" has been approved!`);
+      showSuccess(
+        "Project Approved",
+        `Project "${startup.name}" has been approved!`
+      );
     } catch (error) {
       console.error("Failed to approve project:", error);
-      alert("Failed to approve project");
+      showError("Approval Failed", "Failed to approve project");
     }
   };
 
@@ -584,10 +589,13 @@ Campaigns: ${allCampaigns.filter((c) => c.startupId === startup.id).length}`;
       await profilesService.updateStartupStatus(startup.id, "rejected", reason);
       // Reload data
       await loadAdminData();
-      alert(`Project "${startup.name}" has been rejected.`);
+      showSuccess(
+        "Project Rejected",
+        `Project "${startup.name}" has been rejected.`
+      );
     } catch (error) {
       console.error("Failed to reject project:", error);
-      alert("Failed to reject project");
+      showError("Rejection Failed", "Failed to reject project");
     }
   };
 
@@ -911,7 +919,8 @@ Campaigns: ${allCampaigns.filter((c) => c.startupId === startup.id).length}`;
                                     navigator.clipboard.writeText(
                                       startup.ownerEmail!
                                     );
-                                    alert(
+                                    showSuccess(
+                                      "Email Copied",
                                       `Email copied to clipboard: ${startup.ownerEmail}`
                                     );
                                   }}
@@ -1017,7 +1026,7 @@ Campaigns: ${allCampaigns.filter((c) => c.startupId === startup.id).length}`;
                   />
                   <Button
                     onClick={() => {
-                      alert("Test button is working!");
+                      showSuccess("Test", "Test button is working!");
                     }}
                     variant="outline"
                     className="bg-green-600 hover:bg-green-700 text-white"
@@ -1116,7 +1125,8 @@ Campaigns: ${allCampaigns.filter((c) => c.startupId === startup.id).length}`;
                                           navigator.clipboard.writeText(
                                             startup.ownerEmail!
                                           );
-                                          alert(
+                                          showSuccess(
+                                            "Email Copied",
                                             `Email copied to clipboard: ${startup.ownerEmail}`
                                           );
                                         }}

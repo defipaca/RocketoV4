@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import type { StartupProfile } from '@rocketo/domain';
-import { Modal } from './Modal';
-import { Button } from './Button';
-import { Textarea } from './Input';
-import { Badge } from './Badge';
-import { ExternalLink, Building } from 'lucide-react';
+import type { StartupProfile } from "@rocketo/domain";
+import { Building, ExternalLink } from "lucide-react";
+import { useState } from "react";
+import { Badge } from "./Badge";
+import { Button } from "./Button";
+import { Textarea } from "./Input";
+import { Modal } from "./Modal";
 
 export interface AdminApprovalModalProps {
   isOpen: boolean;
@@ -12,16 +12,18 @@ export interface AdminApprovalModalProps {
   startup: StartupProfile | null;
   onApprove: (startupId: string, note?: string) => Promise<void>;
   onReject: (startupId: string, note: string) => Promise<void>;
+  onError?: (message: string) => void;
 }
 
-export function AdminApprovalModal({ 
-  isOpen, 
-  onClose, 
-  startup, 
-  onApprove, 
-  onReject 
+export function AdminApprovalModal({
+  isOpen,
+  onClose,
+  startup,
+  onApprove,
+  onReject,
+  onError,
 }: AdminApprovalModalProps) {
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
 
   if (!startup) return null;
@@ -30,10 +32,10 @@ export function AdminApprovalModal({
     setLoading(true);
     try {
       await onApprove(startup.id, note || undefined);
-      setNote('');
+      setNote("");
       onClose();
     } catch (error) {
-      console.error('Failed to approve startup:', error);
+      console.error("Failed to approve startup:", error);
     } finally {
       setLoading(false);
     }
@@ -41,36 +43,51 @@ export function AdminApprovalModal({
 
   const handleReject = async () => {
     if (!note.trim()) {
-      alert('Please provide a reason for rejection');
+      if (onError) {
+        onError("Please provide a reason for rejection");
+      } else {
+        alert("Please provide a reason for rejection");
+      }
       return;
     }
 
     setLoading(true);
     try {
       await onReject(startup.id, note);
-      setNote('');
+      setNote("");
       onClose();
     } catch (error) {
-      console.error('Failed to reject startup:', error);
+      console.error("Failed to reject startup:", error);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Review Startup Application" size="lg">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Review Startup Application"
+      size="lg"
+    >
       <div className="space-y-6">
         <div className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
           <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
             {startup.logoUrl ? (
-              <img src={startup.logoUrl} alt={startup.name} className="w-8 h-8 rounded" />
+              <img
+                src={startup.logoUrl}
+                alt={startup.name}
+                className="w-8 h-8 rounded"
+              />
             ) : (
               <Building className="h-6 w-6 text-blue-600" />
             )}
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">{startup.name}</h3>
+              <h3 className="text-lg font-semibold text-gray-900">
+                {startup.name}
+              </h3>
               <Badge variant="warning">{startup.status}</Badge>
             </div>
             {startup.website && (
@@ -95,10 +112,16 @@ export function AdminApprovalModal({
         )}
 
         <div>
-          <h4 className="font-medium text-gray-900 mb-2">Application Details</h4>
+          <h4 className="font-medium text-gray-900 mb-2">
+            Application Details
+          </h4>
           <div className="text-sm text-gray-600 space-y-1">
-            <p><strong>Applied:</strong> {startup.createdAt.toLocaleDateString()}</p>
-            <p><strong>Owner ID:</strong> {startup.ownerUserId}</p>
+            <p>
+              <strong>Applied:</strong> {startup.createdAt.toLocaleDateString()}
+            </p>
+            <p>
+              <strong>Owner ID:</strong> {startup.ownerUserId}
+            </p>
           </div>
         </div>
 

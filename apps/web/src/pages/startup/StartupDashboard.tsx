@@ -7,7 +7,7 @@ import {
   subscriptionsService,
 } from "@rocketo/data";
 import type { Campaign, StartupProfile, Submission } from "@rocketo/domain";
-import { Badge } from "@rocketo/ui";
+import { Badge, useNotificationContext } from "@rocketo/ui";
 import {
   Award,
   Building,
@@ -166,12 +166,8 @@ function CampaignCard({
                 approved
               </div>
               {campaignStats.pendingSubmissions > 0 && (
-                <div
-                  className="flex items-center gap-1 text-warning-500"
-                >
-                  <span
-                    className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-warning-500"
-                  ></span>
+                <div className="flex items-center gap-1 text-warning-500">
+                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-warning-500"></span>
                   {loadingStats ? "..." : campaignStats.pendingSubmissions}{" "}
                   pending
                 </div>
@@ -278,6 +274,7 @@ function CampaignCard({
 export function StartupDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { showSuccess, showError } = useNotificationContext();
   const [searchParams] = useSearchParams();
   const [startup, setStartup] = useState<StartupProfile | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -395,15 +392,21 @@ export function StartupDashboard() {
     setDeleting(true);
     try {
       await profilesService.deleteStartupProfile(startup.id, user.id);
-      
+
       // Show success message
-      alert('Startup profile deleted successfully! You can now create a new one.');
-      
+      showSuccess(
+        "Profile Deleted",
+        "Startup profile deleted successfully! You can now create a new one."
+      );
+
       // Redirect to create new profile
-      navigate('/startup/create');
+      navigate("/startup/create");
     } catch (error: any) {
-      console.error('Failed to delete startup profile:', error);
-      alert(error.message || 'Failed to delete startup profile');
+      console.error("Failed to delete startup profile:", error);
+      showError(
+        "Delete Failed",
+        error.message || "Failed to delete startup profile"
+      );
     } finally {
       setDeleting(false);
     }
@@ -523,7 +526,7 @@ export function StartupDashboard() {
   const downloadEmails = (campaignId: string, campaignTitle: string) => {
     const emails = collectedEmails[campaignId] || [];
     if (emails.length === 0) {
-      alert("No emails collected for this campaign yet.");
+      showError("No Emails", "No emails collected for this campaign yet.");
       return;
     }
 
@@ -556,7 +559,10 @@ export function StartupDashboard() {
       console.log("Campaign published successfully!");
     } catch (error) {
       console.error("Failed to publish campaign:", error);
-      alert("Failed to publish campaign: " + (error as Error).message);
+      showError(
+        "Publish Failed",
+        "Failed to publish campaign: " + (error as Error).message
+      );
     }
   };
 
@@ -675,9 +681,7 @@ export function StartupDashboard() {
                   borderColor: "rgba(251, 191, 36, 0.3)",
                 }}
               >
-                <div
-                  className="flex items-center gap-2 mb-2 font-bold text-warning-500"
-                >
+                <div className="flex items-center gap-2 mb-2 font-bold text-warning-500">
                   <Wrench className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span>Debug Info:</span>
                 </div>
@@ -987,20 +991,30 @@ export function StartupDashboard() {
                     disabled={deleting}
                     className="flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold transition-all duration-200 border rounded-lg"
                     style={{
-                      color: deleting ? '#9ca3af' : '#ef4444',
-                      borderColor: deleting ? 'rgba(60, 60, 60, 0.5)' : 'rgba(239, 68, 68, 0.3)',
-                      backgroundColor: deleting ? 'rgba(17, 17, 17, 0.8)' : 'rgba(239, 68, 68, 0.05)',
-                      cursor: deleting ? 'not-allowed' : 'pointer',
+                      color: deleting ? "#9ca3af" : "#ef4444",
+                      borderColor: deleting
+                        ? "rgba(60, 60, 60, 0.5)"
+                        : "rgba(239, 68, 68, 0.3)",
+                      backgroundColor: deleting
+                        ? "rgba(17, 17, 17, 0.8)"
+                        : "rgba(239, 68, 68, 0.05)",
+                      cursor: deleting ? "not-allowed" : "pointer",
                     }}
                     onMouseEnter={(e) => {
                       if (!deleting) {
-                        e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.5)';
-                        e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                        e.currentTarget.style.borderColor =
+                          "rgba(239, 68, 68, 0.5)";
+                        e.currentTarget.style.backgroundColor =
+                          "rgba(239, 68, 68, 0.1)";
                       }
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = deleting ? 'rgba(60, 60, 60, 0.5)' : 'rgba(239, 68, 68, 0.3)';
-                      e.currentTarget.style.backgroundColor = deleting ? 'rgba(17, 17, 17, 0.8)' : 'rgba(239, 68, 68, 0.05)';
+                      e.currentTarget.style.borderColor = deleting
+                        ? "rgba(60, 60, 60, 0.5)"
+                        : "rgba(239, 68, 68, 0.3)";
+                      e.currentTarget.style.backgroundColor = deleting
+                        ? "rgba(17, 17, 17, 0.8)"
+                        : "rgba(239, 68, 68, 0.05)";
                     }}
                   >
                     {deleting ? (

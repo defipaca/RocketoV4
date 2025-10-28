@@ -10,22 +10,17 @@ import {
   CardHeader,
   OgBadge,
   RewardRedeemModal,
+  useNotificationContext,
 } from "@rocketo/ui";
 import {
   Award,
   Clock,
-  Coffee,
   CreditCard,
   DollarSign,
-  Gamepad2,
   Gift,
-  Music,
-  Plane,
-  ShoppingBag,
   Star,
   TrendingUp,
   Users,
-  Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -34,6 +29,7 @@ import { useAuth } from "../../contexts/AuthContext";
 export function WalletPageClean() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { showError, showSuccess } = useNotificationContext();
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [userProfile] = useState<UserProfile | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -41,6 +37,7 @@ export function WalletPageClean() {
   const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [withdrawing, setWithdrawing] = useState(false);
 
   useEffect(() => {
     loadWalletData();
@@ -103,73 +100,134 @@ export function WalletPageClean() {
       setSelectedReward(null);
     } catch (error: any) {
       console.error("Failed to redeem reward:", error);
-      alert(error.message);
+      showError("Redemption Failed", error.message);
+    }
+  };
+
+  const handleWithdrawCash = async () => {
+    if (!user || !wallet || wallet.cashCents <= 0) return;
+
+    // Check minimum withdrawal requirement
+    if (wallet.cashCents < 5000) {
+      showError(
+        "Minimum Required",
+        "You need at least $50.00 to make a withdrawal."
+      );
+      return;
+    }
+
+    try {
+      setWithdrawing(true);
+
+      // Calculate withdrawal amount (after 8% fee)
+      const totalAmount = wallet.cashCents;
+      const platformFeeAmount = Math.round(totalAmount * 0.08);
+      const withdrawalAmount = totalAmount - platformFeeAmount;
+
+      // Create withdrawal request
+      const response = await fetch("/api/stripe/create-withdrawal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: withdrawalAmount, // Amount in cents after fee
+          userId: user.id,
+          description: `Cash withdrawal - ${(withdrawalAmount / 100).toFixed(
+            2
+          )} USD`,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to create withdrawal");
+      }
+
+      const { success, message } = await response.json();
+
+      if (success) {
+        // Show success message and refresh wallet data
+        showSuccess("Withdrawal Successful!", message);
+        await loadWalletData(); // Refresh wallet data
+      } else {
+        throw new Error("Failed to process withdrawal");
+      }
+    } catch (error: any) {
+      console.error("Withdrawal failed:", error);
+      showError("Withdrawal Failed", error.message);
+    } finally {
+      setWithdrawing(false);
     }
   };
 
   const getSampleRewards = (): Reward[] => [
     {
       id: "sample-1",
-      title: "Amazon Gift Card",
-      description: "Shop for anything on Amazon",
-      pointsCost: 1000,
+      title: "Rocketo T-Shirt",
+      description: "Premium quality branded t-shirt",
+      pointsCost: 1500,
       cashValueCents: 0,
-      imageUrl: undefined,
+      imageUrl:
+        "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=400&fit=crop&crop=center",
       isActive: true,
       stockQuantity: 50,
       createdAt: new Date("2024-01-01"),
     },
     {
       id: "sample-2",
-      title: "Starbucks Voucher",
-      description: "Free coffee and treats",
-      pointsCost: 500,
+      title: "Rocketo Cap",
+      description: "Stylish branded baseball cap",
+      pointsCost: 800,
       cashValueCents: 0,
-      imageUrl: undefined,
+      imageUrl:
+        "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=400&h=400&fit=crop&crop=center",
       isActive: true,
       stockQuantity: 100,
       createdAt: new Date("2024-01-01"),
     },
     {
       id: "sample-3",
-      title: "Netflix Subscription",
-      description: "1 month of unlimited streaming",
-      pointsCost: 1500,
+      title: "Rocketo Hoodie",
+      description: "Comfortable branded hoodie",
+      pointsCost: 2500,
       cashValueCents: 0,
-      imageUrl: undefined,
+      imageUrl:
+        "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400&h=400&fit=crop&crop=center",
       isActive: true,
       stockQuantity: 30,
       createdAt: new Date("2024-01-01"),
     },
     {
       id: "sample-4",
-      title: "Spotify Premium",
-      description: "Ad-free music for 1 month",
-      pointsCost: 800,
+      title: "Rocketo Mug",
+      description: "Ceramic coffee mug with logo",
+      pointsCost: 600,
       cashValueCents: 0,
-      imageUrl: undefined,
+      imageUrl:
+        "https://images.unsplash.com/photo-1514228742587-6b1558fcf93a?w=400&h=400&fit=crop&crop=center",
       isActive: true,
       stockQuantity: 40,
       createdAt: new Date("2024-01-01"),
     },
     {
       id: "sample-5",
-      title: "Uber Eats Credit",
-      description: "Free food delivery",
-      pointsCost: 1200,
+      title: "Rocketo Stickers",
+      description: "Pack of 10 premium stickers",
+      pointsCost: 300,
       cashValueCents: 0,
-      imageUrl: undefined,
+      imageUrl:
+        "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=400&fit=crop&crop=center",
       isActive: true,
       stockQuantity: 25,
       createdAt: new Date("2024-01-01"),
     },
     {
       id: "sample-6",
-      title: "Steam Gift Card",
-      description: "Digital games and content",
-      pointsCost: 2000,
+      title: "Rocketo Tote Bag",
+      description: "Eco-friendly canvas tote bag",
+      pointsCost: 1200,
       cashValueCents: 0,
-      imageUrl: undefined,
+      imageUrl:
+        "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=400&fit=crop&crop=center",
       isActive: true,
       stockQuantity: 20,
       createdAt: new Date("2024-01-01"),
@@ -393,6 +451,44 @@ export function WalletPageClean() {
                 </CardContent>
               </Card>
 
+              {/* Cash Wallet */}
+              <Card className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 hover:border-yellow-500/50">
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-4 mb-4">
+                    <div className="w-16 h-16 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
+                      <DollarSign className="h-8 w-8 text-white" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-3xl font-bold text-yellow-400 mb-1">
+                        ${((wallet?.cashCents || 0) / 100).toFixed(2)}
+                      </div>
+                      <div className="text-sm text-yellow-300 font-semibold">
+                        Available Cash
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between bg-yellow-900/30 rounded-lg px-3 py-2">
+                      <span className="text-yellow-300 font-medium flex items-center gap-2">
+                        <DollarSign className="h-4 w-4" />
+                        Withdrawable:
+                      </span>
+                      <span className="font-bold text-yellow-400">
+                        ${(((wallet?.cashCents || 0) / 100) * 0.92).toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between bg-yellow-900/30 rounded-lg px-3 py-2">
+                      <span className="text-yellow-300 font-medium flex items-center gap-2">
+                        <CreditCard className="h-4 w-4" />
+                        Platform Fee:
+                      </span>
+                      <span className="font-bold text-yellow-400">8%</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
               {/* Recent Transactions */}
               <Card className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 hover:border-gray-600/60">
                 <CardHeader>
@@ -408,31 +504,44 @@ export function WalletPageClean() {
                     </div>
                   ) : (
                     <div className="divide-y divide-gray-700">
-                      {transactions.slice(0, 5).map((transaction) => (
-                        <div
-                          key={transaction.id}
-                          className="p-4 flex items-center justify-between"
-                        >
-                          <div className="flex-1">
-                            <p className="font-medium text-white text-sm">
-                              {transaction.description}
-                            </p>
-                            <p className="text-xs text-gray-400">
-                              {transaction.createdAt.toLocaleDateString()}
-                            </p>
-                          </div>
+                      {transactions.slice(0, 5).map((transaction) => {
+                        const hasCash = !!(
+                          transaction.cashCents && transaction.cashCents > 0
+                        );
+                        return (
                           <div
-                            className={`font-semibold text-sm ${
-                              transaction.type === "credit"
-                                ? "text-emerald-400"
-                                : "text-red-400"
-                            }`}
+                            key={transaction.id}
+                            className="p-4 flex items-center justify-between"
                           >
-                            {transaction.type === "credit" ? "+" : "-"}
-                            {transaction.points}
+                            <div className="flex-1">
+                              <p className="font-medium text-white text-sm">
+                                {transaction.description}
+                              </p>
+                              <p className="text-xs text-gray-400">
+                                {transaction.createdAt.toLocaleDateString()}
+                              </p>
+                            </div>
+                            <div
+                              className={`font-semibold text-sm ${
+                                hasCash
+                                  ? transaction.type === "credit"
+                                    ? "text-yellow-400"
+                                    : "text-red-400"
+                                  : transaction.type === "credit"
+                                  ? "text-emerald-400"
+                                  : "text-red-400"
+                              }`}
+                            >
+                              {transaction.type === "credit" ? "+" : "-"}
+                              {hasCash
+                                ? `$${(
+                                    (transaction.cashCents || 0) / 100
+                                  ).toFixed(2)}`
+                                : transaction.points}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </CardContent>
@@ -442,74 +551,129 @@ export function WalletPageClean() {
 
           {/* Main Content */}
           <div className={user ? "lg:col-span-2" : "lg:col-span-3"}>
-            {/* Points to Cash Conversion */}
-            {user && (
-              <Card className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 hover:border-blue-500/50 mb-6">
+            {/* Cash Withdrawal */}
+            {user && wallet && (
+              <Card className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 hover:border-yellow-500/50 mb-6">
                 <CardContent className="p-6">
                   <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
+                    <div className="w-12 h-12 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
                       <DollarSign className="h-6 w-6 text-white" />
                     </div>
                     <div>
                       <h3 className="text-xl font-bold text-white">
-                        Points to Cash
+                        Cash Withdrawal
                       </h3>
-                      <p className="text-blue-300 text-sm">
-                        Convert your points to real money
+                      <p className="text-yellow-300 text-sm">
+                        Withdraw your cash to your bank account
                       </p>
                     </div>
                   </div>
 
-                  <div className="grid md:grid-cols-2 gap-4 relative">
-                    {/* Coming Soon Overlay */}
-                    <div className="absolute inset-0 bg-gray-900/30 backdrop-blur-sm rounded-lg flex items-center justify-center z-10">
-                      <div className="text-center">
-                        <Zap className="h-12 w-12 text-emerald-400 mx-auto mb-2" />
-                        <div className="text-xl font-bold text-white mb-1">
-                          Coming Soon
+                  {wallet.cashCents >= 5000 ? (
+                    <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-lg p-4 mb-6">
+                      <div className="flex items-center gap-2 mb-2">
+                        <CreditCard className="h-5 w-5 text-yellow-400" />
+                        <span className="font-semibold text-yellow-300">
+                          Withdrawal Details
+                        </span>
+                      </div>
+                      <div className="grid md:grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <span className="text-yellow-200">
+                            Available Cash:
+                          </span>
+                          <span className="font-bold text-yellow-400 ml-2">
+                            ${(wallet.cashCents / 100).toFixed(2)}
+                          </span>
                         </div>
-                        <div className="text-sm text-gray-300">
-                          Points to cash conversion
+                        <div>
+                          <span className="text-yellow-200">
+                            Platform Fee (8%):
+                          </span>
+                          <span className="font-bold text-yellow-400 ml-2">
+                            ${((wallet.cashCents / 100) * 0.08).toFixed(2)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-yellow-200">
+                            You'll Receive:
+                          </span>
+                          <span className="font-bold text-yellow-400 ml-2">
+                            ${((wallet.cashCents / 100) * 0.92).toFixed(2)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-yellow-200">
+                            Processing Time:
+                          </span>
+                          <span className="font-bold text-yellow-400 ml-2">
+                            1-3 business days
+                          </span>
                         </div>
                       </div>
                     </div>
-
-                    {/* Direct Cashout */}
-                    <div className="p-4 bg-gray-800/60 rounded-lg border border-gray-600/30">
-                      <div className="flex items-center gap-2 mb-3">
-                        <Zap className="h-5 w-5 text-yellow-400" />
-                        <h4 className="font-bold text-white">Direct Cashout</h4>
+                  ) : (
+                    <div className="bg-gray-800/60 border border-gray-600/30 rounded-lg p-4 mb-6">
+                      <div className="flex items-center gap-2 mb-2">
+                        <CreditCard className="h-5 w-5 text-gray-400" />
+                        <span className="font-semibold text-gray-300">
+                          Minimum Withdrawal Required
+                        </span>
                       </div>
-                      <p className="text-sm text-gray-200 mb-3">
-                        Instant bank transfer
-                      </p>
                       <div className="text-sm text-gray-300">
-                        <div className="font-semibold text-yellow-400 mb-1">
-                          Convert points to cash
+                        <div className="mb-2">
+                          <span className="text-gray-200">
+                            Current Balance:
+                          </span>
+                          <span className="font-bold text-gray-400 ml-2">
+                            ${(wallet.cashCents / 100).toFixed(2)}
+                          </span>
                         </div>
-                        <div className="text-xs">Instant, guaranteed rate</div>
+                        <div className="mb-2">
+                          <span className="text-gray-200">
+                            Minimum Required:
+                          </span>
+                          <span className="font-bold text-gray-400 ml-2">
+                            $50.00
+                          </span>
+                        </div>
+                        <div className="text-xs text-gray-400">
+                          Complete more quests to reach the minimum withdrawal
+                          amount!
+                        </div>
                       </div>
                     </div>
+                  )}
 
-                    {/* P2P Marketplace */}
-                    <div className="p-4 bg-gray-800/60 rounded-lg border border-gray-600/30">
-                      <div className="flex items-center gap-2 mb-3">
-                        <TrendingUp className="h-5 w-5 text-green-400" />
-                        <h4 className="font-bold text-white">
-                          P2P Marketplace
-                        </h4>
-                      </div>
-                      <p className="text-sm text-gray-200 mb-3">
-                        Sell to other users at market rates
-                      </p>
-                      <div className="text-sm text-gray-300">
-                        <div className="font-semibold text-green-400 mb-1">
-                          Higher conversion rates
-                        </div>
-                        <div className="text-xs">Community-driven pricing</div>
-                      </div>
-                    </div>
-                  </div>
+                  <button
+                    onClick={() => handleWithdrawCash()}
+                    disabled={withdrawing || wallet.cashCents < 5000}
+                    className={`w-full font-bold py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 ${
+                      wallet.cashCents >= 5000
+                        ? "bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white"
+                        : "bg-gray-600 text-gray-400 cursor-not-allowed"
+                    }`}
+                  >
+                    {withdrawing ? (
+                      <>
+                        <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full"></div>
+                        Processing...
+                      </>
+                    ) : wallet.cashCents >= 5000 ? (
+                      <>
+                        <CreditCard className="h-5 w-5" />
+                        Withdraw ${((wallet.cashCents / 100) * 0.92).toFixed(
+                          2
+                        )}{" "}
+                        to Bank
+                      </>
+                    ) : (
+                      <>
+                        <CreditCard className="h-5 w-5" />
+                        Minimum $50 Required for Withdrawal
+                      </>
+                    )}
+                  </button>
                 </CardContent>
               </Card>
             )}
@@ -523,10 +687,11 @@ export function WalletPageClean() {
                   </div>
                   <div>
                     <h3 className="text-2xl font-bold text-white">
-                      Rewards Store
+                      DigiMerch Store
                     </h3>
                     <p className="text-emerald-300 text-sm">
-                      Redeem your points for amazing rewards!
+                      Redeem your points for digital rewards, gift cards, and
+                      subscriptions!
                     </p>
                   </div>
                 </div>
@@ -550,12 +715,16 @@ export function WalletPageClean() {
                         {/* Coming Soon Overlay */}
                         <div className="absolute inset-0 bg-gray-900/30 backdrop-blur-sm rounded-xl flex items-center justify-center z-10">
                           <div className="text-center">
-                            <Gift className="h-12 w-12 text-emerald-400 mx-auto mb-2" />
+                            <div className="flex items-center justify-center gap-2 mb-3">
+                              <span className="text-2xl">👕</span>
+                              <span className="text-2xl">🧢</span>
+                              <span className="text-2xl">🎁</span>
+                            </div>
                             <div className="text-xl font-bold text-white mb-1">
                               Coming Soon
                             </div>
                             <div className="text-sm text-gray-300">
-                              Rewards store launching soon
+                              T-shirts, caps & merchandise store launching soon
                             </div>
                           </div>
                         </div>
@@ -566,24 +735,24 @@ export function WalletPageClean() {
                             className="border border-gray-700/50 rounded-xl p-4 bg-gray-800/60"
                           >
                             <div className="flex items-center gap-3 mb-3">
-                              <div className="w-10 h-10 bg-gradient-to-r from-amber-400 to-orange-500 rounded-lg flex items-center justify-center">
-                                {reward.title.includes("Amazon") && (
-                                  <ShoppingBag className="h-5 w-5 text-white" />
+                              <div className="w-10 h-10 rounded-lg flex items-center justify-center">
+                                {reward.title.includes("T-Shirt") && (
+                                  <span className="text-lg">👕</span>
                                 )}
-                                {reward.title.includes("Starbucks") && (
-                                  <Coffee className="h-5 w-5 text-white" />
+                                {reward.title.includes("Cap") && (
+                                  <span className="text-lg">🧢</span>
                                 )}
-                                {reward.title.includes("Netflix") && (
-                                  <CreditCard className="h-5 w-5 text-white" />
+                                {reward.title.includes("Hoodie") && (
+                                  <span className="text-lg">👔</span>
                                 )}
-                                {reward.title.includes("Spotify") && (
-                                  <Music className="h-5 w-5 text-white" />
+                                {reward.title.includes("Mug") && (
+                                  <span className="text-lg">☕</span>
                                 )}
-                                {reward.title.includes("Uber") && (
-                                  <Plane className="h-5 w-5 text-white" />
+                                {reward.title.includes("Stickers") && (
+                                  <span className="text-lg">🏷️</span>
                                 )}
-                                {reward.title.includes("Steam") && (
-                                  <Gamepad2 className="h-5 w-5 text-white" />
+                                {reward.title.includes("Tote Bag") && (
+                                  <span className="text-lg">👜</span>
                                 )}
                               </div>
                               <div className="flex-1">
@@ -602,24 +771,6 @@ export function WalletPageClean() {
                             </div>
                           </div>
                         ))}
-                      </div>
-                    </div>
-
-                    {/* Coming Soon Message */}
-                    <div className="text-center py-8 bg-gradient-to-r from-emerald-900/20 to-cyan-900/20 rounded-xl border border-emerald-500/30">
-                      <Gift className="h-12 w-12 text-emerald-400 mx-auto mb-4" />
-                      <h4 className="text-xl font-bold text-white mb-2">
-                        Rewards Store Coming Soon!
-                      </h4>
-                      <p className="text-gray-300 mb-4">
-                        We're preparing an amazing selection of rewards for you
-                        to redeem with your points.
-                      </p>
-                      <div className="text-sm text-gray-400">
-                        <p>• Gift cards for popular stores</p>
-                        <p>• Subscription services</p>
-                        <p>• Exclusive discounts</p>
-                        <p>• And much more!</p>
                       </div>
                     </div>
                   </div>

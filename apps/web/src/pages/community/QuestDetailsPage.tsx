@@ -14,9 +14,9 @@ import type {
 import {
   Card,
   CardContent,
-  MarkdownText,
   ProofUploader,
   TaskItem,
+  useNotificationContext,
 } from "@rocketo/ui";
 import {
   Activity,
@@ -47,6 +47,7 @@ export function QuestDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { showError } = useNotificationContext();
   const { trackConversion, trackUserJourney } = useAnalytics();
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [startup, setStartup] = useState<StartupProfile | null>(null);
@@ -283,7 +284,7 @@ export function QuestDetailsPage() {
       });
     } catch (error: any) {
       console.error("Failed to submit proof:", error);
-      alert(error.message);
+      showError("Submission Failed", error.message);
     }
   };
   const handleQuickVerify = async (taskId: string) => {
@@ -623,7 +624,8 @@ export function QuestDetailsPage() {
                   <div
                     className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
                     style={{
-                      background: "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
+                      background:
+                        "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                       boxShadow: "0 4px 16px rgba(131, 239, 170, 0.3)",
                     }}
                   >
@@ -637,7 +639,9 @@ export function QuestDetailsPage() {
                         </h2>
                         <div className="flex items-center gap-2 mb-2">
                           <span className="text-sm text-gray-300">
-                            {startup.status === "verified" ? "Verified Startup" : "Startup"}
+                            {startup.status === "verified"
+                              ? "Verified Startup"
+                              : "Startup"}
                           </span>
                           {startup.status === "verified" && (
                             <span className="text-xs bg-emerald-600 text-white px-2 py-1 rounded-full flex-shrink-0">
@@ -653,7 +657,9 @@ export function QuestDetailsPage() {
                       </div>
                       <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                         <button
-                          onClick={() => navigate(`/community/project/${startup.id}`)}
+                          onClick={() =>
+                            navigate(`/community/project/${startup.id}`)
+                          }
                           className="flex items-center gap-1 px-3 py-2 bg-gray-700/50 hover:bg-gray-600/50 border border-gray-600/50 hover:border-gray-500/50 rounded-lg transition-colors duration-200 text-sm text-gray-300 hover:text-white"
                         >
                           <Building className="h-4 w-4" />
@@ -686,7 +692,8 @@ export function QuestDetailsPage() {
                   <div
                     className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
                     style={{
-                      background: "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
+                      background:
+                        "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                       boxShadow: "0 4px 16px rgba(131, 239, 170, 0.3)",
                     }}
                   >
@@ -697,19 +704,28 @@ export function QuestDetailsPage() {
                       {campaign.title}
                     </h1>
                     <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm">
-                      <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
+                      <div
+                        className="flex items-center gap-2"
+                        style={{ color: "#83EFAA" }}
+                      >
                         <Coins className="w-4 h-4" />
                         <span className="font-semibold">
                           {campaign.budgetPoints.toLocaleString()} points
                         </span>
                       </div>
-                      <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
+                      <div
+                        className="flex items-center gap-2"
+                        style={{ color: "#83EFAA" }}
+                      >
                         <Target className="w-4 h-4" />
                         <span className="font-semibold">
-                          {tasks.length} task{tasks.length !== 1 ? 's' : ''}
+                          {tasks.length} task{tasks.length !== 1 ? "s" : ""}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2" style={{ color: "#83EFAA" }}>
+                      <div
+                        className="flex items-center gap-2"
+                        style={{ color: "#83EFAA" }}
+                      >
                         <Rocket className="w-4 h-4" />
                         <span className="font-semibold">LIVE</span>
                       </div>
@@ -1112,7 +1128,8 @@ export function QuestDetailsPage() {
                 <div
                   className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0"
                   style={{
-                    background: "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
+                    background:
+                      "linear-gradient(135deg, #83EFAA 0%, #83EFAA 50%, #83EFAA 100%)",
                     boxShadow: "0 4px 16px rgba(131, 239, 170, 0.3)",
                   }}
                 >
@@ -1347,6 +1364,7 @@ export function QuestDetailsPage() {
               taskTitle={selectedTask.title}
               collectEmail={campaign?.collectEmails || false}
               emailPurpose={campaign?.emailCollectionPurpose}
+              onError={showError}
             />
           )}
         </div>

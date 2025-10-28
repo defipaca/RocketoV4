@@ -11,6 +11,7 @@ import {
   CardHeader,
   OgBadge,
   RewardRedeemModal,
+  useNotificationContext,
 } from "@rocketo/ui";
 import {
   Clock,
@@ -32,6 +33,7 @@ import { useAuth } from "../../contexts/AuthContext";
 export function WalletPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { showError } = useNotificationContext();
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [userProfile] = useState<UserProfile | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -122,7 +124,7 @@ export function WalletPage() {
       setSelectedReward(null);
     } catch (error: any) {
       console.error("Failed to redeem reward:", error);
-      alert(error.message);
+      showError("Redemption Failed", error.message);
     }
   };
 
