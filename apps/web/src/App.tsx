@@ -28,7 +28,7 @@ import { BrowseQuestsPage } from './pages/community/BrowseQuestsPage';
 import { CommunityDashboardNew as CommunityDashboard } from './pages/community/CommunityDashboardNew';
 import { ProjectPage } from './pages/community/ProjectPage';
 import { QuestDetailsPage } from './pages/community/QuestDetailsPage';
-import { WalletPageClean as WalletPage } from './pages/community/WalletPageClean';
+import { RewardsPage } from './pages/community/RewardsPage';
 import { HomePage } from './pages/HomePage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -78,7 +78,7 @@ function AppWithoutClerk() {
 										path='browse/quest/:id'
 										element={<QuestDetailsPage />}
 									/>
-									<Route path='rewards' element={<WalletPage />} />
+									<Route path='rewards' element={<RewardsPage />} />
 									<Route
 										path='pricing'
 										element={
@@ -191,7 +191,7 @@ function App() {
 												path='community/project/:id'
 												element={<ProjectPage />}
 											/>
-											<Route path='rewards' element={<WalletPage />} />
+											<Route path='rewards' element={<RewardsPage />} />
 
 											{/* Top-level profile and settings routes */}
 											<Route
