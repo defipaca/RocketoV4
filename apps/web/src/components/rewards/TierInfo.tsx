@@ -48,16 +48,25 @@ export function TierInfo({ currentUserId }: TierInfoProps) {
         questLimit = null; // No limit for OG
       } else if (profileData.role === "startup_verified") {
         // Check if startup has unlimited campaigns (could be Pro Startup)
-        const { data: campaignsData, error: campaignsError } = await supabase
-          .from("campaigns")
+        // First get the startup profile ID for this user
+        const { data: startupProfile, error: startupError } = await supabase
+          .from("startup_profiles")
           .select("id")
-          .eq("startup_id", currentUserId); // This might need adjustment based on actual schema
+          .eq("owner_user_id", currentUserId)
+          .single();
 
-        if (!campaignsError && campaignsData && campaignsData.length > 1) {
-          tier = "pro_startup";
-          canCreateUnlimitedCampaigns = true;
-          pointsCap = null;
-          questLimit = null;
+        if (!startupError && startupProfile) {
+          const { data: campaignsData, error: campaignsError } = await supabase
+            .from("campaigns")
+            .select("id")
+            .eq("startup_id", startupProfile.id);
+
+          if (!campaignsError && campaignsData && campaignsData.length > 1) {
+            tier = "pro_startup";
+            canCreateUnlimitedCampaigns = true;
+            pointsCap = null;
+            questLimit = null;
+          }
         }
       }
 

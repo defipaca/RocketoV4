@@ -1,5 +1,5 @@
 import { supabase } from "@rocketo/data";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { Crown, Medal, Trophy, Users } from "lucide-react";
 
 interface LeaderboardEntry {
@@ -96,11 +96,16 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
       }));
 
       // Get quest completion counts for all users
-      const userIds = [...leaderboardData.map(u => u.id), ...(currentUserRank ? [currentUserRank.id] : [])];
+      // We need to use the actual user_id (Clerk ID) from the wallets table, not user_profiles.id
+      const allUserIds = [
+        ...(topUsers || []).map(user => user.user_id),
+        ...(currentUserData ? [currentUserData.user_id] : [])
+      ];
+      
       const { data: questCounts, error: questCountsError } = await supabase
         .from("submissions")
         .select("user_id")
-        .in("user_id", userIds)
+        .in("user_id", allUserIds)
         .eq("status", "approved");
 
       if (!questCountsError && questCounts) {
@@ -110,11 +115,12 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
         }, {} as Record<string, number>);
 
         // Update quest completion counts
-        leaderboardData.forEach(user => {
-          user.questsCompleted = questCountMap[user.id] || 0;
+        leaderboardData.forEach((user, index) => {
+          const walletUserId = (topUsers || [])[index]?.user_id;
+          user.questsCompleted = questCountMap[walletUserId] || 0;
         });
-        if (currentUserRank) {
-          currentUserRank.questsCompleted = questCountMap[currentUserRank.id] || 0;
+        if (currentUserRank && currentUserData) {
+          currentUserRank.questsCompleted = questCountMap[currentUserData.user_id] || 0;
         }
       }
 
@@ -212,19 +218,19 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
     );
   }
 
-  const getRankIcon = (rank: number) => {
+  const getRankIcon = useCallback((rank: number) => {
     if (rank === 1) return <Crown className="h-5 w-5 text-yellow-500" />;
     if (rank === 2) return <Medal className="h-5 w-5 text-gray-400" />;
     if (rank === 3) return <Medal className="h-5 w-5 text-amber-600" />;
     return <span className="text-gray-400 font-bold">#{rank}</span>;
-  };
+  }, []);
 
-  const getRankGlow = (rank: number) => {
+  const getRankGlow = useCallback((rank: number) => {
     if (rank <= 3) {
       return "ring-2 ring-yellow-500/30 bg-gradient-to-r from-yellow-500/10 to-transparent";
     }
     return "";
-  };
+  }, []);
 
   return (
     <div className="space-y-4">
