@@ -971,7 +971,7 @@ async deleteTask(taskId: string): Promise<void> {
         return await this.getAvailableQuestsFallback(userId);
       }
       
-      return quests.map(quest => ({
+      const mappedQuests = quests.map(quest => ({
         taskId: quest.task_id,
         campaignId: quest.campaign_id,
         title: quest.title,
@@ -985,6 +985,9 @@ async deleteTask(taskId: string): Promise<void> {
         proofType: quest.proof_type,
         createdAt: new Date(quest.created_at)
       }));
+
+      // Sort by creation date (latest first) to show newest quests
+      return mappedQuests.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error) {
       console.error("❌ Failed to get available quests:", error);
       // Try fallback method
@@ -1019,7 +1022,8 @@ async deleteTask(taskId: string): Promise<void> {
           )
         `)
         .eq('campaigns.status', 'published')
-        .limit(10);
+        .order('created_at', { ascending: false })
+        .limit(20);
 
       if (error) {
         console.error("❌ Fallback query failed:", error);
@@ -1029,7 +1033,7 @@ async deleteTask(taskId: string): Promise<void> {
       const quests = (data as any[]) || [];
       console.log("📊 Fallback returned quests:", quests.length);
 
-      return quests.map(quest => ({
+      const mappedQuests = quests.map(quest => ({
         taskId: quest.id,
         campaignId: quest.campaigns.id,
         title: quest.title,
@@ -1043,6 +1047,9 @@ async deleteTask(taskId: string): Promise<void> {
         proofType: quest.proof_type,
         createdAt: new Date(quest.created_at)
       }));
+
+      // Sort by creation date (latest first) to show newest quests
+      return mappedQuests.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error) {
       console.error("❌ Fallback method failed:", error);
       return [];

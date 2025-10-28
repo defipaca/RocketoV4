@@ -265,13 +265,13 @@ export function QuestRequirementStep({
           </h3>
           <p className="text-gray-400 text-xs sm:text-sm mt-1 sm:mt-2">
             Click on any quest below to explore and complete it. You only need
-            to complete 1 quest to unlock quest creation!
+            to complete 1 quest to unlock quest creation! Showing latest quests first.
           </p>
         </div>
         <div>
           {availableQuests.length > 0 ? (
             <div className="space-y-3 sm:space-y-4">
-              {availableQuests.slice(0, 5).map((quest) => (
+              {availableQuests.slice(0, 8).map((quest) => (
                 <div
                   key={quest.taskId}
                   className="p-3 sm:p-4 rounded-lg sm:rounded-xl hover:scale-[1.02] transition-all duration-200 cursor-pointer border"
