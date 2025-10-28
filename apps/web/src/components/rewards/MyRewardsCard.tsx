@@ -1,4 +1,4 @@
-import { supabase } from "@rocketo/data";
+import { createAuthenticatedSupabaseClient } from "@rocketo/data";
 import { useEffect, useState } from "react";
 import { Coins, Target, Trophy, Zap } from "lucide-react";
 
@@ -22,6 +22,9 @@ export function MyRewardsCard({ currentUserId }: MyRewardsCardProps) {
     try {
       setLoading(true);
       setError(null);
+
+      // Create authenticated Supabase client
+      const supabase = createAuthenticatedSupabaseClient(currentUserId);
 
       // Fetch user's wallet data
       const { data: walletData, error: walletError } = await supabase

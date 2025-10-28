@@ -1,4 +1,4 @@
-import { supabase } from "@rocketo/data";
+import { createAuthenticatedSupabaseClient } from "@rocketo/data";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { Crown, Medal, Trophy, Users } from "lucide-react";
 
@@ -25,6 +25,9 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
     try {
       setLoading(true);
       setError(null);
+
+      // Create authenticated Supabase client
+      const supabase = createAuthenticatedSupabaseClient(currentUserId);
 
       // Fetch top 10 users by points
       const { data: topUsers, error: topUsersError } = await supabase

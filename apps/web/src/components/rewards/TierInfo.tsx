@@ -1,4 +1,4 @@
-import { supabase } from "@rocketo/data";
+import { createAuthenticatedSupabaseClient } from "@rocketo/data";
 import { useEffect, useState } from "react";
 import { Crown, Star, Zap } from "lucide-react";
 
@@ -24,6 +24,9 @@ export function TierInfo({ currentUserId }: TierInfoProps) {
     try {
       setLoading(true);
       setError(null);
+
+      // Create authenticated Supabase client
+      const supabase = createAuthenticatedSupabaseClient(currentUserId);
 
       // Fetch user profile to check for tier information
       const { data: profileData, error: profileError } = await supabase
