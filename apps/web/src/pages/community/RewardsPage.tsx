@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { DollarSign, Gift, Trophy, Zap } from "lucide-react";
 import { SEOConfigs, SEOHead } from "../../components/SEOHead";
 import { useAuth } from "../../contexts/AuthContext";
+import { ErrorBoundary } from "../../components/ErrorBoundary";
 import { Leaderboard } from "../../components/rewards/Leaderboard";
 import { MyRewardsCard } from "../../components/rewards/MyRewardsCard";
 import { TierInfo } from "../../components/rewards/TierInfo";
@@ -18,30 +19,50 @@ export function RewardsPage() {
   useEffect(() => {
     if (!user?.id) return;
 
-    const channel = supabase
-      .channel("points-change-tracker")
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "wallets",
-          filter: `user_id=eq.${user.id}`,
-        },
-        (payload) => {
-          const newPoints = payload.new.points;
-          if (previousPoints !== null && newPoints > previousPoints) {
-            console.log("🎉 Points increased! Showing confetti...");
-            setShowConfetti(true);
+    try {
+      const channel = supabase
+        .channel("points-change-tracker")
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "wallets",
+            filter: `user_id=eq.${user.id}`,
+          },
+          (payload) => {
+            try {
+              const newPoints = payload.new?.points;
+              if (newPoints !== undefined && previousPoints !== null && newPoints > previousPoints) {
+                console.log("🎉 Points increased! Showing confetti...");
+                setShowConfetti(true);
+              }
+              if (newPoints !== undefined) {
+                setPreviousPoints(newPoints);
+              }
+            } catch (error) {
+              console.error("Error processing points change:", error);
+            }
           }
-          setPreviousPoints(newPoints);
-        }
-      )
-      .subscribe();
+        )
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            console.log("✅ Points tracking subscription active");
+          } else if (status === 'CHANNEL_ERROR') {
+            console.error("❌ Points tracking subscription failed");
+          }
+        });
 
-    return () => {
-      supabase.removeChannel(channel);
-    };
+      return () => {
+        try {
+          supabase.removeChannel(channel);
+        } catch (error) {
+          console.error("Error removing channel:", error);
+        }
+      };
+    } catch (error) {
+      console.error("Error setting up points tracking:", error);
+    }
   }, [user?.id, previousPoints]);
 
   if (!user) {
@@ -80,16 +101,34 @@ export function RewardsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column - Leaderboard */}
           <div className="lg:col-span-2">
-            <Leaderboard currentUserId={user.id} />
+            <ErrorBoundary fallback={
+              <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-6">
+                <p className="text-red-400">Failed to load leaderboard. Please try refreshing the page.</p>
+              </div>
+            }>
+              <Leaderboard currentUserId={user.id} />
+            </ErrorBoundary>
           </div>
 
           {/* Right Column - User Info & Tiers */}
           <div className="space-y-6">
             {/* My Rewards Card */}
-            <MyRewardsCard currentUserId={user.id} />
+            <ErrorBoundary fallback={
+              <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-6">
+                <p className="text-red-400">Failed to load your rewards. Please try refreshing the page.</p>
+              </div>
+            }>
+              <MyRewardsCard currentUserId={user.id} />
+            </ErrorBoundary>
 
             {/* Tier Info */}
-            <TierInfo currentUserId={user.id} />
+            <ErrorBoundary fallback={
+              <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-6">
+                <p className="text-red-400">Failed to load tier information. Please try refreshing the page.</p>
+              </div>
+            }>
+              <TierInfo currentUserId={user.id} />
+            </ErrorBoundary>
 
             {/* Future Cash Quest Teaser */}
             <div className="bg-gradient-to-r from-green-500/10 to-emerald-600/10 border border-green-500/30 rounded-lg p-6">
