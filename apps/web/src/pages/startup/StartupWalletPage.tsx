@@ -1,6 +1,14 @@
 import { walletsService } from "@rocketo/data";
 import type { Transaction, Wallet } from "@rocketo/domain";
-import { ArrowLeft, Clock, DollarSign, Gift, TrendingUp } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock,
+  DollarSign,
+  Gift,
+  ShoppingBag,
+  TrendingUp,
+  Zap,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -72,7 +80,10 @@ export function StartupWalletPage() {
     }).format(date);
   };
 
-  const getTransactionIcon = (type: string) => {
+  const getTransactionIcon = (type: string, hasCash: boolean) => {
+    if (hasCash) {
+      return <DollarSign className="h-4 w-4 text-yellow-400" />;
+    }
     switch (type) {
       case "credit":
         return <TrendingUp className="h-4 w-4 text-green-400" />;
@@ -83,7 +94,10 @@ export function StartupWalletPage() {
     }
   };
 
-  const getTransactionColor = (type: string) => {
+  const getTransactionColor = (type: string, hasCash: boolean) => {
+    if (hasCash) {
+      return "text-yellow-400";
+    }
     switch (type) {
       case "credit":
         return "text-green-400";
@@ -208,7 +222,8 @@ export function StartupWalletPage() {
         ) : (
           <>
             {/* Wallet Overview */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
+              {/* Points Balance */}
               <div
                 className="p-4 sm:p-6 border rounded-xl sm:rounded-2xl backdrop-blur-sm transition-all duration-300 hover:scale-105"
                 style={{
@@ -233,7 +248,7 @@ export function StartupWalletPage() {
                       className="text-sm sm:text-base font-medium"
                       style={{ color: "#83EFAA" }}
                     >
-                      Current Balance
+                      Points Balance
                     </p>
                     <p className="text-xl sm:text-2xl font-bold text-white">
                       {wallet?.points || 0}
@@ -249,7 +264,7 @@ export function StartupWalletPage() {
                     className="p-2 sm:p-3 rounded-full"
                     style={{ backgroundColor: "rgba(0, 255, 136, 0.1)" }}
                   >
-                    <DollarSign
+                    <TrendingUp
                       className="h-5 w-5 sm:h-6 sm:w-6"
                       style={{ color: "#83EFAA" }}
                     />
@@ -257,6 +272,56 @@ export function StartupWalletPage() {
                 </div>
               </div>
 
+              {/* Cash Balance */}
+              <div
+                className="p-4 sm:p-6 border rounded-xl sm:rounded-2xl backdrop-blur-sm transition-all duration-300 hover:scale-105"
+                style={{
+                  backgroundColor: "rgba(17, 17, 17, 0.8)",
+                  borderColor: "rgba(252, 211, 77, 0.2)",
+                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = "rgba(252, 211, 77, 0.5)";
+                  e.currentTarget.style.boxShadow =
+                    "0 8px 24px rgba(252, 211, 77, 0.2)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = "rgba(252, 211, 77, 0.2)";
+                  e.currentTarget.style.boxShadow =
+                    "0 4px 12px rgba(0, 0, 0, 0.3)";
+                }}
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p
+                      className="text-sm sm:text-base font-medium"
+                      style={{ color: "#FCD34D" }}
+                    >
+                      Cash Balance
+                    </p>
+                    <p className="text-xl sm:text-2xl font-bold text-white">
+                      ${((wallet?.cashCents || 0) / 100).toFixed(2)}
+                    </p>
+                    <p
+                      className="text-xs sm:text-sm"
+                      style={{ color: "#FCD34D" }}
+                    >
+                      USD
+                    </p>
+                  </div>
+                  <div
+                    className="p-2 sm:p-3 rounded-full"
+                    style={{ backgroundColor: "rgba(252, 211, 77, 0.1)" }}
+                  >
+                    <DollarSign
+                      className="h-5 w-5 sm:h-6 sm:w-6"
+                      style={{ color: "#FCD34D" }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Lifetime Points */}
               <div
                 className="p-4 sm:p-6 border rounded-xl sm:rounded-2xl backdrop-blur-sm transition-all duration-300 hover:scale-105"
                 style={{
@@ -281,7 +346,7 @@ export function StartupWalletPage() {
                       className="text-sm sm:text-base font-medium"
                       style={{ color: "#83EFAA" }}
                     >
-                      Lifetime Earned
+                      Lifetime Points
                     </p>
                     <p className="text-xl sm:text-2xl font-bold text-white">
                       {wallet?.lifetimePoints || 0}
@@ -290,7 +355,7 @@ export function StartupWalletPage() {
                       className="text-xs sm:text-sm"
                       style={{ color: "#83EFAA" }}
                     >
-                      total points
+                      total earned
                     </p>
                   </div>
                   <div
@@ -305,8 +370,9 @@ export function StartupWalletPage() {
                 </div>
               </div>
 
+              {/* Campaigns Count */}
               <div
-                className="p-4 sm:p-6 border rounded-xl sm:rounded-2xl backdrop-blur-sm transition-all duration-300 hover:scale-105 sm:col-span-2 lg:col-span-1"
+                className="p-4 sm:p-6 border rounded-xl sm:rounded-2xl backdrop-blur-sm transition-all duration-300 hover:scale-105"
                 style={{
                   backgroundColor: "rgba(17, 17, 17, 0.8)",
                   borderColor: "rgba(0, 255, 85, 0.2)",
@@ -392,37 +458,64 @@ export function StartupWalletPage() {
                     className="divide-y"
                     style={{ borderColor: "rgba(60, 60, 60, 0.3)" }}
                   >
-                    {transactions.map((transaction) => (
-                      <div
-                        key={transaction.id}
-                        className="p-4 sm:p-6 hover:bg-gray-700/30 transition-colors"
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                            {getTransactionIcon(transaction.type)}
-                            <div className="min-w-0 flex-1">
-                              <p className="text-white font-medium text-sm sm:text-base truncate">
-                                {transaction.description}
-                              </p>
-                              <p className="text-gray-400 text-xs sm:text-sm">
-                                {formatDate(transaction.createdAt)}
-                              </p>
+                    {transactions.map((transaction) => {
+                      const hasCash = !!(
+                        transaction.cashCents && transaction.cashCents > 0
+                      );
+                      return (
+                        <div
+                          key={transaction.id}
+                          className="p-4 sm:p-6 hover:bg-gray-700/30 transition-colors"
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                              {getTransactionIcon(transaction.type, hasCash)}
+                              <div className="min-w-0 flex-1">
+                                <p className="text-white font-medium text-sm sm:text-base truncate">
+                                  {transaction.description}
+                                </p>
+                                <p className="text-gray-400 text-xs sm:text-sm">
+                                  {formatDate(transaction.createdAt)}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="text-right flex-shrink-0 ml-2">
+                              {hasCash ? (
+                                <div>
+                                  <p
+                                    className={`font-bold text-sm sm:text-base ${getTransactionColor(
+                                      transaction.type,
+                                      hasCash
+                                    )}`}
+                                  >
+                                    {transaction.type === "credit" ? "+" : "-"}$
+                                    {(
+                                      (transaction.cashCents || 0) / 100
+                                    ).toFixed(2)}
+                                  </p>
+                                  <p className="text-gray-400 text-xs">USD</p>
+                                </div>
+                              ) : (
+                                <div>
+                                  <p
+                                    className={`font-bold text-sm sm:text-base ${getTransactionColor(
+                                      transaction.type,
+                                      hasCash
+                                    )}`}
+                                  >
+                                    {transaction.type === "credit" ? "+" : "-"}
+                                    {transaction.points}
+                                  </p>
+                                  <p className="text-gray-400 text-xs">
+                                    points
+                                  </p>
+                                </div>
+                              )}
                             </div>
                           </div>
-                          <div className="text-right flex-shrink-0 ml-2">
-                            <p
-                              className={`font-bold text-sm sm:text-base ${getTransactionColor(
-                                transaction.type
-                              )}`}
-                            >
-                              {transaction.type === "credit" ? "+" : "-"}
-                              {transaction.points}
-                            </p>
-                            <p className="text-gray-400 text-xs">points</p>
-                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>

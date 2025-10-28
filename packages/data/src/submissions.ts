@@ -1,10 +1,10 @@
 import { features } from "@rocketo/config";
 import type {
+  CampaignEmailCollection,
   Submission,
   Submissions,
   SubmissionStatus,
   SubmitProofInput,
-  CampaignEmailCollection,
 } from "@rocketo/domain";
 import { authService, eventEmitter, integrityService } from "@rocketo/services";
 import { createAuthenticatedSupabaseClient, supabase } from "./client";
@@ -67,8 +67,13 @@ export class SupabaseSubmissions implements Submissions {
         console.log("📧 Campaign data for email collection:", campaignData);
         console.log("📧 Campaign error:", campaignError);
 
-        if (campaignData?.campaigns && (campaignData.campaigns as any).collect_emails) {
-          console.log("📧 Campaign has email collection enabled, inserting email...");
+        if (
+          campaignData?.campaigns &&
+          (campaignData.campaigns as any).collect_emails
+        ) {
+          console.log(
+            "📧 Campaign has email collection enabled, inserting email..."
+          );
           // Insert email collection record
           const { error: insertError } = await supabase
             .from("campaign_email_collections")
@@ -78,11 +83,16 @@ export class SupabaseSubmissions implements Submissions {
               email: proof.email,
               submission_id: data.id,
             });
-          
+
           if (insertError) {
             console.error("📧 Failed to insert email collection:", insertError);
           } else {
-            console.log("📧 Email collected successfully for campaign:", campaignData.campaign_id, "Email:", proof.email);
+            console.log(
+              "📧 Email collected successfully for campaign:",
+              campaignData.campaign_id,
+              "Email:",
+              proof.email
+            );
           }
         } else {
           console.log("📧 Campaign does not have email collection enabled");
@@ -98,21 +108,26 @@ export class SupabaseSubmissions implements Submissions {
     // Beta mode: Auto-approve ALL submissions for frictionless experience
     if (features.betaFrictionless) {
       console.log("🚀 Beta mode: Auto-approving submission", data.id);
-      return this.reviewSubmission(data.id, "approve", "Beta auto-approved - instant rewards!");
+      return this.reviewSubmission(
+        data.id,
+        "approve",
+        "Beta auto-approved - instant rewards!"
+      );
     }
-    
-        // Auto-approve low value submissions if flag is enabled
-        if (features.autoApproveLowValueSubmissions) {
-          const { data: task } = await supabase
-            .from("tasks")
-            .select("reward_points")
-            .eq("id", taskId)
-            .single();
-    
-          if (task && task.reward_points <= 500) { // Increased from 50 to 500 for beta
-            return this.reviewSubmission(data.id, "approve", "Auto-approved");
-          }
-        }
+
+    // Auto-approve low value submissions if flag is enabled
+    if (features.autoApproveLowValueSubmissions) {
+      const { data: task } = await supabase
+        .from("tasks")
+        .select("reward_points")
+        .eq("id", taskId)
+        .single();
+
+      if (task && task.reward_points <= 500) {
+        // Increased from 50 to 500 for beta
+        return this.reviewSubmission(data.id, "approve", "Auto-approved");
+      }
+    }
 
     return {
       id: data.id,
@@ -138,9 +153,9 @@ export class SupabaseSubmissions implements Submissions {
     const session = await authService.getSession();
     const user = session?.user || { id: "temp-user", role: "community" };
     console.log("🔧 Beta mode: Auto-reviewing submission for user:", user);
-  
+
     const status = decision === "approve" ? "approved" : "rejected";
-  
+
     const supa = createAuthenticatedSupabaseClient(user.id);
     const { data, error } = await supa
       .from("submissions")
@@ -153,11 +168,27 @@ export class SupabaseSubmissions implements Submissions {
       .eq("id", id)
       .select("*, tasks!inner(reward_points)")
       .single();
-  
+
     if (error) throw new Error(error.message);
-  
+
     // Emit events
     if (decision === "approve") {
+      // Get task details to check if it's a cash quest and get cash amount
+      const { data: taskData } = await supabase
+        .from("tasks")
+        .select("metadata, campaigns!inner(budget_points)")
+        .eq("id", data.task_id)
+        .single();
+
+      // For cash quests (budget_points = 0), get cash reward from metadata
+      let rewardCashCents = 0;
+      if (
+        taskData?.campaigns?.[0]?.budget_points === 0 &&
+        taskData?.metadata?.cashRewardCents
+      ) {
+        rewardCashCents = taskData.metadata.cashRewardCents;
+      }
+
       await eventEmitter.emit({
         type: "SubmissionApproved",
         timestamp: new Date(),
@@ -166,9 +197,10 @@ export class SupabaseSubmissions implements Submissions {
           userId: data.user_id,
           taskId: data.task_id,
           rewardPoints: data.tasks.reward_points,
+          rewardCashCents: rewardCashCents,
         },
       });
-  
+
       // Debit startup owner's wallet for the approved reward
       try {
         const { data: campaign } = await supabase
@@ -176,24 +208,27 @@ export class SupabaseSubmissions implements Submissions {
           .select("campaigns!inner(startup_profiles!inner(owner_user_id))")
           .eq("id", data.task_id)
           .single();
-  
+
         if (campaign?.campaigns?.[0]?.startup_profiles?.[0]?.owner_user_id) {
-          const ownerUserId = campaign.campaigns[0].startup_profiles[0].owner_user_id;
+          const ownerUserId =
+            campaign.campaigns[0].startup_profiles[0].owner_user_id;
           const rewardPoints = data.tasks.reward_points;
-          
+
           // Check if startup has enough points before approving
           const { data: wallet } = await supabase
             .from("wallets")
             .select("points")
             .eq("user_id", ownerUserId)
             .single();
-            
+
           const currentBalance = wallet?.points || 0;
-          
+
           if (currentBalance < rewardPoints) {
-            throw new Error(`Cannot approve submission: Startup has insufficient points. Current balance: ${currentBalance}, Required: ${rewardPoints}`);
+            throw new Error(
+              `Cannot approve submission: Startup has insufficient points. Current balance: ${currentBalance}, Required: ${rewardPoints}`
+            );
           }
-          
+
           await walletsService.debitPoints(
             ownerUserId,
             rewardPoints,
@@ -203,16 +238,18 @@ export class SupabaseSubmissions implements Submissions {
       } catch (walletError) {
         console.error("Failed to debit startup wallet:", walletError);
         // Reject the submission if wallet debit fails
-        throw new Error(`Failed to process reward: ${walletError instanceof Error ? walletError.message : 'Unknown error'}`);
+        throw new Error(
+          `Failed to process reward: ${
+            walletError instanceof Error ? walletError.message : "Unknown error"
+          }`
+        );
       }
-  
+
       // Points will be credited via the event system (SubmissionApproved event)
-      console.log("✅ Submission approved - points will be credited via event system");
-    }
-  
-  
-      
-    else {
+      console.log(
+        "✅ Submission approved - points will be credited via event system"
+      );
+    } else {
       await eventEmitter.emit({
         type: "SubmissionRejected",
         timestamp: new Date(),
@@ -300,7 +337,6 @@ export class SupabaseSubmissions implements Submissions {
 
     if (error) throw new Error(error.message);
 
-
     return data.map((item) => ({
       id: item.id,
       taskId: item.task_id,
@@ -344,7 +380,9 @@ export class SupabaseSubmissions implements Submissions {
     };
   }
 
-  async getCollectedEmailsForCampaign(campaignId: string): Promise<CampaignEmailCollection[]> {
+  async getCollectedEmailsForCampaign(
+    campaignId: string
+  ): Promise<CampaignEmailCollection[]> {
     const { data, error } = await supabase
       .from("campaign_email_collections")
       .select("*")
@@ -353,7 +391,7 @@ export class SupabaseSubmissions implements Submissions {
 
     if (error) throw new Error(error.message);
 
-    return data.map(item => ({
+    return data.map((item) => ({
       id: item.id,
       campaignId: item.campaign_id,
       userId: item.user_id,

@@ -8,6 +8,7 @@ import {
 	CardContent,
 	CardHeader,
 	ReferralCard,
+	useNotificationContext,
 } from '@rocketo/ui';
 import {
 	ArrowLeft,
@@ -28,6 +29,7 @@ import { useAuth } from '../../contexts/AuthContext';
 export function ReferralPage() {
 	const { user } = useAuth();
 	const navigate = useNavigate();
+	const { showError } = useNotificationContext();
 	const [referralStats, setReferralStats] = useState<ReferralStats | null>(
 		null
 	);
@@ -338,6 +340,7 @@ export function ReferralPage() {
 											totalPointsEarned: referralStats.totalPointsEarned,
 										}}
 										onRefresh={loadReferralData}
+										onError={showError}
 									/>
 								) : (
 									<Card className='bg-gradient-to-br from-purple-900/20 to-blue-900/20 border-purple-500/30'>

@@ -2,7 +2,13 @@
 
 import { campaignsService, profilesService } from "@rocketo/data";
 import type { AvailableQuest, CampaignEligibility } from "@rocketo/domain";
-import { Button, Input, QuestRequirementStep, Textarea } from "@rocketo/ui";
+import {
+  Button,
+  Input,
+  QuestRequirementStep,
+  Textarea,
+  useNotificationContext,
+} from "@rocketo/ui";
 import {
   ArrowLeft,
   CheckCircle,
@@ -124,11 +130,11 @@ const questTemplates = [
 
 // Helper function to properly format URLs
 const formatUrl = (url: string): string => {
-  if (!url) return '';
-  
+  if (!url) return "";
+
   // Remove any existing protocol and www
-  let cleanUrl = url.replace(/^https?:\/\//, '').replace(/^www\./, '');
-  
+  let cleanUrl = url.replace(/^https?:\/\//, "").replace(/^www\./, "");
+
   // Add https:// and www. if not already present
   return `https://www.${cleanUrl}`;
 };
@@ -138,6 +144,7 @@ export function CreateCampaignPage() {
 
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { showSuccess, showError, showWarning } = useNotificationContext();
   const [loading, setLoading] = useState(false);
   const [questEligibility, setQuestEligibility] =
     useState<CampaignEligibility | null>(null);
@@ -182,11 +189,14 @@ export function CreateCampaignPage() {
       console.log("🔍 User ID being used for startup lookup:", user.id);
       console.log("🔍 User ID type:", typeof user.id);
       console.log("🔍 User ID length:", user.id?.length);
-      
+
       const startupProfile = await profilesService.getStartupByOwner(user.id);
       if (!startupProfile) {
         console.log("❌ No startup profile found, redirecting to create one");
-        alert("You need to create a startup profile first before creating quests. Redirecting...");
+        showError(
+          "Profile Required",
+          "You need to create a startup profile first before creating quests. Redirecting..."
+        );
         navigate("/startup/create");
         return;
       }
@@ -260,47 +270,57 @@ export function CreateCampaignPage() {
       }
     };
 
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('focus', handleFocus);
-    
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", handleFocus);
+
     return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", handleFocus);
     };
   }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !questData.title.trim()) {
-      alert("Please enter a quest title");
+      showError("Validation Error", "Please enter a quest title");
       return;
     }
 
     if (questData.rewardType === "custom" || questData.rewardType === "both") {
       if (!questData.customRewardTitle.trim()) {
-        alert("Please enter a custom reward title");
+        showError("Validation Error", "Please enter a custom reward title");
         return;
       }
       if (!questData.customRewardDescription.trim()) {
-        alert("Please enter a custom reward description");
+        showError(
+          "Validation Error",
+          "Please enter a custom reward description"
+        );
         return;
       }
     }
 
     if (questData.rewardType === "points" || questData.rewardType === "both") {
       if (questData.rewardAmount < 1) {
-        alert("Please enter a valid reward amount (minimum 1 point)");
+        showError(
+          "Validation Error",
+          "Please enter a valid reward amount (minimum 1 point)"
+        );
         return;
       }
 
       if (questData.maxParticipants < 1) {
-        alert("Please enter a valid number of participants (minimum 1)");
+        showError(
+          "Validation Error",
+          "Please enter a valid number of participants (minimum 1)"
+        );
         return;
       }
 
       // BETA LIMIT: Maximum 500 points per quest
       if (questData.rewardAmount > 500) {
-        alert(
+        showWarning(
+          "Beta Limit",
           `Beta limit exceeded: Maximum 500 points per quest during the beta period. You entered ${questData.rewardAmount} points.`
         );
         return;
@@ -309,8 +329,59 @@ export function CreateCampaignPage() {
       // Check trial limit for total budget
       const totalBudget = questData.rewardAmount * questData.maxParticipants;
       if (totalBudget > 500) {
-        alert(
+        showWarning(
+          "Budget Limit",
           `Total budget (${totalBudget.toLocaleString()} points) exceeds trial limit of 500 points. Please reduce the points per person or max participants.`
+        );
+        return;
+      }
+    }
+
+    if (questData.rewardType === "cash") {
+      if (questData.cashAmount < 0.01) {
+        showError(
+          "Validation Error",
+          "Please enter a valid cash amount (minimum $0.01)"
+        );
+        return;
+      }
+
+      if (questData.maxParticipants < 1) {
+        showError(
+          "Validation Error",
+          "Please enter a valid number of participants (minimum 1)"
+        );
+        return;
+      }
+
+      // Check for reasonable cash limits
+      if (questData.cashAmount > 1000) {
+        showWarning(
+          "Cash Limit",
+          `Cash amount per person is quite high: $${questData.cashAmount}. Please ensure this is intentional.`
+        );
+        return;
+      }
+
+      const totalCashBudget = questData.cashAmount * questData.maxParticipants;
+      const totalWithFee = totalCashBudget * 1.06; // Include 6% platform fee
+
+      if (totalCashBudget > 10000) {
+        showWarning(
+          "Budget Limit",
+          `Total cash budget ($${totalCashBudget.toFixed(
+            2
+          )}) is quite high. Please ensure this is intentional.`
+        );
+        return;
+      }
+
+      if (totalWithFee > 15000) {
+        showWarning(
+          "Total Cost Limit",
+          `Total cost including platform fee ($${totalWithFee.toFixed(
+            2
+          )}) is quite high. Please ensure this is intentional.`
         );
         return;
       }
@@ -322,52 +393,75 @@ export function CreateCampaignPage() {
       console.log("🔍 Looking for startup profile for user ID:", user.id);
       console.log("🔍 User ID type:", typeof user.id);
       console.log("🔍 User ID length:", user.id?.length);
-      
+
       const startupProfile = await profilesService.getStartupByOwner(user.id);
       console.log("📋 Startup profile result:", startupProfile);
 
       if (!startupProfile) {
         console.log("❌ No startup profile found for user:", user.id);
-        alert("Please create your startup profile first. You need a startup profile to create quests. Redirecting to profile creation...");
+        showError(
+          "Profile Required",
+          "Please create your startup profile first. You need a startup profile to create quests. Redirecting to profile creation..."
+        );
         navigate("/startup/create");
         return;
       }
 
       // BETA LIMIT: Check if user has already created a quest (1 quest limit)
       console.log("🔍 Checking beta limits for startup:", startupProfile.id);
-      const existingCampaigns = await campaignsService.listByStartup(startupProfile.id);
+      const existingCampaigns = await campaignsService.listByStartup(
+        startupProfile.id
+      );
       console.log("📊 Existing campaigns:", existingCampaigns);
 
       if (existingCampaigns && existingCampaigns.length >= 1) {
-        console.log("❌ Beta limit reached: User already has", existingCampaigns.length, "quest(s)");
-        alert("Beta limit reached: You can only create 1 quest during the beta period. Please wait for the full launch to create more quests.");
+        console.log(
+          "❌ Beta limit reached: User already has",
+          existingCampaigns.length,
+          "quest(s)"
+        );
+        showWarning(
+          "Beta Limit",
+          "Beta limit reached: You can only create 1 quest during the beta period. Please wait for the full launch to create more quests."
+        );
         setLoading(false);
         return;
       }
 
       // BETA LIMIT: Check total points used across all quests (500 points total limit)
-      const totalPointsUsed = existingCampaigns?.reduce((sum, campaign) => sum + (campaign.budgetPoints || 0), 0) || 0;
+      const totalPointsUsed =
+        existingCampaigns?.reduce(
+          (sum, campaign) => sum + (campaign.budgetPoints || 0),
+          0
+        ) || 0;
       const newQuestPoints = questData.rewardAmount;
       const totalPointsAfterNewQuest = totalPointsUsed + newQuestPoints;
 
-      console.log("📊 Points check:", { 
-        totalPointsUsed, 
-        newQuestPoints, 
-        totalPointsAfterNewQuest, 
-        limit: 500 
+      console.log("📊 Points check:", {
+        totalPointsUsed,
+        newQuestPoints,
+        totalPointsAfterNewQuest,
+        limit: 500,
       });
 
       if (totalPointsAfterNewQuest > 500) {
-        console.log("❌ Beta limit exceeded: Total points would be", totalPointsAfterNewQuest, "exceeding 500 point limit");
-        alert(`Beta limit exceeded: You have already used ${totalPointsUsed} points. Adding ${newQuestPoints} more would exceed the 500 point limit. Please reduce the reward amount or wait for the full launch.`);
+        console.log(
+          "❌ Beta limit exceeded: Total points would be",
+          totalPointsAfterNewQuest,
+          "exceeding 500 point limit"
+        );
+        showWarning(
+          "Beta Limit",
+          `Beta limit exceeded: You have already used ${totalPointsUsed} points. Adding ${newQuestPoints} more would exceed the 500 point limit. Please reduce the reward amount or wait for the full launch.`
+        );
         setLoading(false);
         return;
       }
 
-      console.log("✅ Beta limits check passed:", { 
-        questCount: existingCampaigns?.length || 0, 
-        totalPointsUsed, 
-        newQuestPoints 
+      console.log("✅ Beta limits check passed:", {
+        questCount: existingCampaigns?.length || 0,
+        totalPointsUsed,
+        newQuestPoints,
       });
 
       console.log("✅ Startup profile found:", startupProfile);
@@ -378,58 +472,91 @@ export function CreateCampaignPage() {
       // Generate enhanced quest description with template-specific details
       const enhancedDescription = generateQuestDescription();
 
-      // Create a campaign container for this quest
-      const campaign = await campaignsService.createCampaign({
-        startupId: startupProfile.id,
-        title: questData.title,
-        summary: enhancedDescription,
-        detailsMd: `${enhancedDescription}\n\n**Reward:** ${questData.rewardAmount} points per person\n**Distribution:** First Come First Serve\n**Max Participants:** ${questData.maxParticipants}`,
-        budgetPoints: questData.rewardAmount, // Use individual reward amount, not total budget
-        customRewardTitle: questData.customRewardTitle || undefined,
-        customRewardDescription: questData.customRewardDescription || undefined,
-        collectEmails: questData.collectEmail || false,
-        emailCollectionPurpose: questData.collectEmail
-          ? "Deliver custom reward to participants"
-          : undefined,
-      });
+      // Handle different reward types
+      if (questData.rewardType === "cash") {
+        // For cash quests, redirect directly to payment page without creating campaign
+        console.log("💰 Cash quest detected - redirecting to payment page");
 
-      // Create the quest task
-      await campaignsService.createTask(campaign.id, {
-        title: questData.title,
-        type: "custom",
-        instructionsMd: enhancedDescription,
-        rewardPoints: questData.rewardAmount,
-        maxCompletions: questData.maxParticipants,
-        requiresProof: questData.verification !== "simple",
-        proofType:
-          questData.verification === "simple" ? "text" : questData.verification,
-        orderIndex: 0,
-      });
+        // Store quest data in sessionStorage for the payment page
+        const questDataForPayment = {
+          ...questData,
+          startupId: startupProfile.id,
+          enhancedDescription,
+        };
+        sessionStorage.setItem(
+          "pendingCashQuest",
+          JSON.stringify(questDataForPayment)
+        );
 
-      // Auto-publish the quest
-      await campaignsService.publishCampaign(campaign.id);
+        showSuccess(
+          "Redirecting to Payment",
+          `🎉 Quest "${questData.title}" ready! Complete payment to activate it.`
+        );
+        navigate(`/startup/quest-payment`);
+      } else {
+        // For points quests, create campaign and auto-publish immediately
+        const campaign = await campaignsService.createCampaign({
+          startupId: startupProfile.id,
+          title: questData.title,
+          summary: enhancedDescription,
+          detailsMd: `${enhancedDescription}\n\n**Reward:** ${questData.rewardAmount} points per person\n**Distribution:** First Come First Serve\n**Max Participants:** ${questData.maxParticipants}`,
+          budgetPoints: questData.rewardAmount,
+          customRewardTitle: questData.customRewardTitle || undefined,
+          customRewardDescription:
+            questData.customRewardDescription || undefined,
+          collectEmails: questData.collectEmail || false,
+          emailCollectionPurpose: questData.collectEmail
+            ? "Deliver custom reward to participants"
+            : undefined,
+        });
 
-      alert(
-        `🎉 Quest "${questData.title}" created and published successfully!`
-      );
-      navigate("/startup");
+        // Create the quest task
+        await campaignsService.createTask(campaign.id, {
+          title: questData.title,
+          type: "custom",
+          instructionsMd: enhancedDescription,
+          rewardPoints: questData.rewardAmount,
+          maxCompletions: questData.maxParticipants,
+          requiresProof: questData.verification !== "simple",
+          proofType:
+            questData.verification === "simple"
+              ? "text"
+              : questData.verification,
+          orderIndex: 0,
+        });
+
+        // Auto-publish points quests immediately
+        await campaignsService.publishCampaign(campaign.id);
+
+        showSuccess(
+          "Quest Created",
+          `🎉 Quest "${questData.title}" created and published successfully! Participants will earn ${questData.rewardAmount} points each.`
+        );
+        navigate("/startup");
+      }
     } catch (error: any) {
       console.error("❌ Failed to create quest:", error);
-      
+
       // Provide more specific error messages
       let errorMessage = "Failed to create quest";
-      
-      if (error.message?.includes("Startup with ID") && error.message?.includes("not found")) {
-        errorMessage = "Your startup profile was not found. Please create your startup profile first and try again.";
+
+      if (
+        error.message?.includes("Startup with ID") &&
+        error.message?.includes("not found")
+      ) {
+        errorMessage =
+          "Your startup profile was not found. Please create your startup profile first and try again.";
       } else if (error.message?.includes("Insufficient points")) {
-        errorMessage = "You don't have enough points to create this quest. Please check your wallet balance.";
+        errorMessage =
+          "You don't have enough points to create this quest. Please check your wallet balance.";
       } else if (error.message?.includes("Campaign creation failed")) {
-        errorMessage = "Failed to create the quest. Please try again or contact support if the issue persists.";
+        errorMessage =
+          "Failed to create the quest. Please try again or contact support if the issue persists.";
       } else if (error.message) {
         errorMessage = error.message;
       }
-      
-      alert(errorMessage);
+
+      showError("Creation Failed", errorMessage);
     } finally {
       setLoading(false);
     }
@@ -473,7 +600,9 @@ export function CreateCampaignPage() {
         switch (questData.selectedTemplate) {
           case 1: // Sign up
             if (questData.productUrl) {
-              description += `\n\n**🔗 Sign up for our product:**\n[Click here to sign up](${formatUrl(questData.productUrl)})\n\n**Steps:**\n1. Click the link above\n2. Create an account\n3. Complete the onboarding process\n4. Return here and click "Start Task" to claim your reward!`;
+              description += `\n\n**🔗 Sign up for our product:**\n[Click here to sign up](${formatUrl(
+                questData.productUrl
+              )})\n\n**Steps:**\n1. Click the link above\n2. Create an account\n3. Complete the onboarding process\n4. Return here and click "Start Task" to claim your reward!`;
             }
             break;
           case 2: // Follow Twitter
@@ -496,7 +625,9 @@ export function CreateCampaignPage() {
             break;
           case 4: // Write review
             if (questData.productUrl) {
-              description += `\n\n**⭐ Try our product and write a review:**\n[Click here to visit our product](${formatUrl(questData.productUrl)})\n\n**Steps:**\n1. Click the link above\n2. Try our product\n3. Write an honest review\n4. Share the review link when you submit your task`;
+              description += `\n\n**⭐ Try our product and write a review:**\n[Click here to visit our product](${formatUrl(
+                questData.productUrl
+              )})\n\n**Steps:**\n1. Click the link above\n2. Try our product\n3. Write an honest review\n4. Share the review link when you submit your task`;
             }
             break;
           case 5: // Share on social
@@ -510,12 +641,16 @@ export function CreateCampaignPage() {
             break;
           case 6: // Visit website
             if (questData.productUrl) {
-              description += `\n\n**🌐 Visit our website:**\n[Click here to visit our website](${formatUrl(questData.productUrl)})\n\n**Steps:**\n1. Click the link above\n2. Explore our website and content\n3. Return here and click "Start Task" to claim your reward!`;
+              description += `\n\n**🌐 Visit our website:**\n[Click here to visit our website](${formatUrl(
+                questData.productUrl
+              )})\n\n**Steps:**\n1. Click the link above\n2. Explore our website and content\n3. Return here and click "Start Task" to claim your reward!`;
             }
             break;
           case 7: // Subscribe to newsletter
             if (questData.newsletterUrl) {
-              description += `\n\n**📧 Subscribe to our newsletter:**\n[Click here to subscribe](${formatUrl(questData.newsletterUrl)})\n\n**Steps:**\n1. Click the link above\n2. Enter your email address\n3. Confirm your subscription\n4. Return here and click "Start Task" to claim your reward!`;
+              description += `\n\n**📧 Subscribe to our newsletter:**\n[Click here to subscribe](${formatUrl(
+                questData.newsletterUrl
+              )})\n\n**Steps:**\n1. Click the link above\n2. Enter your email address\n3. Confirm your subscription\n4. Return here and click "Start Task" to claim your reward!`;
             }
             break;
           case 8: // Custom
@@ -813,7 +948,10 @@ export function CreateCampaignPage() {
                   {template.description}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="px-2 py-1 text-xs rounded" style={{ backgroundColor: "#83EFAA", color: "#27272a" }}>
+                  <span
+                    className="px-2 py-1 text-xs rounded"
+                    style={{ backgroundColor: "#83EFAA", color: "#27272a" }}
+                  >
                     {template.rewardAmount} points
                   </span>
                   <span className="text-xs text-gray-500">
@@ -907,17 +1045,26 @@ export function CreateCampaignPage() {
           <form onSubmit={handleSubmit}>
             <div className="space-y-6 sm:space-y-8">
               {/* Beta Limits Status */}
-              <div className="p-4 rounded-lg border" style={{
-                backgroundColor: "rgba(131, 239, 170, 0.05)",
-                borderColor: "rgba(131, 239, 170, 0.2)",
-              }}>
+              <div
+                className="p-4 rounded-lg border"
+                style={{
+                  backgroundColor: "rgba(131, 239, 170, 0.05)",
+                  borderColor: "rgba(131, 239, 170, 0.2)",
+                }}
+              >
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: "#83EFAA" }}></div>
-                  <h3 className="font-semibold text-white text-sm">Beta Limits Status</h3>
+                  <div
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: "#83EFAA" }}
+                  ></div>
+                  <h3 className="font-semibold text-white text-sm">
+                    Beta Limits Status
+                  </h3>
                 </div>
                 <div className="text-xs text-gray-300">
                   <p>• Maximum 1 quest per user during beta</p>
                   <p>• Maximum 500 points total across all quests</p>
+                  <p>• Cash rewards include 6% platform fee</p>
                   <p>• These limits will be removed after the beta period</p>
                 </div>
               </div>
@@ -985,7 +1132,8 @@ export function CreateCampaignPage() {
                         />
                       </div>
                       <p className="mt-1 text-xs text-gray-400">
-                        💡 Enter just the domain (e.g., example.com). We'll add https://www. automatically
+                        💡 Enter just the domain (e.g., example.com). We'll add
+                        https://www. automatically
                       </p>
                     </div>
                   )}
@@ -1015,7 +1163,8 @@ export function CreateCampaignPage() {
                         />
                       </div>
                       <p className="mt-1 text-xs text-gray-400">
-                        💡 Enter just the domain (e.g., example.com). We'll add https://www. automatically
+                        💡 Enter just the domain (e.g., example.com). We'll add
+                        https://www. automatically
                       </p>
                     </div>
                   )}
@@ -1098,7 +1247,8 @@ export function CreateCampaignPage() {
                         />
                       </div>
                       <p className="mt-1 text-xs text-gray-400">
-                        💡 Enter just the domain (e.g., example.com). We'll add https://www. automatically
+                        💡 Enter just the domain (e.g., example.com). We'll add
+                        https://www. automatically
                       </p>
                     </div>
                   )}
@@ -1136,7 +1286,9 @@ export function CreateCampaignPage() {
                     💰 Reward Configuration
                   </h3>
                   <div className="px-2 sm:px-3 py-1 text-xs text-gray-400 border rounded-full bg-blue-900/30 border-blue-500/30 self-start sm:self-auto">
-                    🎯 Trial Limit: 500 points
+                    {questData.rewardType === "cash"
+                      ? "💵 Real Money Rewards"
+                      : "🎯 Trial Limit: 500 points"}
                   </div>
                 </div>
 
@@ -1158,11 +1310,15 @@ export function CreateCampaignPage() {
                           ? "border-gray-600 bg-gray-700 text-gray-300"
                           : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                       }`}
-                      style={questData.rewardType === "points" ? {
-                        borderColor: "rgba(0, 255, 136, 0.5)",
-                        backgroundColor: "rgba(0, 255, 136, 0.1)",
-                        color: "#83EFAA"
-                      } : {}}
+                      style={
+                        questData.rewardType === "points"
+                          ? {
+                              borderColor: "rgba(0, 255, 136, 0.5)",
+                              backgroundColor: "rgba(0, 255, 136, 0.1)",
+                              color: "#83EFAA",
+                            }
+                          : {}
+                      }
                     >
                       <div className="mb-1 sm:mb-2 text-xl sm:text-2xl">🎯</div>
                       <div className="text-sm sm:text-base font-medium">
@@ -1213,14 +1369,21 @@ export function CreateCampaignPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        /* updateQuestData('rewardType', 'cash') */
+                        updateQuestData("rewardType", "cash");
+                        updateQuestData("enablePoints", false);
+                        updateQuestData("enableCustomReward", false);
                       }}
-                      className="p-4 rounded-lg border text-center transition-all border-gray-600 bg-gray-700/50 text-gray-500 cursor-not-allowed touch-manipulation min-h-[80px]"
-                      disabled
+                      className={`p-4 rounded-lg border text-center transition-all touch-manipulation min-h-[80px] ${
+                        questData.rewardType === "cash"
+                          ? "border-yellow-500 bg-yellow-900/20 text-yellow-300"
+                          : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
+                      }`}
                     >
                       <div className="mb-2 text-2xl">💵</div>
-                      <div className="text-base font-medium">Cash</div>
-                      <div className="text-xs text-yellow-400">Coming Soon</div>
+                      <div className="text-base font-medium">Cash Only</div>
+                      <div className="text-xs text-gray-400">
+                        Real money rewards
+                      </div>
                     </button>
                   </div>
                 </div>
@@ -1251,6 +1414,61 @@ export function CreateCampaignPage() {
                       <div className="mt-1 text-xs text-gray-400">
                         💡 This is how many points each person gets when they
                         complete your quest
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block mb-2 text-sm font-medium text-gray-300">
+                        Max Participants
+                      </label>
+                      <Input
+                        type="number"
+                        value={questData.maxParticipants}
+                        onChange={(e) =>
+                          updateQuestData(
+                            "maxParticipants",
+                            parseInt(e.target.value) || 1
+                          )
+                        }
+                        min="1"
+                        max="1000"
+                        className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                      />
+                      <div className="mt-1 text-xs text-gray-400">
+                        💡 Maximum number of people who can complete your quest
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Cash Configuration */}
+                {questData.rewardType === "cash" && (
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label className="block mb-2 text-sm font-medium text-gray-300">
+                        Cash Amount per Person ($)
+                      </label>
+                      <Input
+                        type="number"
+                        value={questData.cashAmount}
+                        onChange={(e) =>
+                          updateQuestData(
+                            "cashAmount",
+                            parseFloat(e.target.value) || 0
+                          )
+                        }
+                        min="0.01"
+                        max="1000"
+                        step="0.01"
+                        className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                        inputMode="decimal"
+                        pattern="[0-9]*\.?[0-9]*"
+                      />
+                      <div className="mt-1 text-xs text-gray-400">
+                        💡 This is how much cash each person gets when they
+                        complete your quest. Platform fee (6%) will be added to
+                        your total cost.
                       </div>
                     </div>
                     <div>
@@ -1428,6 +1646,108 @@ export function CreateCampaignPage() {
                   </div>
                 )}
 
+                {/* Cash Budget Display */}
+                {questData.rewardType === "cash" && (
+                  <div className="border rounded-lg p-4 mb-4 bg-yellow-900/20 border-yellow-500/30">
+                    <div className="text-sm text-yellow-200">
+                      <div className="mb-3">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-lg">💵</span>
+                          <span className="font-semibold">
+                            Cash Quest Budget Breakdown
+                          </span>
+                        </div>
+                        <div className="mb-2 text-xs text-gray-300">
+                          Each participant earns{" "}
+                          <strong>${questData.cashAmount}</strong> when they
+                          complete your quest
+                        </div>
+                      </div>
+
+                      {/* Budget Calculation */}
+                      <div className="space-y-2 mb-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span>Reward per participant:</span>
+                          <span>${questData.cashAmount}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span>Max participants:</span>
+                          <span>{questData.maxParticipants}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs border-t border-gray-600 pt-1">
+                          <span>Subtotal rewards:</span>
+                          <span>
+                            $
+                            {(
+                              questData.cashAmount * questData.maxParticipants
+                            ).toFixed(2)}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-orange-300">
+                          <span>Platform fee (6%):</span>
+                          <span>
+                            $
+                            {(
+                              questData.cashAmount *
+                              questData.maxParticipants *
+                              0.06
+                            ).toFixed(2)}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs font-semibold border-t border-gray-600 pt-1 text-yellow-300">
+                          <span>Total you pay:</span>
+                          <span>
+                            $
+                            {(
+                              questData.cashAmount *
+                              questData.maxParticipants *
+                              1.06
+                            ).toFixed(2)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="w-full h-2 bg-gray-700 rounded-full">
+                        <div
+                          className="h-2 rounded-full transition-all duration-300 bg-yellow-500"
+                          style={{
+                            width: "100%",
+                          }}
+                        ></div>
+                      </div>
+
+                      <div className="flex items-center mt-2 text-xs text-yellow-300">
+                        💰{" "}
+                        <span className="ml-1">
+                          Participants receive: $
+                          {(
+                            questData.cashAmount * questData.maxParticipants
+                          ).toFixed(2)}{" "}
+                          | Platform fee: $
+                          {(
+                            questData.cashAmount *
+                            questData.maxParticipants *
+                            0.06
+                          ).toFixed(2)}
+                        </span>
+                      </div>
+
+                      <div className="p-2 mt-2 text-xs text-gray-400 border border-gray-600 rounded bg-gray-800/50">
+                        💡 <strong>How it works:</strong> You pay $
+                        {(
+                          questData.cashAmount *
+                          questData.maxParticipants *
+                          1.06
+                        ).toFixed(2)}{" "}
+                        total (including 6% platform fee). Each person who
+                        completes your quest gets ${questData.cashAmount}. Once{" "}
+                        {questData.maxParticipants} people complete it, your
+                        quest is full.
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {questData.rewardType === "custom" && (
                   <div className="p-3 mb-4 border rounded-lg bg-purple-900/20 border-purple-500/30">
                     <div className="text-sm text-purple-200">
@@ -1583,11 +1903,15 @@ export function CreateCampaignPage() {
                         ? "border-gray-600 bg-gray-700 text-gray-300"
                         : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                     }`}
-                    style={questData.verification === "simple" ? {
-                      borderColor: "rgba(0, 255, 136, 0.5)",
-                      backgroundColor: "rgba(0, 255, 136, 0.1)",
-                      color: "#83EFAA"
-                    } : {}}
+                    style={
+                      questData.verification === "simple"
+                        ? {
+                            borderColor: "rgba(0, 255, 136, 0.5)",
+                            backgroundColor: "rgba(0, 255, 136, 0.1)",
+                            color: "#83EFAA",
+                          }
+                        : {}
+                    }
                   >
                     <div className="mb-2 text-xl">🤝</div>
                     <div className="font-medium">Simple Yes/No</div>
@@ -1606,11 +1930,15 @@ export function CreateCampaignPage() {
                         ? "border-gray-600 bg-gray-700 text-gray-300"
                         : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                     }`}
-                    style={questData.verification === "link" ? {
-                      borderColor: "rgba(0, 255, 136, 0.5)",
-                      backgroundColor: "rgba(0, 255, 136, 0.1)",
-                      color: "#83EFAA"
-                    } : {}}
+                    style={
+                      questData.verification === "link"
+                        ? {
+                            borderColor: "rgba(0, 255, 136, 0.5)",
+                            backgroundColor: "rgba(0, 255, 136, 0.1)",
+                            color: "#83EFAA",
+                          }
+                        : {}
+                    }
                   >
                     <div className="mb-2 text-xl">🔗</div>
                     <div className="font-medium">Link Proof</div>
@@ -1631,11 +1959,15 @@ export function CreateCampaignPage() {
                         ? "border-gray-600 bg-gray-700 text-gray-300"
                         : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                     }`}
-                    style={questData.verification === "screenshot" ? {
-                      borderColor: "rgba(0, 255, 136, 0.5)",
-                      backgroundColor: "rgba(0, 255, 136, 0.1)",
-                      color: "#83EFAA"
-                    } : {}}
+                    style={
+                      questData.verification === "screenshot"
+                        ? {
+                            borderColor: "rgba(0, 255, 136, 0.5)",
+                            backgroundColor: "rgba(0, 255, 136, 0.1)",
+                            color: "#83EFAA",
+                          }
+                        : {}
+                    }
                   >
                     <div className="mb-2 text-xl">📸</div>
                     <div className="font-medium">Screenshot</div>
@@ -1654,11 +1986,15 @@ export function CreateCampaignPage() {
                         ? "border-gray-600 bg-gray-700 text-gray-300"
                         : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                     }`}
-                    style={questData.verification === "text" ? {
-                      borderColor: "rgba(0, 255, 136, 0.5)",
-                      backgroundColor: "rgba(0, 255, 136, 0.1)",
-                      color: "#83EFAA"
-                    } : {}}
+                    style={
+                      questData.verification === "text"
+                        ? {
+                            borderColor: "rgba(0, 255, 136, 0.5)",
+                            backgroundColor: "rgba(0, 255, 136, 0.1)",
+                            color: "#83EFAA",
+                          }
+                        : {}
+                    }
                   >
                     <div className="mb-2 text-xl">📝</div>
                     <div className="font-medium">Text Response</div>
@@ -1684,8 +2020,23 @@ export function CreateCampaignPage() {
                         {questData.title}
                       </h4>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-1 text-xs font-medium rounded" style={{ backgroundColor: "#83EFAA", color: "#27272a" }}>
-                          {questData.rewardAmount} points
+                        <span
+                          className="px-2 py-1 text-xs font-medium rounded"
+                          style={
+                            questData.rewardType === "cash"
+                              ? {
+                                  backgroundColor: "#FCD34D",
+                                  color: "#27272a",
+                                }
+                              : {
+                                  backgroundColor: "#83EFAA",
+                                  color: "#27272a",
+                                }
+                          }
+                        >
+                          {questData.rewardType === "cash"
+                            ? `$${questData.cashAmount}`
+                            : `${questData.rewardAmount} points`}
                         </span>
                       </div>
                     </div>

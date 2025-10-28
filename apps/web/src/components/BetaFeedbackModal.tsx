@@ -1,5 +1,5 @@
 import { betaFeedbackService, useAnalytics } from "@rocketo/data";
-import { Button, Input, Textarea } from "@rocketo/ui";
+import { Button, Input, Textarea, useNotificationContext } from "@rocketo/ui";
 import { MessageSquare, Star, X } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
@@ -16,6 +16,7 @@ export function BetaFeedbackModal({
   context = "general",
 }: BetaFeedbackModalProps) {
   const { user } = useAuth();
+  const { showError } = useNotificationContext();
   const [feedback, setFeedback] = useState("");
   const [email, setEmail] = useState("");
   const [feedbackType, setFeedbackType] = useState<
@@ -90,7 +91,10 @@ export function BetaFeedbackModal({
       }, 2000);
     } catch (error) {
       console.error("Failed to submit feedback:", error);
-      alert("Failed to submit feedback. Please try again.");
+      showError(
+        "Submission Failed",
+        "Failed to submit feedback. Please try again."
+      );
     } finally {
       setIsSubmitting(false);
     }

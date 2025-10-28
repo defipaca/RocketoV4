@@ -3,7 +3,13 @@ import {
   metricsService,
   submissionsService,
 } from "@rocketo/data";
-import { Button, Card, CardContent, CardHeader } from "@rocketo/ui";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  useNotificationContext,
+} from "@rocketo/ui";
 import {
   Activity,
   Award,
@@ -29,6 +35,7 @@ interface AdminStats {
 }
 
 export function AdminDataDashboard() {
+  const { showInfo } = useNotificationContext();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedTimeRange, setSelectedTimeRange] = useState<
@@ -132,7 +139,10 @@ export function AdminDataDashboard() {
   const exportData = async (dataType: string) => {
     try {
       // TODO: Implement data export functionality
-      alert(`Exporting ${dataType} data... (Feature coming soon)`);
+      showInfo(
+        "Export Feature",
+        `Exporting ${dataType} data... (Feature coming soon)`
+      );
     } catch (error) {
       console.error("Export failed:", error);
     }

@@ -2,7 +2,7 @@
 
 import { campaignsService } from "@rocketo/data";
 import type { Campaign } from "@rocketo/domain";
-import { Card, CardContent, Input, Textarea } from "@rocketo/ui";
+import { Card, CardContent, Input, Textarea, useNotificationContext } from "@rocketo/ui";
 import {
   ArrowLeft,
   CheckCircle,
@@ -34,6 +34,7 @@ export function EditCampaignPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { showSuccess, showError } = useNotificationContext();
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -132,17 +133,17 @@ export function EditCampaignPage() {
 
     // Validate form data
     if (!title.trim()) {
-      alert("Please enter a campaign title.");
+      showError('Validation Error', "Please enter a campaign title.");
       return;
     }
 
     if (!summary.trim()) {
-      alert("Please enter a campaign summary.");
+      showError('Validation Error', "Please enter a campaign summary.");
       return;
     }
 
     if (budgetPoints < 100 || budgetPoints > 5000) {
-      alert("Budget must be between 100 and 5000 points.");
+      showError('Validation Error', "Budget must be between 100 and 5000 points.");
       return;
     }
 
@@ -150,19 +151,19 @@ export function EditCampaignPage() {
     for (let i = 0; i < taskForms.length; i++) {
       const task = taskForms[i];
       if (!task.title.trim()) {
-        alert(`Please enter a title for Task ${i + 1}.`);
+        showError('Validation Error', `Please enter a title for Task ${i + 1}.`);
         return;
       }
       if (!task.instructionsMd.trim()) {
-        alert(`Please enter instructions for Task ${i + 1}.`);
+        showError('Validation Error', `Please enter instructions for Task ${i + 1}.`);
         return;
       }
       if (task.rewardPoints < 10 || task.rewardPoints > 500) {
-        alert(`Task ${i + 1} reward points must be between 10 and 500.`);
+        showError('Validation Error', `Task ${i + 1} reward points must be between 10 and 500.`);
         return;
       }
       if (task.maxCompletions < 1) {
-        alert(`Task ${i + 1} max completions must be at least 1.`);
+        showError('Validation Error', `Task ${i + 1} max completions must be at least 1.`);
         return;
       }
     }
@@ -173,9 +174,7 @@ export function EditCampaignPage() {
       0
     );
     if (totalAllocatedPoints > budgetPoints) {
-      alert(
-        `Cannot save: Total task points (${totalAllocatedPoints.toLocaleString()}) exceed your budget (${budgetPoints.toLocaleString()} points). Please reduce task points or increase your budget.`
-      );
+      showError('Budget Exceeded', `Cannot save: Total task points (${totalAllocatedPoints.toLocaleString()}) exceed your budget (${budgetPoints.toLocaleString()} points). Please reduce task points or increase your budget.`);
       return;
     }
 
@@ -235,11 +234,11 @@ export function EditCampaignPage() {
         await campaignsService.deleteTask(task.id);
       }
 
-      alert("Campaign updated successfully!");
+      showSuccess('Campaign Updated', 'Campaign updated successfully!');
       navigate("/startup");
     } catch (error: any) {
       console.error("Failed to update campaign:", error);
-      alert("Failed to update campaign: " + error.message);
+      showError('Update Failed', 'Failed to update campaign: ' + error.message);
     } finally {
       setSaving(false);
     }
@@ -254,9 +253,7 @@ export function EditCampaignPage() {
     const remainingPoints = budgetPoints - totalAllocatedPoints;
 
     if (remainingPoints <= 0) {
-      alert(
-        `Cannot add more tasks. You have ${budgetPoints} points budget and have already allocated ${totalAllocatedPoints} points to existing tasks.`
-      );
+      showError('Budget Limit', `Cannot add more tasks. You have ${budgetPoints} points budget and have already allocated ${totalAllocatedPoints} points to existing tasks.`);
       return;
     }
 
@@ -297,11 +294,11 @@ export function EditCampaignPage() {
     try {
       setSaving(true);
       await campaignsService.deleteCampaign(id);
-      alert("Campaign deleted successfully!");
+      showSuccess('Campaign Deleted', 'Campaign deleted successfully!');
       navigate("/startup");
     } catch (error: any) {
       console.error("Failed to delete campaign:", error);
-      alert("Failed to delete campaign: " + error.message);
+      showError('Delete Failed', 'Failed to delete campaign: ' + error.message);
     } finally {
       setSaving(false);
     }
