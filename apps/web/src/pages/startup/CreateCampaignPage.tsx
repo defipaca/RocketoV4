@@ -170,75 +170,103 @@ export function CreateCampaignPage() {
     enableCustomReward: false,
   });
 
-  // Check quest eligibility on component mount
+  // Check quest eligibility on component mount and when component becomes visible
+  const checkEligibility = async () => {
+    if (!user) return;
+
+    try {
+      setEligibilityLoading(true);
+      console.log("🔍 Checking quest eligibility for user:", user.id);
+
+      // First check if user has a startup profile
+      console.log("🔍 User ID being used for startup lookup:", user.id);
+      console.log("🔍 User ID type:", typeof user.id);
+      console.log("🔍 User ID length:", user.id?.length);
+      
+      const startupProfile = await profilesService.getStartupByOwner(user.id);
+      if (!startupProfile) {
+        console.log("❌ No startup profile found, redirecting to create one");
+        alert("You need to create a startup profile first before creating quests. Redirecting...");
+        navigate("/startup/create");
+        return;
+      }
+
+      console.log("✅ Startup profile found:", startupProfile);
+      console.log("🔍 Startup ID:", startupProfile.id);
+      console.log("🔍 Owner User ID:", startupProfile.ownerUserId);
+
+      const [eligibility, quests] = await Promise.all([
+        campaignsService.validateCampaignCreationEligibility(user.id),
+        campaignsService.getAvailableQuestsForNewUser(user.id),
+      ]);
+
+      console.log("📊 Quest eligibility result:", eligibility);
+      console.log("🎯 Available quests:", quests);
+      console.log("🔍 Quest details:", {
+        questCount: quests.length,
+        eligibility: eligibility.isEligible,
+        completedQuests: eligibility.questCompletion.completedQuestsCount,
+      });
+
+      setQuestEligibility(eligibility);
+      setAvailableQuests(quests);
+
+      // Show quest requirement step if user is not eligible
+      if (!eligibility.isEligible) {
+        setShowQuestRequirement(true);
+      } else {
+        // If user is now eligible, hide quest requirement step
+        setShowQuestRequirement(false);
+      }
+    } catch (error) {
+      console.error("❌ Failed to check quest eligibility:", error);
+      // On error, allow campaign creation (graceful degradation)
+      setQuestEligibility({
+        userId: user.id,
+        userRole: user.role || "unknown",
+        questCompletion: {
+          hasCompletedQuests: false,
+          completedQuestsCount: 0,
+          totalQuestsAttempted: 0,
+          questDetails: [],
+          canCreateCampaigns: true, // Allow on error
+        },
+        isEligible: true,
+        requirementMessage:
+          "Quest eligibility check failed. Proceeding with campaign creation.",
+      });
+    } finally {
+      setEligibilityLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const checkEligibility = async () => {
-      if (!user) return;
+    checkEligibility();
+  }, [user]);
 
-      try {
-        setEligibilityLoading(true);
-        console.log("🔍 Checking quest eligibility for user:", user.id);
-
-        // First check if user has a startup profile
-        console.log("🔍 User ID being used for startup lookup:", user.id);
-        console.log("🔍 User ID type:", typeof user.id);
-        console.log("🔍 User ID length:", user.id?.length);
-        
-        const startupProfile = await profilesService.getStartupByOwner(user.id);
-        if (!startupProfile) {
-          console.log("❌ No startup profile found, redirecting to create one");
-          alert("You need to create a startup profile first before creating quests. Redirecting...");
-          navigate("/startup/create");
-          return;
-        }
-
-        console.log("✅ Startup profile found:", startupProfile);
-        console.log("🔍 Startup ID:", startupProfile.id);
-        console.log("🔍 Owner User ID:", startupProfile.ownerUserId);
-
-        const [eligibility, quests] = await Promise.all([
-          campaignsService.validateCampaignCreationEligibility(user.id),
-          campaignsService.getAvailableQuestsForNewUser(user.id),
-        ]);
-
-        console.log("📊 Quest eligibility result:", eligibility);
-        console.log("🎯 Available quests:", quests);
-        console.log("🔍 Quest details:", {
-          questCount: quests.length,
-          eligibility: eligibility.isEligible,
-          completedQuests: eligibility.questCompletion.completedQuestsCount,
-        });
-
-        setQuestEligibility(eligibility);
-        setAvailableQuests(quests);
-
-        // Show quest requirement step if user is not eligible
-        if (!eligibility.isEligible) {
-          setShowQuestRequirement(true);
-        }
-      } catch (error) {
-        console.error("❌ Failed to check quest eligibility:", error);
-        // On error, allow campaign creation (graceful degradation)
-        setQuestEligibility({
-          userId: user.id,
-          userRole: user.role || "unknown",
-          questCompletion: {
-            hasCompletedQuests: false,
-            completedQuestsCount: 0,
-            totalQuestsAttempted: 0,
-            questDetails: [],
-            canCreateCampaigns: true, // Allow on error
-          },
-          isEligible: true,
-          requirementMessage:
-            "Quest eligibility check failed. Proceeding with campaign creation.",
-        });
-      } finally {
-        setEligibilityLoading(false);
+  // Refresh eligibility when component becomes visible (e.g., user returns from quest completion)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden && user) {
+        console.log("🔄 Page became visible, refreshing quest eligibility...");
+        checkEligibility();
       }
     };
 
-    checkEligibility();
+    const handleFocus = () => {
+      if (user) {
+        console.log("🔄 Window focused, refreshing quest eligibility...");
+        checkEligibility();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleFocus);
+    
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
