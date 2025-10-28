@@ -23,22 +23,23 @@ export function MyRewardsCard({ currentUserId }: MyRewardsCardProps) {
       setLoading(true);
       setError(null);
 
-      // Fetch user's wallet and profile data
+      // Fetch user's wallet data
       const { data: walletData, error: walletError } = await supabase
         .from("wallets")
-        .select(`
-          points,
-          user_profiles!inner(
-            id,
-            user_id,
-            username,
-            avatar_url
-          )
-        `)
+        .select("points")
         .eq("user_id", currentUserId)
         .single();
 
       if (walletError) throw walletError;
+
+      // Fetch user's profile data
+      const { data: profileData, error: profileError } = await supabase
+        .from("user_profiles")
+        .select("id, user_id, username, avatar_url")
+        .eq("user_id", currentUserId)
+        .single();
+
+      if (profileError) throw profileError;
 
       // Fetch quest completion count
       const { data: questCount, error: questCountError } = await supabase
@@ -52,8 +53,8 @@ export function MyRewardsCard({ currentUserId }: MyRewardsCardProps) {
       setRewardsData({
         points: walletData.points,
         questsCompleted: questCount?.length || 0,
-        name: walletData.user_profiles.username || "Anonymous",
-        avatarUrl: walletData.user_profiles.avatar_url,
+        name: profileData?.username || "Anonymous",
+        avatarUrl: profileData?.avatar_url || null,
       });
     } catch (err) {
       console.error("Failed to fetch rewards data:", err);

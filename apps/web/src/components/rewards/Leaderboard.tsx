@@ -29,40 +29,41 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
       // Fetch top 10 users by points
       const { data: topUsers, error: topUsersError } = await supabase
         .from("wallets")
-        .select(`
-          user_id,
-          points,
-          user_profiles!inner(
-            id,
-            user_id,
-            username,
-            avatar_url
-          )
-        `)
+        .select("user_id, points")
         .order("points", { ascending: false })
         .limit(10);
 
       if (topUsersError) throw topUsersError;
 
-      // Fetch current user's rank if not in top 10
+      // Fetch current user's data if not in top 10
       const { data: currentUserData, error: currentUserError } = await supabase
         .from("wallets")
-        .select(`
-          user_id,
-          points,
-          user_profiles!inner(
-            id,
-            user_id,
-            username,
-            avatar_url
-          )
-        `)
+        .select("user_id, points")
         .eq("user_id", currentUserId)
         .single();
 
       if (currentUserError && currentUserError.code !== "PGRST116") {
         throw currentUserError;
       }
+
+      // Fetch user profiles for all users
+      const allUserIds = [
+        ...(topUsers || []).map(user => user.user_id),
+        ...(currentUserData ? [currentUserData.user_id] : [])
+      ];
+
+      const { data: userProfiles, error: profilesError } = await supabase
+        .from("user_profiles")
+        .select("id, user_id, username, avatar_url")
+        .in("user_id", allUserIds);
+
+      if (profilesError) throw profilesError;
+
+      // Create a map for quick lookup
+      const profileMap = (userProfiles || []).reduce((acc, profile) => {
+        acc[profile.user_id] = profile;
+        return acc;
+      }, {} as Record<string, any>);
 
       // Get current user's rank by counting users with more points
       let currentUserRank = null;
@@ -74,10 +75,11 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
 
         if (!rankError) {
           const rank = (rankData?.length || 0) + 1;
+          const userProfile = profileMap[currentUserData.user_id];
           currentUserRank = {
-            id: currentUserData.user_profiles.id,
-            name: currentUserData.user_profiles.username || "Anonymous",
-            avatarUrl: currentUserData.user_profiles.avatar_url,
+            id: userProfile?.id || currentUserData.user_id,
+            name: userProfile?.username || "Anonymous",
+            avatarUrl: userProfile?.avatar_url || null,
             points: currentUserData.points,
             questsCompleted: 0, // We'll calculate this separately
             rank,
@@ -86,18 +88,21 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
       }
 
       // Transform top users data
-      const leaderboardData: LeaderboardEntry[] = (topUsers || []).map((user, index) => ({
-        id: user.user_profiles.id,
-        name: user.user_profiles.username || "Anonymous",
-        avatarUrl: user.user_profiles.avatar_url,
-        points: user.points,
-        questsCompleted: 0, // We'll calculate this separately
-        rank: index + 1,
-      }));
+      const leaderboardData: LeaderboardEntry[] = (topUsers || []).map((user, index) => {
+        const userProfile = profileMap[user.user_id];
+        return {
+          id: userProfile?.id || user.user_id,
+          name: userProfile?.username || "Anonymous",
+          avatarUrl: userProfile?.avatar_url || null,
+          points: user.points,
+          questsCompleted: 0, // We'll calculate this separately
+          rank: index + 1,
+        };
+      });
 
       // Get quest completion counts for all users
       // We need to use the actual user_id (Clerk ID) from the wallets table, not user_profiles.id
-      const allUserIds = [
+      const questUserIds = [
         ...(topUsers || []).map(user => user.user_id),
         ...(currentUserData ? [currentUserData.user_id] : [])
       ];
@@ -105,7 +110,7 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
       const { data: questCounts, error: questCountsError } = await supabase
         .from("submissions")
         .select("user_id")
-        .in("user_id", allUserIds)
+        .in("user_id", questUserIds)
         .eq("status", "approved");
 
       if (!questCountsError && questCounts) {
