@@ -84,17 +84,17 @@ export class SupabaseCampaigns implements Campaigns {
         throw new Error("Startup profile not found");
       }
 
-      // Debit points from startup owner for quest creation (only if budget > 0)
+      // Debit points from startup wallet for quest creation (only if budget > 0)
       if (input.budgetPoints > 0) {
         const { walletsService } = await import("./wallets");
         await walletsService.debitPoints(
-          startupData.owner_user_id, // ✅ REVERTED: Back to original system - debit from owner's personal wallet
+          input.startupId, // ✅ FIXED: Debit from startup wallet, not owner's personal wallet
           input.budgetPoints,
           `Quest creation: ${input.title}`
         );
 
-        console.log("✅ Points debited from startup owner:", {
-          ownerId: startupData.owner_user_id,
+        console.log("✅ Points debited from startup wallet:", {
+          startupId: input.startupId,
           points: input.budgetPoints,
         });
       } else {

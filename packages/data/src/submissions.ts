@@ -257,24 +257,23 @@ export class SupabaseSubmissions implements Submissions {
         }
       }
 
-      // Debit startup owner's wallet for the approved reward
+      // Debit startup wallet for the approved reward
       try {
         const { data: campaign } = await supabase
           .from("tasks")
-          .select("campaigns!inner(startup_profiles!inner(owner_user_id))")
+          .select("campaigns!inner(startup_id)")
           .eq("id", data.task_id)
           .single();
 
-        if (campaign?.campaigns?.[0]?.startup_profiles?.[0]?.owner_user_id) {
-          const ownerUserId =
-            campaign.campaigns[0].startup_profiles[0].owner_user_id;
+        if (campaign?.campaigns?.[0]?.startup_id) {
+          const startupId = campaign.campaigns[0].startup_id;
           const rewardPoints = data.tasks.reward_points;
 
           // Check if startup has enough points before approving
           const { data: wallet } = await supabase
             .from("wallets")
             .select("points")
-            .eq("user_id", ownerUserId)
+            .eq("user_id", startupId)
             .single();
 
           const currentBalance = wallet?.points || 0;
@@ -286,7 +285,7 @@ export class SupabaseSubmissions implements Submissions {
           }
 
           await walletsService.debitPoints(
-            ownerUserId,
+            startupId, // ✅ FIXED: Debit from startup wallet, not owner's personal wallet
             rewardPoints,
             `Task completion: ${data.task_id}`
           );
