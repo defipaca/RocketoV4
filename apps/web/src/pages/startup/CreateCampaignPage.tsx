@@ -220,6 +220,14 @@ export function CreateCampaignPage() {
     enableCustomReward: false,
   });
 
+  // Safety check: Ensure distribution method is always "fcfs" during beta
+  useEffect(() => {
+    if (questData.distributionMethod !== "fcfs") {
+      console.log("🔒 Forcing distribution method to 'fcfs' during beta");
+      updateQuestData("distributionMethod", "fcfs");
+    }
+  }, [questData.distributionMethod]);
+
   // Check quest eligibility on component mount and when component becomes visible
   const checkEligibility = async () => {
     if (!user) return;
@@ -1522,23 +1530,23 @@ export function CreateCampaignPage() {
                       </div>
                     </button>
                     <div
-                      className="p-4 rounded-lg border text-left transition-all border-gray-600 bg-gray-800/50 text-gray-500 cursor-not-allowed opacity-50"
+                      className="p-4 rounded-lg border text-left transition-all border-red-600 bg-red-900/20 text-red-400 cursor-not-allowed opacity-60"
                       style={{ pointerEvents: 'none' }}
                     >
                       <div className="mb-2 text-xl">🎰</div>
                       <div className="font-medium">Lucky Draw</div>
-                      <div className="mt-1 text-xs text-gray-400">
-                        Temporarily disabled - coming soon
+                      <div className="mt-1 text-xs text-red-300">
+                        ❌ Disabled during beta
                       </div>
                     </div>
                     <div
-                      className="p-4 rounded-lg border text-left transition-all border-gray-600 bg-gray-800/50 text-gray-500 cursor-not-allowed opacity-50"
+                      className="p-4 rounded-lg border text-left transition-all border-red-600 bg-red-900/20 text-red-400 cursor-not-allowed opacity-60"
                       style={{ pointerEvents: 'none' }}
                     >
                       <div className="mb-2 text-xl">⚖️</div>
                       <div className="font-medium">Equal Distribution</div>
-                      <div className="mt-1 text-xs text-gray-400">
-                        Temporarily disabled - coming soon
+                      <div className="mt-1 text-xs text-red-300">
+                        ❌ Disabled during beta
                       </div>
                     </div>
                   </div>
@@ -1658,7 +1666,7 @@ export function CreateCampaignPage() {
                       </div>
                     )}
 
-                    {questData.distributionMethod === "lottery" && (
+                    {false && questData.distributionMethod === "lottery" && (
                       <div className="grid grid-cols-2 gap-4 mb-4">
                         <div>
                           <label className="block mb-2 text-sm font-medium text-gray-300">
@@ -1709,7 +1717,7 @@ export function CreateCampaignPage() {
                       </div>
                     )}
 
-                    {questData.distributionMethod === "equal" && (
+                    {false && questData.distributionMethod === "equal" && (
                       <div className="grid grid-cols-2 gap-4 mb-4">
                         <div>
                           <label className="block mb-2 text-sm font-medium text-gray-300">
@@ -1769,7 +1777,7 @@ export function CreateCampaignPage() {
                             <div>• Total budget: {questData.rewardAmount * questData.maxParticipants} points</div>
                           </>
                         )}
-                        {questData.distributionMethod === "lottery" && (
+                        {false && questData.distributionMethod === "lottery" && (
                           <>
                             <div>• Points per winner: {questData.rewardAmount}</div>
                             <div>• Max participants: {questData.maxParticipants}</div>
@@ -1777,7 +1785,7 @@ export function CreateCampaignPage() {
                             <div>• Total budget: {questData.rewardAmount * Math.floor(questData.maxParticipants * 0.5)} points</div>
                           </>
                         )}
-                        {questData.distributionMethod === "equal" && (
+                        {false && questData.distributionMethod === "equal" && (
                           <>
                             <div>• Total budget: {questData.rewardAmount * questData.maxParticipants} points</div>
                             <div>• Max participants: {questData.maxParticipants}</div>
@@ -1848,7 +1856,7 @@ export function CreateCampaignPage() {
                       </div>
                     )}
 
-                    {questData.distributionMethod === "lottery" && (
+                    {false && questData.distributionMethod === "lottery" && (
                       <div className="grid grid-cols-2 gap-4 mb-4">
                         <div>
                           <label className="block mb-2 text-sm font-medium text-gray-300">
@@ -1900,7 +1908,7 @@ export function CreateCampaignPage() {
                       </div>
                     )}
 
-                    {questData.distributionMethod === "equal" && (
+                    {false && questData.distributionMethod === "equal" && (
                       <div className="grid grid-cols-2 gap-4 mb-4">
                         <div>
                           <label className="block mb-2 text-sm font-medium text-gray-300">
@@ -1966,7 +1974,7 @@ export function CreateCampaignPage() {
                             <div>• Total cost: ${(questData.cashAmount * questData.maxParticipants * 1.06).toFixed(2)}</div>
                           </>
                         )}
-                        {questData.distributionMethod === "lottery" && (
+                        {false && questData.distributionMethod === "lottery" && (
                           <>
                             <div>• Cash per winner: ${questData.cashAmount.toFixed(2)}</div>
                             <div>• Number of winners: {questData.maxParticipants}</div>
@@ -1976,7 +1984,7 @@ export function CreateCampaignPage() {
                             <div className="text-yellow-300">• Unlimited participants can join the lottery</div>
                           </>
                         )}
-                        {questData.distributionMethod === "equal" && (
+                        {false && questData.distributionMethod === "equal" && (
                           <>
                             <div>• Total budget: ${(questData.cashAmount * questData.maxParticipants).toFixed(2)}</div>
                             <div>• Max participants: {questData.maxParticipants}</div>
