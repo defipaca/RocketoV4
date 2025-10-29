@@ -5,6 +5,7 @@ import {
   Building,
   CheckCircle,
   Crown,
+  DollarSign,
   Gamepad2,
   Rocket,
   Search,
@@ -14,6 +15,7 @@ import {
   Trophy,
   Users,
   XCircle,
+  Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -46,6 +48,21 @@ export function BrowseQuestsPage() {
       }
     >
   >({});
+
+  // Helper function to detect cash quests
+  const isCashQuest = (campaign: Campaign): boolean => {
+    // Cash quests typically have very low budget points (1-10) and are identified by distribution method
+    return campaign.budgetPoints <= 10 && campaign.distributionMethod !== 'fcfs';
+  };
+
+  // Helper function to get cash reward amount from campaign details
+  const getCashRewardAmount = (campaign: Campaign): number | null => {
+    if (!isCashQuest(campaign)) return null;
+    
+    // Extract cash amount from details_md (e.g., "**Reward:** $5 per person")
+    const cashMatch = campaign.detailsMd.match(/\*\*Reward:\*\* \$(\d+(?:\.\d+)?)/);
+    return cashMatch ? parseFloat(cashMatch[1]) : null;
+  };
 
   useEffect(() => {
     // Load data based on current view mode
@@ -169,6 +186,29 @@ export function BrowseQuestsPage() {
       return !stats.isQuestFull; // Show only active quests
     } else {
       return stats.isQuestFull; // Show only completed quests
+    }
+  });
+
+  // Sort campaigns with cash quests prioritized
+  const sortedCampaigns = [...filteredCampaigns].sort((a, b) => {
+    const aIsCash = isCashQuest(a);
+    const bIsCash = isCashQuest(b);
+    
+    // Cash quests always come first
+    if (aIsCash && !bIsCash) return -1;
+    if (!aIsCash && bIsCash) return 1;
+    
+    // Within same type, apply original sorting
+    if (sortBy === "reward") {
+      return b.budgetPoints - a.budgetPoints;
+    } else {
+      // For "new" sorting, cash quests with higher cash amounts come first
+      if (aIsCash && bIsCash) {
+        const aCash = getCashRewardAmount(a) || 0;
+        const bCash = getCashRewardAmount(b) || 0;
+        return bCash - aCash;
+      }
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     }
   });
 

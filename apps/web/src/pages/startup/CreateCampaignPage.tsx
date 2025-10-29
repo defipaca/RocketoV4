@@ -200,6 +200,7 @@ export function CreateCampaignPage() {
     rewardAmount: 25, // Reduced from 50 to stay within trial limits
     cashAmount: 5, // $5 default
     distributionMethod: "fcfs" as "fcfs" | "lottery" | "equal",
+    durationDays: 7, // Default 7 days for lottery/equal distribution
     maxParticipants: 20, // Reduced from 100 to stay within trial limits (25 * 20 = 500)
     verification: "simple" as "simple" | "link" | "screenshot" | "text",
     selectedTemplate: null as number | null,
@@ -565,9 +566,10 @@ export function CreateCampaignPage() {
           startupId: startupProfile.id,
           title: questData.title,
           summary: enhancedDescription,
-          detailsMd: `${enhancedDescription}\n\n**Reward:** ${questData.rewardAmount} points per person\n**Distribution:** ${questData.distributionMethod === "fcfs" ? "First Come First Serve" : questData.distributionMethod === "lottery" ? "Lucky Draw" : "Equal Distribution"}\n**Max Participants:** ${questData.maxParticipants}`,
+          detailsMd: `${enhancedDescription}\n\n**Reward:** ${questData.rewardAmount} points per person\n**Distribution:** ${questData.distributionMethod === "fcfs" ? "First Come First Serve" : questData.distributionMethod === "lottery" ? "Lucky Draw" : "Equal Distribution"}\n**Max Participants:** ${questData.maxParticipants}${questData.distributionMethod !== "fcfs" ? `\n**Duration:** ${questData.durationDays} days` : ""}`,
           budgetPoints: questData.rewardAmount,
           distributionMethod: questData.distributionMethod,
+          durationDays: questData.distributionMethod !== "fcfs" ? questData.durationDays : undefined,
           customRewardTitle: questData.customRewardTitle || undefined,
           customRewardDescription:
             questData.customRewardDescription || undefined,
@@ -1540,6 +1542,61 @@ export function CreateCampaignPage() {
                     </button>
                   </div>
                 </div>
+
+                {/* Duration Configuration for Lottery and Equal Distribution */}
+                {(questData.distributionMethod === "lottery" || questData.distributionMethod === "equal") && (
+                  <div className="p-6 border border-gray-600 rounded-lg bg-gray-700/50 mb-6">
+                    <h3 className="mb-4 text-lg font-semibold text-white">
+                      ⏰ Quest Duration
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block mb-2 text-sm font-medium text-gray-300">
+                          Duration (Days)
+                        </label>
+                        <Input
+                          type="number"
+                          min="1"
+                          max="30"
+                          value={questData.durationDays}
+                          onChange={(e) => updateQuestData("durationDays", parseInt(e.target.value) || 7)}
+                          className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                          required
+                        />
+                        <p className="mt-1 text-xs text-gray-400">
+                          How long should participants have to join?
+                        </p>
+                      </div>
+                      <div>
+                        <label className="block mb-2 text-sm font-medium text-gray-300">
+                          Quest Ends
+                        </label>
+                        <div className="p-3 bg-gray-800 border border-gray-600 rounded-lg">
+                          <div className="text-white font-medium">
+                            {(() => {
+                              const endDate = new Date();
+                              endDate.setDate(endDate.getDate() + questData.durationDays);
+                              return endDate.toLocaleDateString('en-US', {
+                                weekday: 'long',
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              });
+                            })()}
+                          </div>
+                          <div className="text-xs text-gray-400 mt-1">
+                            {questData.distributionMethod === "lottery" 
+                              ? "Random winners selected after this date"
+                              : "Equal distribution calculated after this date"
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Reward Configuration */}
                 {(questData.rewardType === "points" ||

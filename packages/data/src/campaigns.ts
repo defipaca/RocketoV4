@@ -96,6 +96,13 @@ export class SupabaseCampaigns implements Campaigns {
         });
       }
 
+      // Calculate end date if duration is provided
+      let endDate = null;
+      if (input.durationDays && input.durationDays > 0) {
+        endDate = new Date();
+        endDate.setDate(endDate.getDate() + input.durationDays);
+      }
+
       const { data, error } = await supabase
         .from("campaigns")
         .insert({
@@ -106,6 +113,7 @@ export class SupabaseCampaigns implements Campaigns {
           budget_points: input.budgetPoints,
           status: "draft",
           distribution_method: input.distributionMethod || 'fcfs',
+          end_date: endDate?.toISOString(),
           custom_reward_title: input.customRewardTitle,
           custom_reward_description: input.customRewardDescription,
           collect_emails: input.collectEmails || false,
@@ -129,6 +137,8 @@ export class SupabaseCampaigns implements Campaigns {
         budgetPoints: data.budget_points,
         status: data.status,
         distributionMethod: data.distribution_method || 'fcfs',
+        durationDays: input.durationDays,
+        endDate: data.end_date ? new Date(data.end_date) : undefined,
         createdAt: new Date(data.created_at),
         updatedAt: new Date(data.updated_at),
         publishedAt: data.published_at
@@ -244,6 +254,7 @@ export class SupabaseCampaigns implements Campaigns {
       detailsMd: data.details_md,
       budgetPoints: data.budget_points,
       status: data.status,
+      distributionMethod: data.distribution_method || 'fcfs',
       createdAt: new Date(data.created_at),
       updatedAt: new Date(data.updated_at),
       publishedAt: data.published_at ? new Date(data.published_at) : undefined,
@@ -282,6 +293,7 @@ export class SupabaseCampaigns implements Campaigns {
       detailsMd: data.details_md,
       budgetPoints: data.budget_points,
       status: data.status,
+      distributionMethod: data.distribution_method || 'fcfs',
       createdAt: new Date(data.created_at),
       updatedAt: new Date(data.updated_at),
       publishedAt: data.published_at ? new Date(data.published_at) : undefined,
@@ -495,6 +507,7 @@ export class SupabaseCampaigns implements Campaigns {
         budgetPoints: item.budget_points,
         budgetCashCents: item.budget_cash_cents,
         status: item.status,
+        distributionMethod: item.distribution_method || 'fcfs',
         createdAt: new Date(item.created_at),
         updatedAt: new Date(item.updated_at),
         publishedAt: item.published_at
@@ -538,6 +551,7 @@ export class SupabaseCampaigns implements Campaigns {
         budgetPoints: item.budget_points,
         budgetCashCents: item.budget_cash_cents,
         status: item.status,
+        distributionMethod: item.distribution_method || 'fcfs',
         createdAt: new Date(item.created_at),
         updatedAt: new Date(item.updated_at),
         publishedAt: item.published_at
@@ -802,6 +816,7 @@ export class SupabaseCampaigns implements Campaigns {
       detailsMd: data.details_md,
       budgetPoints: data.budget_points,
       status: data.status,
+      distributionMethod: data.distribution_method || 'fcfs',
       createdAt: new Date(data.created_at),
       updatedAt: new Date(data.updated_at),
       publishedAt: data.published_at ? new Date(data.published_at) : undefined,
@@ -855,6 +870,7 @@ export class SupabaseCampaigns implements Campaigns {
       detailsMd: campaign.details_md,
       budgetPoints: campaign.budget_points,
       status: campaign.status,
+      distributionMethod: campaign.distribution_method || 'fcfs',
       createdAt: new Date(campaign.created_at),
       updatedAt: new Date(campaign.updated_at),
       publishedAt: campaign.published_at

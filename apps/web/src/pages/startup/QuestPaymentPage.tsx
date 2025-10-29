@@ -130,9 +130,10 @@ export function QuestPaymentPage() {
           startupId: questData.startupId,
           title: questData.title,
           summary: questData.enhancedDescription,
-          detailsMd: `${questData.enhancedDescription}\n\n**Reward:** $${questData.cashAmount} per person\n**Distribution:** ${questData.distributionMethod === "fcfs" ? "First Come First Serve" : questData.distributionMethod === "lottery" ? "Lucky Draw" : "Equal Distribution"}\n**Max Participants:** ${questData.maxParticipants}`,
+          detailsMd: `${questData.enhancedDescription}\n\n**Reward:** $${questData.cashAmount} per person\n**Distribution:** ${questData.distributionMethod === "fcfs" ? "First Come First Serve" : questData.distributionMethod === "lottery" ? "Lucky Draw" : "Equal Distribution"}\n**Max Participants:** ${questData.maxParticipants}${questData.distributionMethod !== "fcfs" ? `\n**Duration:** ${questData.durationDays || 7} days` : ""}`,
           budgetPoints: 0, // Cash quests have 0 budget points
           distributionMethod: questData.distributionMethod,
+          durationDays: questData.distributionMethod !== "fcfs" ? (questData.durationDays || 7) : undefined,
           customRewardTitle: questData.customRewardTitle || undefined,
           customRewardDescription:
             questData.customRewardDescription || undefined,

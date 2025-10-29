@@ -9,6 +9,8 @@ export interface Campaign {
   budgetPoints: number;
   status: CampaignStatus;
   distributionMethod: 'fcfs' | 'lottery' | 'equal';
+  durationDays?: number; // Duration in days for lottery/equal distribution
+  endDate?: Date; // Calculated end date
   createdAt: Date;
   updatedAt: Date;
   publishedAt?: Date;
@@ -42,6 +44,7 @@ export interface CreateCampaignInput {
   detailsMd: string;
   budgetPoints: number;
   distributionMethod?: 'fcfs' | 'lottery' | 'equal';
+  durationDays?: number; // Duration in days for lottery/equal distribution
   customRewardTitle?: string;
   customRewardDescription?: string;
   collectEmails?: boolean;
