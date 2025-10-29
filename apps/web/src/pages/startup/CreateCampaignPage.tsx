@@ -2252,8 +2252,8 @@ export function CreateCampaignPage() {
                     <div className="mt-1 text-xs text-gray-400">
                       Ask participants if they completed the task
                     </div>
-                    <div className="mt-1 text-xs text-green-400">
-                      Instant approval
+                    <div className={`mt-1 text-xs ${questData.rewardType === "cash" ? "text-yellow-400" : "text-green-400"}`}>
+                      {questData.rewardType === "cash" ? "Manual review" : "Instant approval"}
                     </div>
                   </button>
                   <button
@@ -2279,8 +2279,8 @@ export function CreateCampaignPage() {
                     <div className="mt-1 text-xs text-gray-400">
                       Participants provide a link as proof
                     </div>
-                    <div className="mt-1 text-xs text-yellow-400">
-                      Manual review
+                    <div className={`mt-1 text-xs ${questData.rewardType === "cash" ? "text-yellow-400" : "text-green-400"}`}>
+                      {questData.rewardType === "cash" ? "Manual review" : "Instant approval"}
                     </div>
                   </button>
                   <button
@@ -2308,8 +2308,8 @@ export function CreateCampaignPage() {
                     <div className="mt-1 text-xs text-gray-400">
                       Participants upload a screenshot
                     </div>
-                    <div className="mt-1 text-xs text-yellow-400">
-                      Manual review
+                    <div className={`mt-1 text-xs ${questData.rewardType === "cash" ? "text-yellow-400" : "text-green-400"}`}>
+                      {questData.rewardType === "cash" ? "Manual review" : "Instant approval"}
                     </div>
                   </button>
                   <button
@@ -2335,8 +2335,8 @@ export function CreateCampaignPage() {
                     <div className="mt-1 text-xs text-gray-400">
                       Participants write a response
                     </div>
-                    <div className="mt-1 text-xs text-yellow-400">
-                      Manual review
+                    <div className={`mt-1 text-xs ${questData.rewardType === "cash" ? "text-yellow-400" : "text-green-400"}`}>
+                      {questData.rewardType === "cash" ? "Manual review" : "Instant approval"}
                     </div>
                   </button>
                 </div>
