@@ -55,14 +55,21 @@ CREATE POLICY "Allow all operations on wallets" ON wallets
 CREATE POLICY "Allow all operations on transactions" ON transactions
   FOR ALL USING (true) WITH CHECK (true);
 
--- Test the problematic queries
+-- Check what columns actually exist in tasks table
+SELECT 'Checking tasks table structure...' as status;
+SELECT column_name, data_type 
+FROM information_schema.columns 
+WHERE table_name = 'tasks' 
+ORDER BY ordinal_position;
+
+-- Test the problematic queries with only existing columns
 SELECT 'Testing tasks query with campaigns!inner...' as status;
-SELECT reward_points, metadata, campaigns!inner(budget_points) 
+SELECT reward_points, campaigns!inner(budget_points) 
 FROM tasks 
 LIMIT 1;
 
 SELECT 'Testing tasks query with campaigns!inner (full)...' as status;
-SELECT reward_points, metadata, campaigns!inner(budget_points, id, distribution_method, max_participants)
+SELECT reward_points, campaigns!inner(budget_points, id, distribution_method, max_participants)
 FROM tasks 
 LIMIT 1;
 
