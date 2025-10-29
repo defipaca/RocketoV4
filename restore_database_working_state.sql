@@ -62,6 +62,13 @@ FROM information_schema.columns
 WHERE table_name = 'tasks' 
 ORDER BY ordinal_position;
 
+-- Check what columns actually exist in campaigns table
+SELECT 'Checking campaigns table structure...' as status;
+SELECT column_name, data_type 
+FROM information_schema.columns 
+WHERE table_name = 'campaigns' 
+ORDER BY ordinal_position;
+
 -- Test the problematic queries with correct column structure
 SELECT 'Testing tasks query with campaign_id...' as status;
 SELECT reward_points, campaign_id 
@@ -69,7 +76,7 @@ FROM tasks
 LIMIT 1;
 
 SELECT 'Testing join with campaigns table...' as status;
-SELECT t.reward_points, c.budget_points, c.id, c.distribution_method, c.max_participants
+SELECT t.reward_points, c.budget_points, c.id, c.distribution_method
 FROM tasks t
 JOIN campaigns c ON t.campaign_id = c.id
 LIMIT 1;
