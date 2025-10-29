@@ -199,7 +199,7 @@ export function CreateCampaignPage() {
     rewardType: "points" as "points" | "cash" | "custom" | "both",
     rewardAmount: 25, // Reduced from 50 to stay within trial limits
     cashAmount: 5, // $5 default
-    distributionMethod: "fcfs" as "fcfs" | "lottery" | "equal",
+    distributionMethod: "fcfs" as "fcfs" | "lottery" | "equal", // Only FCFS enabled during beta
     durationDays: 7, // Default 7 days for lottery/equal distribution
     maxParticipants: 20, // Reduced from 100 to stay within trial limits (25 * 20 = 500)
     verification: "simple" as "simple" | "link" | "screenshot" | "text",
@@ -1487,6 +1487,9 @@ export function CreateCampaignPage() {
                   <h3 className="mb-4 text-lg font-semibold text-white">
                     🎲 Distribution Method
                   </h3>
+                  <div className="mb-3 p-2 bg-blue-900/20 border border-blue-500/30 rounded text-sm text-blue-300">
+                    ℹ️ Only "First Come First Serve" is available during beta. Other methods coming soon!
+                  </div>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                     <button
                       type="button"
@@ -1509,6 +1512,7 @@ export function CreateCampaignPage() {
                       type="button"
                       disabled
                       className="p-4 rounded-lg border text-left transition-all border-gray-600 bg-gray-800/50 text-gray-500 cursor-not-allowed opacity-50"
+                      onClick={(e) => e.preventDefault()}
                     >
                       <div className="mb-2 text-xl">🎰</div>
                       <div className="font-medium">Lucky Draw</div>
@@ -1520,6 +1524,7 @@ export function CreateCampaignPage() {
                       type="button"
                       disabled
                       className="p-4 rounded-lg border text-left transition-all border-gray-600 bg-gray-800/50 text-gray-500 cursor-not-allowed opacity-50"
+                      onClick={(e) => e.preventDefault()}
                     >
                       <div className="mb-2 text-xl">⚖️</div>
                       <div className="font-medium">Equal Distribution</div>
@@ -1530,8 +1535,8 @@ export function CreateCampaignPage() {
                   </div>
                 </div>
 
-                {/* Duration Configuration for Lottery and Equal Distribution */}
-                {(questData.distributionMethod === "lottery" || questData.distributionMethod === "equal") && (
+                {/* Duration Configuration for Lottery and Equal Distribution - DISABLED */}
+                {false && (questData.distributionMethod === "lottery" || questData.distributionMethod === "equal") && (
                   <div className="p-6 border border-gray-600 rounded-lg bg-gray-700/50 mb-6">
                     <h3 className="mb-4 text-lg font-semibold text-white">
                       ⏰ Quest Duration
