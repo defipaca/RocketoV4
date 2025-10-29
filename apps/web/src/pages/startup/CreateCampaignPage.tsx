@@ -558,11 +558,23 @@ export function CreateCampaignPage() {
           title: questData.title,
           summary: enhancedDescription,
           detailsMd: `${enhancedDescription}\n\n**Reward:** ${questData.rewardAmount} points per person\n**Distribution:** ${questData.distributionMethod === "fcfs" ? "First Come First Serve" : questData.distributionMethod === "lottery" ? "Lucky Draw" : "Equal Distribution"}\n**Max Participants:** ${questData.maxParticipants}${questData.distributionMethod !== "fcfs" ? `\n**Duration:** ${questData.durationDays} days` : ""}`,
-          budgetPoints: questData.distributionMethod === "fcfs" 
-            ? questData.rewardAmount * questData.maxParticipants
-            : questData.distributionMethod === "lottery"
-            ? questData.rewardAmount * Math.floor(questData.maxParticipants * 0.5)
-            : questData.rewardAmount * questData.maxParticipants,
+          budgetPoints: (() => {
+            const calculated = questData.distributionMethod === "fcfs" 
+              ? questData.rewardAmount * questData.maxParticipants
+              : questData.distributionMethod === "lottery"
+              ? questData.rewardAmount * Math.floor(questData.maxParticipants * 0.5)
+              : questData.rewardAmount * questData.maxParticipants;
+            
+            console.log("🔍 Budget calculation debug:", {
+              distributionMethod: questData.distributionMethod,
+              rewardAmount: questData.rewardAmount,
+              maxParticipants: questData.maxParticipants,
+              calculated,
+              formula: `${questData.rewardAmount} * ${questData.maxParticipants} = ${calculated}`
+            });
+            
+            return calculated;
+          })(),
           distributionMethod: questData.distributionMethod,
           durationDays: questData.distributionMethod !== "fcfs" ? questData.durationDays : undefined,
           customRewardTitle: questData.customRewardTitle || undefined,
