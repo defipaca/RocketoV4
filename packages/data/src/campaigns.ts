@@ -85,18 +85,31 @@ export class SupabaseCampaigns implements Campaigns {
       }
 
       // Debit points from startup wallet for quest creation (only if budget > 0)
+      console.log("🔍 DEBUG: Checking budget points for debit:", {
+        budgetPoints: input.budgetPoints,
+        title: input.title,
+        startupId: input.startupId
+      });
+      
       if (input.budgetPoints > 0) {
+        console.log("💰 DEBUG: Attempting to debit points from startup wallet");
         const { walletsService } = await import("./wallets");
-        await walletsService.debitPoints(
-          input.startupId, // ✅ FIXED: Debit from startup wallet, not owner's personal wallet
-          input.budgetPoints,
-          `Quest creation: ${input.title}`
-        );
+        
+        try {
+          await walletsService.debitPoints(
+            input.startupId, // ✅ FIXED: Debit from startup wallet, not owner's personal wallet
+            input.budgetPoints,
+            `Quest creation: ${input.title}`
+          );
 
-        console.log("✅ Points debited from startup wallet:", {
-          startupId: input.startupId,
-          points: input.budgetPoints,
-        });
+          console.log("✅ Points debited from startup wallet:", {
+            startupId: input.startupId,
+            points: input.budgetPoints,
+          });
+        } catch (debitError) {
+          console.error("❌ Failed to debit points from startup wallet:", debitError);
+          throw debitError;
+        }
       } else {
         console.log("💰 No points to debit (cash quest or 0 budget):", {
           ownerId: startupData.owner_user_id,
