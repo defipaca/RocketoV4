@@ -8,6 +8,7 @@ export interface Campaign {
   detailsMd: string;
   budgetPoints: number;
   status: CampaignStatus;
+  distributionMethod: 'fcfs' | 'lottery' | 'equal';
   createdAt: Date;
   updatedAt: Date;
   publishedAt?: Date;
@@ -40,6 +41,7 @@ export interface CreateCampaignInput {
   summary: string;
   detailsMd: string;
   budgetPoints: number;
+  distributionMethod?: 'fcfs' | 'lottery' | 'equal';
   customRewardTitle?: string;
   customRewardDescription?: string;
   collectEmails?: boolean;

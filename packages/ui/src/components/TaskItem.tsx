@@ -459,7 +459,7 @@ export function TaskItem({
                         Task Instructions
                       </h5>
                       <p className="text-sm text-gray-300 leading-relaxed mb-3">
-                        Follow the instructions above, then click "Start Task"
+                        Follow the instructions above, then click "{quickVerifyEnabled ? "Submit Proof" : "Start Task"}"
                         to submit your proof
                       </p>
                       <div className="text-sm text-gray-400 text-center leading-relaxed">

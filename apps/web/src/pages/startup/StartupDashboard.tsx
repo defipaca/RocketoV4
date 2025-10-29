@@ -8,6 +8,7 @@ import {
 } from "@rocketo/data";
 import type { Campaign, StartupProfile, Submission } from "@rocketo/domain";
 import { Badge, useNotificationContext } from "@rocketo/ui";
+import { ConfirmationModal } from "../../components/ConfirmationModal";
 import {
   Award,
   Building,

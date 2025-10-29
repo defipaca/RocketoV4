@@ -105,6 +105,7 @@ export class SupabaseCampaigns implements Campaigns {
           details_md: input.detailsMd,
           budget_points: input.budgetPoints,
           status: "draft",
+          distribution_method: input.distributionMethod || 'fcfs',
           custom_reward_title: input.customRewardTitle,
           custom_reward_description: input.customRewardDescription,
           collect_emails: input.collectEmails || false,
@@ -127,6 +128,7 @@ export class SupabaseCampaigns implements Campaigns {
         detailsMd: data.details_md,
         budgetPoints: data.budget_points,
         status: data.status,
+        distributionMethod: data.distribution_method || 'fcfs',
         createdAt: new Date(data.created_at),
         updatedAt: new Date(data.updated_at),
         publishedAt: data.published_at
@@ -584,6 +586,7 @@ export class SupabaseCampaigns implements Campaigns {
         detailsMd: data.details_md,
         budgetPoints: data.budget_points,
         status: data.status,
+        distributionMethod: data.distribution_method || 'fcfs',
         createdAt: new Date(data.created_at),
         updatedAt: new Date(data.updated_at),
         publishedAt: data.published_at

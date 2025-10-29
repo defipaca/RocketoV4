@@ -1,4 +1,4 @@
-import { createAuthenticatedSupabaseClient } from "@rocketo/data";
+import { createAuthenticatedSupabaseClient, supabase } from "@rocketo/data";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { Crown, Medal, Trophy, Users } from "lucide-react";
 
@@ -21,7 +21,7 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchLeaderboard = async () => {
+  const fetchLeaderboard = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -140,7 +140,7 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentUserId]);
 
   useEffect(() => {
     if (currentUserId) {
@@ -167,7 +167,7 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
         supabase.removeChannel(channel);
       };
     }
-  }, [currentUserId]);
+  }, [currentUserId, fetchLeaderboard]);
 
   if (loading) {
     return (
@@ -234,9 +234,26 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
   }, []);
 
   const getRankGlow = useCallback((rank: number) => {
-    if (rank <= 3) {
-      return "ring-2 ring-yellow-500/30 bg-gradient-to-r from-yellow-500/10 to-transparent";
+    if (rank === 1) {
+      return "ring-2 ring-yellow-500/50 bg-gradient-to-r from-yellow-500/20 to-yellow-600/10 shadow-lg shadow-yellow-500/20";
     }
+    if (rank === 2) {
+      return "ring-2 ring-gray-400/50 bg-gradient-to-r from-gray-500/20 to-gray-600/10 shadow-lg shadow-gray-400/20";
+    }
+    if (rank === 3) {
+      return "ring-2 ring-amber-600/50 bg-gradient-to-r from-amber-600/20 to-amber-700/10 shadow-lg shadow-amber-600/20";
+    }
+    if (rank <= 5) {
+      return "ring-1 ring-blue-500/30 bg-gradient-to-r from-blue-500/10 to-transparent";
+    }
+    return "";
+  }, []);
+
+  const getRankReward = useCallback((rank: number) => {
+    if (rank === 1) return "🥇 $50 + Badge";
+    if (rank === 2) return "🥈 $25 + Premium";
+    if (rank === 3) return "🥉 $10 + Early Access";
+    if (rank <= 5) return "🏅 $5 + Recognition";
     return "";
   }, []);
 
@@ -247,10 +264,18 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
         <h2 className="text-2xl font-bold text-white">Points Leaderboard</h2>
       </div>
       
-      <div className="bg-blue-900/20 border border-blue-500/30 rounded-lg p-4 mb-6">
-        <p className="text-blue-400 text-sm">
-          🎉 Top 5 may receive beta cash rewards
-        </p>
+      <div className="bg-gradient-to-r from-yellow-900/20 to-orange-900/20 border border-yellow-500/30 rounded-lg p-4 mb-6">
+        <div className="flex items-center space-x-2 mb-2">
+          <Trophy className="h-5 w-5 text-yellow-500" />
+          <h3 className="text-yellow-400 font-semibold">🏆 Leaderboard Rewards</h3>
+        </div>
+        <div className="space-y-1 text-sm">
+          <p className="text-yellow-300">🥇 #1: $50 cash + exclusive badge</p>
+          <p className="text-yellow-300">🥈 #2: $25 cash + premium features</p>
+          <p className="text-yellow-300">🥉 #3: $10 cash + early access</p>
+          <p className="text-gray-300">#4-5: $5 cash + special recognition</p>
+          <p className="text-gray-400 text-xs mt-2">💡 Rewards distributed monthly to top performers!</p>
+        </div>
       </div>
 
       <div className="space-y-3">
@@ -283,6 +308,11 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
                 <p className="text-gray-400 text-sm">
                   {user.questsCompleted} quest{user.questsCompleted !== 1 ? 's' : ''} completed
                 </p>
+                {user.rank <= 5 && (
+                  <p className="text-yellow-400 text-xs font-medium mt-1">
+                    {getRankReward(user.rank)}
+                  </p>
+                )}
               </div>
               
               <div className="text-right">
@@ -290,6 +320,11 @@ export function Leaderboard({ currentUserId }: LeaderboardProps) {
                   {user.points.toLocaleString()}
                 </div>
                 <div className="text-gray-400 text-sm">points</div>
+                {user.rank <= 3 && (
+                  <div className="text-xs text-yellow-300 font-medium mt-1">
+                    Top {user.rank === 1 ? '1' : user.rank === 2 ? '2' : '3'}!
+                  </div>
+                )}
               </div>
             </div>
           </div>

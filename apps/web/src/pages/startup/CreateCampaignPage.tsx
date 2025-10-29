@@ -9,6 +9,8 @@ import {
   Textarea,
   useNotificationContext,
 } from "@rocketo/ui";
+import { ConfirmationModal } from "../../components/ConfirmationModal";
+import { LifetimeOGCTA } from "../../components/LifetimeOGCTA";
 import {
   ArrowLeft,
   CheckCircle,
@@ -151,6 +153,46 @@ export function CreateCampaignPage() {
   const [availableQuests, setAvailableQuests] = useState<AvailableQuest[]>([]);
   const [eligibilityLoading, setEligibilityLoading] = useState(true);
   const [showQuestRequirement, setShowQuestRequirement] = useState(false);
+  const [existingCampaigns, setExistingCampaigns] = useState<any[]>([]);
+  const [confirmationModal, setConfirmationModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+    type?: 'danger' | 'warning' | 'info';
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
+  const [showLifetimeOG, setShowLifetimeOG] = useState(false);
+  
+  // Load existing campaigns when user is available
+  useEffect(() => {
+    const loadExistingCampaigns = async () => {
+      if (user?.id) {
+        try {
+          const startupProfile = await profilesService.getStartupByOwner(user.id);
+          if (startupProfile?.id) {
+            const campaigns = await campaignsService.listByStartup(startupProfile.id);
+            setExistingCampaigns(campaigns || []);
+            
+            // Show lifetime OG CTA if user has used their points quest
+            const pointsQuests = campaigns?.filter(c => c.budgetPoints > 0) || [];
+            if (pointsQuests.length >= 1) {
+              setShowLifetimeOG(true);
+            }
+          }
+        } catch (error) {
+          console.error("Failed to load existing campaigns:", error);
+        }
+      }
+    };
+
+    loadExistingCampaigns();
+  }, [user?.id]);
+
   const [questData, setQuestData] = useState({
     title: "",
     description: "",
@@ -407,61 +449,85 @@ export function CreateCampaignPage() {
         return;
       }
 
-      // BETA LIMIT: Check if user has already created a quest (1 quest limit)
+      // BETA LIMIT: Check quest creation limits
       console.log("🔍 Checking beta limits for startup:", startupProfile.id);
-      const existingCampaigns = await campaignsService.listByStartup(
+      const campaigns = await campaignsService.listByStartup(
         startupProfile.id
       );
-      console.log("📊 Existing campaigns:", existingCampaigns);
+      console.log("📊 Existing campaigns:", campaigns);
+      setExistingCampaigns(campaigns || []);
 
-      if (existingCampaigns && existingCampaigns.length >= 1) {
-        console.log(
-          "❌ Beta limit reached: User already has",
-          existingCampaigns.length,
-          "quest(s)"
-        );
-        showWarning(
-          "Beta Limit",
-          "Beta limit reached: You can only create 1 quest during the beta period. Please wait for the full launch to create more quests."
-        );
-        setLoading(false);
-        return;
+      // Count points-only quests (budget_points > 0)
+      const pointsQuests = campaigns?.filter(campaign => campaign.budgetPoints > 0) || [];
+      const cashQuests = campaigns?.filter(campaign => campaign.budgetPoints <= 10) || [];
+
+      console.log("📊 Quest counts:", { pointsQuests: pointsQuests.length, cashQuests: cashQuests.length });
+
+      // If creating a points quest, check if user already has one
+      if (questData.rewardType === "points" || questData.rewardType === "both") {
+        if (pointsQuests.length >= 1) {
+          console.log("❌ Beta limit reached: User already has a points quest");
+          showWarning(
+            "Points Quest Limit Reached",
+            "You can only create 1 points quest during the beta period. Try creating a cash quest instead to unlock more opportunities!"
+          );
+          setLoading(false);
+          return;
+        }
       }
 
-      // BETA LIMIT: Check total points used across all quests (500 points total limit)
-      const totalPointsUsed =
-        existingCampaigns?.reduce(
-          (sum, campaign) => sum + (campaign.budgetPoints || 0),
-          0
-        ) || 0;
-      const newQuestPoints = questData.rewardAmount;
-      const totalPointsAfterNewQuest = totalPointsUsed + newQuestPoints;
+      // If creating a cash quest, show encouragement message
+      if (questData.rewardType === "cash") {
+        if (pointsQuests.length === 0) {
+          showSuccess(
+            "💡 Pro Tip",
+            "You can create unlimited cash quests! This is a great way to attract more participants with real money rewards."
+          );
+        } else {
+          showSuccess(
+            "🎉 Unlock More Quests",
+            "Great! You've used your points quest. Now you can create unlimited cash quests to keep engaging your audience!"
+          );
+        }
+      }
 
-      console.log("📊 Points check:", {
-        totalPointsUsed,
-        newQuestPoints,
-        totalPointsAfterNewQuest,
-        limit: 500,
-      });
+      // BETA LIMIT: Check total points used across all POINTS quests (500 points total limit)
+      // Only apply this limit to points quests, not cash quests
+      if (questData.rewardType === "points" || questData.rewardType === "both") {
+        const totalPointsUsed =
+          pointsQuests.reduce(
+            (sum, campaign) => sum + (campaign.budgetPoints || 0),
+            0
+          );
+        const newQuestPoints = questData.rewardAmount;
+        const totalPointsAfterNewQuest = totalPointsUsed + newQuestPoints;
 
-      if (totalPointsAfterNewQuest > 500) {
-        console.log(
-          "❌ Beta limit exceeded: Total points would be",
+        console.log("📊 Points check:", {
+          totalPointsUsed,
+          newQuestPoints,
           totalPointsAfterNewQuest,
-          "exceeding 500 point limit"
-        );
-        showWarning(
-          "Beta Limit",
-          `Beta limit exceeded: You have already used ${totalPointsUsed} points. Adding ${newQuestPoints} more would exceed the 500 point limit. Please reduce the reward amount or wait for the full launch.`
-        );
-        setLoading(false);
-        return;
+          limit: 500,
+        });
+
+        if (totalPointsAfterNewQuest > 500) {
+          console.log(
+            "❌ Beta limit exceeded: Total points would be",
+            totalPointsAfterNewQuest,
+            "exceeding 500 point limit"
+          );
+          showWarning(
+            "Beta Limit",
+            `Beta limit exceeded: You have already used ${totalPointsUsed} points. Adding ${newQuestPoints} more would exceed the 500 point limit. Please reduce the reward amount or try a cash quest instead.`
+          );
+          setLoading(false);
+          return;
+        }
       }
 
       console.log("✅ Beta limits check passed:", {
-        questCount: existingCampaigns?.length || 0,
-        totalPointsUsed,
-        newQuestPoints,
+        questCount: campaigns?.length || 0,
+        pointsQuests: pointsQuests.length,
+        cashQuests: cashQuests.length,
       });
 
       console.log("✅ Startup profile found:", startupProfile);
@@ -499,8 +565,9 @@ export function CreateCampaignPage() {
           startupId: startupProfile.id,
           title: questData.title,
           summary: enhancedDescription,
-          detailsMd: `${enhancedDescription}\n\n**Reward:** ${questData.rewardAmount} points per person\n**Distribution:** First Come First Serve\n**Max Participants:** ${questData.maxParticipants}`,
+          detailsMd: `${enhancedDescription}\n\n**Reward:** ${questData.rewardAmount} points per person\n**Distribution:** ${questData.distributionMethod === "fcfs" ? "First Come First Serve" : questData.distributionMethod === "lottery" ? "Lucky Draw" : "Equal Distribution"}\n**Max Participants:** ${questData.maxParticipants}`,
           budgetPoints: questData.rewardAmount,
+          distributionMethod: questData.distributionMethod,
           customRewardTitle: questData.customRewardTitle || undefined,
           customRewardDescription:
             questData.customRewardDescription || undefined,
@@ -602,7 +669,7 @@ export function CreateCampaignPage() {
             if (questData.productUrl) {
               description += `\n\n**🔗 Sign up for our product:**\n[Click here to sign up](${formatUrl(
                 questData.productUrl
-              )})\n\n**Steps:**\n1. Click the link above\n2. Create an account\n3. Complete the onboarding process\n4. Return here and click "Start Task" to claim your reward!`;
+              )})\n\n**Steps:**\n1. Click the link above\n2. Create an account\n3. Complete the onboarding process\n4. Return here and click "Submit Proof" to claim your reward!`;
             }
             break;
           case 2: // Follow Twitter
@@ -611,7 +678,7 @@ export function CreateCampaignPage() {
                 ? questData.twitterHandle
                 : `@${questData.twitterHandle}`;
               const cleanHandle = handle.replace("@", "");
-              description += `\n\n**🐦 Follow us on Twitter/X:**\n[Click here to follow @${cleanHandle}](https://twitter.com/${cleanHandle})\n\n**Steps:**\n1. Click the link above\n2. Follow our account\n3. Return here and click "Start Task" to claim your reward!`;
+              description += `\n\n**🐦 Follow us on Twitter/X:**\n[Click here to follow @${cleanHandle}](https://twitter.com/${cleanHandle})\n\n**Steps:**\n1. Click the link above\n2. Follow our account\n3. Return here and click "Submit Proof" to claim your reward!`;
             }
             break;
           case 3: // Join Discord
@@ -620,7 +687,7 @@ export function CreateCampaignPage() {
                 "https://discord.gg/",
                 ""
               );
-              description += `\n\n**💬 Join our Discord community:**\n[Click here to join our Discord](https://discord.gg/${cleanInvite})\n\n**Steps:**\n1. Click the link above\n2. Join our Discord server\n3. Introduce yourself in the welcome channel\n4. Return here and click "Start Task" to claim your reward!`;
+              description += `\n\n**💬 Join our Discord community:**\n[Click here to join our Discord](https://discord.gg/${cleanInvite})\n\n**Steps:**\n1. Click the link above\n2. Join our Discord server\n3. Introduce yourself in the welcome channel\n4. Return here and click "Submit Proof" to claim your reward!`;
             }
             break;
           case 4: // Write review
@@ -643,14 +710,14 @@ export function CreateCampaignPage() {
             if (questData.productUrl) {
               description += `\n\n**🌐 Visit our website:**\n[Click here to visit our website](${formatUrl(
                 questData.productUrl
-              )})\n\n**Steps:**\n1. Click the link above\n2. Explore our website and content\n3. Return here and click "Start Task" to claim your reward!`;
+              )})\n\n**Steps:**\n1. Click the link above\n2. Explore our website and content\n3. Return here and click "Submit Proof" to claim your reward!`;
             }
             break;
           case 7: // Subscribe to newsletter
             if (questData.newsletterUrl) {
               description += `\n\n**📧 Subscribe to our newsletter:**\n[Click here to subscribe](${formatUrl(
                 questData.newsletterUrl
-              )})\n\n**Steps:**\n1. Click the link above\n2. Enter your email address\n3. Confirm your subscription\n4. Return here and click "Start Task" to claim your reward!`;
+              )})\n\n**Steps:**\n1. Click the link above\n2. Enter your email address\n3. Confirm your subscription\n4. Return here and click "Submit Proof" to claim your reward!`;
             }
             break;
           case 8: // Custom
@@ -1062,12 +1129,24 @@ export function CreateCampaignPage() {
                   </h3>
                 </div>
                 <div className="text-xs text-gray-300">
-                  <p>• Maximum 1 quest per user during beta</p>
-                  <p>• Maximum 500 points total across all quests</p>
+                  <p>• 1 points quest + unlimited cash quests during beta</p>
+                  <p>• Maximum 500 points total for points quests</p>
                   <p>• Cash rewards include 6% platform fee</p>
                   <p>• These limits will be removed after the beta period</p>
                 </div>
               </div>
+
+              {/* Lifetime OG CTA Banner */}
+              {showLifetimeOG && (
+                <LifetimeOGCTA
+                  variant="banner"
+                  onSubscribe={() => {
+                    showSuccess("Coming Soon!", "Lifetime OG subscription will be available soon!");
+                    setShowLifetimeOG(false);
+                  }}
+                  onDismiss={() => setShowLifetimeOG(false)}
+                />
+              )}
 
               {/* Quest Title */}
               <div>
@@ -1292,6 +1371,19 @@ export function CreateCampaignPage() {
                   </div>
                 </div>
 
+                {/* Show cash quest encouragement if user has used points quest */}
+                {existingCampaigns && existingCampaigns.filter(c => c.budgetPoints > 0).length >= 1 && (
+                  <div className="mb-4 p-3 bg-gradient-to-r from-green-900/20 to-emerald-900/20 border border-green-500/30 rounded-lg">
+                    <div className="flex items-center space-x-2 mb-1">
+                      <span className="text-green-400 text-lg">🎉</span>
+                      <span className="text-green-300 font-semibold text-sm">Unlock More Quests!</span>
+                    </div>
+                    <p className="text-green-200 text-xs">
+                      You've used your points quest. Create unlimited cash quests to keep engaging your audience!
+                    </p>
+                  </div>
+                )}
+
                 {/* Reward Type */}
                 <div className="mb-3 sm:mb-4">
                   <label className="block mb-2 sm:mb-3 text-sm font-medium text-gray-300">
@@ -1305,9 +1397,12 @@ export function CreateCampaignPage() {
                         updateQuestData("enablePoints", true);
                         updateQuestData("enableCustomReward", false);
                       }}
+                      disabled={existingCampaigns && existingCampaigns.filter(c => c.budgetPoints > 0).length >= 1}
                       className={`p-3 sm:p-4 rounded-lg border text-center transition-all touch-manipulation min-h-[70px] sm:min-h-[80px] ${
                         questData.rewardType === "points"
                           ? "border-gray-600 bg-gray-700 text-gray-300"
+                          : existingCampaigns && existingCampaigns.filter(c => c.budgetPoints > 0).length >= 1
+                          ? "border-gray-600 bg-gray-800/50 text-gray-500 cursor-not-allowed"
                           : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
                       }`}
                       style={
@@ -1325,7 +1420,9 @@ export function CreateCampaignPage() {
                         Points Only
                       </div>
                       <div className="text-xs text-gray-400">
-                        Virtual currency
+                        {existingCampaigns && existingCampaigns.filter(c => c.budgetPoints > 0).length >= 1 
+                          ? "Limit reached" 
+                          : "Virtual currency"}
                       </div>
                     </button>
                     <button
@@ -1388,55 +1485,250 @@ export function CreateCampaignPage() {
                   </div>
                 </div>
 
+                {/* Distribution Method */}
+                <div className="p-6 border border-gray-600 rounded-lg bg-gray-700/50 mb-6">
+                  <h3 className="mb-4 text-lg font-semibold text-white">
+                    🎲 Distribution Method
+                  </h3>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateQuestData("distributionMethod", "fcfs")
+                      }
+                      className={`p-4 rounded-lg border text-left transition-all ${
+                        questData.distributionMethod === "fcfs"
+                          ? "border-blue-500 bg-blue-900/20 text-blue-300"
+                          : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
+                      }`}
+                    >
+                      <div className="mb-2 text-xl">🏃‍♂️</div>
+                      <div className="font-medium">First Come First Serve</div>
+                      <div className="mt-1 text-xs text-gray-400">
+                        Rewards given instantly to first participants
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateQuestData("distributionMethod", "lottery")}
+                      className={`p-4 rounded-lg border text-left transition-all ${
+                        questData.distributionMethod === "lottery"
+                          ? "border-purple-500 bg-purple-900/20 text-purple-300"
+                          : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
+                      }`}
+                    >
+                      <div className="mb-2 text-xl">🎰</div>
+                      <div className="font-medium">Lucky Draw</div>
+                      <div className="mt-1 text-xs text-gray-400">
+                        Random selection from all participants
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateQuestData("distributionMethod", "equal")}
+                      className={`p-4 rounded-lg border text-left transition-all ${
+                        questData.distributionMethod === "equal"
+                          ? "border-green-500 bg-green-900/20 text-green-300"
+                          : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
+                      }`}
+                    >
+                      <div className="mb-2 text-xl">⚖️</div>
+                      <div className="font-medium">Equal Distribution</div>
+                      <div className="mt-1 text-xs text-gray-400">
+                        Rewards split equally among all participants
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
                 {/* Reward Configuration */}
                 {(questData.rewardType === "points" ||
                   questData.rewardType === "both") && (
-                  <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <label className="block mb-2 text-sm font-medium text-gray-300">
-                        Points per Person
-                      </label>
-                      <Input
-                        type="number"
-                        value={questData.rewardAmount}
-                        onChange={(e) =>
-                          updateQuestData(
-                            "rewardAmount",
-                            parseInt(e.target.value) || 0
-                          )
-                        }
-                        min="1"
-                        max="1000"
-                        className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                      />
-                      <div className="mt-1 text-xs text-gray-400">
-                        💡 This is how many points each person gets when they
-                        complete your quest
+                  <div className="p-6 border border-gray-600 rounded-lg bg-gray-700/50 mb-6">
+                    <h3 className="mb-4 text-lg font-semibold text-white">
+                      💰 Points Configuration
+                    </h3>
+                    
+                    {questData.distributionMethod === "fcfs" && (
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Points per Person
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.rewardAmount}
+                            onChange={(e) =>
+                              updateQuestData(
+                                "rewardAmount",
+                                parseInt(e.target.value) || 0
+                              )
+                            }
+                            min="1"
+                            max="1000"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Each person gets this many points when they complete your quest
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Max Participants
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.maxParticipants}
+                            onChange={(e) =>
+                              updateQuestData(
+                                "maxParticipants",
+                                parseInt(e.target.value) || 1
+                              )
+                            }
+                            min="1"
+                            max="1000"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Maximum number of people who can complete your quest
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <label className="block mb-2 text-sm font-medium text-gray-300">
-                        Max Participants
-                      </label>
-                      <Input
-                        type="number"
-                        value={questData.maxParticipants}
-                        onChange={(e) =>
-                          updateQuestData(
-                            "maxParticipants",
-                            parseInt(e.target.value) || 1
-                          )
-                        }
-                        min="1"
-                        max="1000"
-                        className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                      />
-                      <div className="mt-1 text-xs text-gray-400">
-                        💡 Maximum number of people who can complete your quest
+                    )}
+
+                    {questData.distributionMethod === "lottery" && (
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Points per Winner
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.rewardAmount}
+                            onChange={(e) =>
+                              updateQuestData(
+                                "rewardAmount",
+                                parseInt(e.target.value) || 0
+                              )
+                            }
+                            min="1"
+                            max="1000"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Each selected winner gets this many points (50% of participants will be selected)
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Max Participants
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.maxParticipants}
+                            onChange={(e) =>
+                              updateQuestData(
+                                "maxParticipants",
+                                parseInt(e.target.value) || 1
+                              )
+                            }
+                            min="1"
+                            max="1000"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Maximum number of people who can participate in the lottery
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {questData.distributionMethod === "equal" && (
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Total Points Budget
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.rewardAmount * questData.maxParticipants}
+                            onChange={(e) => {
+                              const totalBudget = parseInt(e.target.value) || 0;
+                              const pointsPerPerson = Math.floor(totalBudget / questData.maxParticipants);
+                              updateQuestData("rewardAmount", pointsPerPerson);
+                            }}
+                            min="1"
+                            max="10000"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Total points to be split equally among all participants
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Max Participants
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.maxParticipants}
+                            onChange={(e) => {
+                              const newMax = parseInt(e.target.value) || 1;
+                              updateQuestData("maxParticipants", newMax);
+                              // Recalculate points per person
+                              const totalBudget = questData.rewardAmount * questData.maxParticipants;
+                              const pointsPerPerson = Math.floor(totalBudget / newMax);
+                              updateQuestData("rewardAmount", pointsPerPerson);
+                            }}
+                            min="1"
+                            max="1000"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Number of participants to split the budget among
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Budget Summary */}
+                    <div className="p-4 bg-gray-800/50 rounded-lg">
+                      <div className="text-sm font-medium text-gray-300 mb-2">📊 Budget Summary</div>
+                      <div className="text-xs text-gray-400 space-y-1">
+                        {questData.distributionMethod === "fcfs" && (
+                          <>
+                            <div>• Points per person: {questData.rewardAmount}</div>
+                            <div>• Max participants: {questData.maxParticipants}</div>
+                            <div>• Total budget: {questData.rewardAmount * questData.maxParticipants} points</div>
+                          </>
+                        )}
+                        {questData.distributionMethod === "lottery" && (
+                          <>
+                            <div>• Points per winner: {questData.rewardAmount}</div>
+                            <div>• Max participants: {questData.maxParticipants}</div>
+                            <div>• Expected winners: {Math.floor(questData.maxParticipants * 0.5)}</div>
+                            <div>• Total budget: {questData.rewardAmount * Math.floor(questData.maxParticipants * 0.5)} points</div>
+                          </>
+                        )}
+                        {questData.distributionMethod === "equal" && (
+                          <>
+                            <div>• Total budget: {questData.rewardAmount * questData.maxParticipants} points</div>
+                            <div>• Max participants: {questData.maxParticipants}</div>
+                            <div>• Points per person: {questData.rewardAmount}</div>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1444,54 +1736,200 @@ export function CreateCampaignPage() {
 
                 {/* Cash Configuration */}
                 {questData.rewardType === "cash" && (
-                  <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <label className="block mb-2 text-sm font-medium text-gray-300">
-                        Cash Amount per Person ($)
-                      </label>
-                      <Input
-                        type="number"
-                        value={questData.cashAmount}
-                        onChange={(e) =>
-                          updateQuestData(
-                            "cashAmount",
-                            parseFloat(e.target.value) || 0
-                          )
-                        }
-                        min="0.01"
-                        max="1000"
-                        step="0.01"
-                        className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
-                        inputMode="decimal"
-                        pattern="[0-9]*\.?[0-9]*"
-                      />
-                      <div className="mt-1 text-xs text-gray-400">
-                        💡 This is how much cash each person gets when they
-                        complete your quest. Platform fee (6%) will be added to
-                        your total cost.
+                  <div className="p-6 border border-gray-600 rounded-lg bg-gray-700/50 mb-6">
+                    <h3 className="mb-4 text-lg font-semibold text-white">
+                      💵 Cash Configuration
+                    </h3>
+                    
+                    {questData.distributionMethod === "fcfs" && (
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Cash Amount per Person ($)
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.cashAmount}
+                            onChange={(e) =>
+                              updateQuestData(
+                                "cashAmount",
+                                parseFloat(e.target.value) || 0
+                              )
+                            }
+                            min="0.01"
+                            max="1000"
+                            step="0.01"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="decimal"
+                            pattern="[0-9]*\.?[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Each person gets this amount when they complete your quest
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Max Participants
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.maxParticipants}
+                            onChange={(e) =>
+                              updateQuestData(
+                                "maxParticipants",
+                                parseInt(e.target.value) || 1
+                              )
+                            }
+                            min="1"
+                            max="1000"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Maximum number of people who can complete your quest
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <label className="block mb-2 text-sm font-medium text-gray-300">
-                        Max Participants
-                      </label>
-                      <Input
-                        type="number"
-                        value={questData.maxParticipants}
-                        onChange={(e) =>
-                          updateQuestData(
-                            "maxParticipants",
-                            parseInt(e.target.value) || 1
-                          )
-                        }
-                        min="1"
-                        max="1000"
-                        className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                      />
-                      <div className="mt-1 text-xs text-gray-400">
-                        💡 Maximum number of people who can complete your quest
+                    )}
+
+                    {questData.distributionMethod === "lottery" && (
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Cash Amount per Winner ($)
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.cashAmount}
+                            onChange={(e) =>
+                              updateQuestData(
+                                "cashAmount",
+                                parseFloat(e.target.value) || 0
+                              )
+                            }
+                            min="0.01"
+                            max="1000"
+                            step="0.01"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="decimal"
+                            pattern="[0-9]*\.?[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Each selected winner gets this amount (50% of participants will be selected)
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Max Participants
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.maxParticipants}
+                            onChange={(e) =>
+                              updateQuestData(
+                                "maxParticipants",
+                                parseInt(e.target.value) || 1
+                              )
+                            }
+                            min="1"
+                            max="1000"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Maximum number of people who can participate in the lottery
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {questData.distributionMethod === "equal" && (
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Total Cash Budget ($)
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.cashAmount * questData.maxParticipants}
+                            onChange={(e) => {
+                              const totalBudget = parseFloat(e.target.value) || 0;
+                              const cashPerPerson = totalBudget / questData.maxParticipants;
+                              updateQuestData("cashAmount", cashPerPerson);
+                            }}
+                            min="0.01"
+                            max="10000"
+                            step="0.01"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="decimal"
+                            pattern="[0-9]*\.?[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Total cash to be split equally among all participants
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block mb-2 text-sm font-medium text-gray-300">
+                            Max Participants
+                          </label>
+                          <Input
+                            type="number"
+                            value={questData.maxParticipants}
+                            onChange={(e) => {
+                              const newMax = parseInt(e.target.value) || 1;
+                              updateQuestData("maxParticipants", newMax);
+                              // Recalculate cash per person
+                              const totalBudget = questData.cashAmount * questData.maxParticipants;
+                              const cashPerPerson = totalBudget / newMax;
+                              updateQuestData("cashAmount", cashPerPerson);
+                            }}
+                            min="1"
+                            max="1000"
+                            className="text-white placeholder-gray-400 bg-gray-700 border-gray-600"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                          />
+                          <div className="mt-1 text-xs text-gray-400">
+                            💡 Number of participants to split the budget among
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Budget Summary */}
+                    <div className="p-4 bg-gray-800/50 rounded-lg">
+                      <div className="text-sm font-medium text-gray-300 mb-2">📊 Budget Summary</div>
+                      <div className="text-xs text-gray-400 space-y-1">
+                        {questData.distributionMethod === "fcfs" && (
+                          <>
+                            <div>• Cash per person: ${questData.cashAmount.toFixed(2)}</div>
+                            <div>• Max participants: {questData.maxParticipants}</div>
+                            <div>• Total budget: ${(questData.cashAmount * questData.maxParticipants).toFixed(2)}</div>
+                            <div>• Platform fee (6%): ${(questData.cashAmount * questData.maxParticipants * 0.06).toFixed(2)}</div>
+                            <div>• Total cost: ${(questData.cashAmount * questData.maxParticipants * 1.06).toFixed(2)}</div>
+                          </>
+                        )}
+                        {questData.distributionMethod === "lottery" && (
+                          <>
+                            <div>• Cash per winner: ${questData.cashAmount.toFixed(2)}</div>
+                            <div>• Max participants: {questData.maxParticipants}</div>
+                            <div>• Expected winners: {Math.floor(questData.maxParticipants * 0.5)}</div>
+                            <div>• Total budget: ${(questData.cashAmount * Math.floor(questData.maxParticipants * 0.5)).toFixed(2)}</div>
+                            <div>• Platform fee (6%): ${(questData.cashAmount * Math.floor(questData.maxParticipants * 0.5) * 0.06).toFixed(2)}</div>
+                            <div>• Total cost: ${(questData.cashAmount * Math.floor(questData.maxParticipants * 0.5) * 1.06).toFixed(2)}</div>
+                          </>
+                        )}
+                        {questData.distributionMethod === "equal" && (
+                          <>
+                            <div>• Total budget: ${(questData.cashAmount * questData.maxParticipants).toFixed(2)}</div>
+                            <div>• Max participants: {questData.maxParticipants}</div>
+                            <div>• Cash per person: ${questData.cashAmount.toFixed(2)}</div>
+                            <div>• Platform fee (6%): ${(questData.cashAmount * questData.maxParticipants * 0.06).toFixed(2)}</div>
+                            <div>• Total cost: ${(questData.cashAmount * questData.maxParticipants * 1.06).toFixed(2)}</div>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1829,65 +2267,6 @@ export function CreateCampaignPage() {
                 )}
               </div>
 
-              {/* Distribution Method */}
-              <div className="p-6 border border-gray-600 rounded-lg bg-gray-700/50">
-                <h3 className="mb-4 text-lg font-semibold text-white">
-                  🎲 Distribution Method
-                </h3>
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateQuestData("distributionMethod", "fcfs")
-                    }
-                    className={`p-4 rounded-lg border text-left transition-all ${
-                      questData.distributionMethod === "fcfs"
-                        ? "border-blue-500 bg-blue-900/20 text-blue-300"
-                        : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
-                    }`}
-                  >
-                    <div className="mb-2 text-xl">🏃‍♂️</div>
-                    <div className="font-medium">First Come First Serve</div>
-                    <div className="mt-1 text-xs text-gray-400">
-                      Rewards given instantly to first participants
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      /* updateQuestData('distributionMethod', 'lottery') */
-                    }}
-                    className="p-4 text-left text-gray-500 transition-all border border-gray-600 rounded-lg cursor-not-allowed bg-gray-700/50"
-                    disabled
-                  >
-                    <div className="mb-2 text-xl">🎰</div>
-                    <div className="font-medium">Lucky Draw</div>
-                    <div className="mt-1 text-xs text-gray-400">
-                      Random selection from all participants
-                    </div>
-                    <div className="mt-1 text-xs text-yellow-400">
-                      Coming Soon
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      /* updateQuestData('distributionMethod', 'equal') */
-                    }}
-                    className="p-4 text-left text-gray-500 transition-all border border-gray-600 rounded-lg cursor-not-allowed bg-gray-700/50"
-                    disabled
-                  >
-                    <div className="mb-2 text-xl">⚖️</div>
-                    <div className="font-medium">Equal Distribution</div>
-                    <div className="mt-1 text-xs text-gray-400">
-                      Rewards split equally among all participants
-                    </div>
-                    <div className="mt-1 text-xs text-yellow-400">
-                      Coming Soon
-                    </div>
-                  </button>
-                </div>
-              </div>
 
               {/* Verification Method */}
               <div className="p-6 border border-gray-600 rounded-lg bg-gray-700/50">
@@ -2135,6 +2514,29 @@ export function CreateCampaignPage() {
           </form>
         </div>
       </div>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmationModal.isOpen}
+        onClose={() => setConfirmationModal(prev => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmationModal.onConfirm}
+        title={confirmationModal.title}
+        message={confirmationModal.message}
+        type={confirmationModal.type}
+      />
+
+      {/* Lifetime OG CTA Modal */}
+      {showLifetimeOG && (
+        <LifetimeOGCTA
+          variant="modal"
+          onSubscribe={() => {
+            // TODO: Implement lifetime OG subscription
+            showSuccess("Coming Soon!", "Lifetime OG subscription will be available soon!");
+            setShowLifetimeOG(false);
+          }}
+          onDismiss={() => setShowLifetimeOG(false)}
+        />
+      )}
     </div>
   );
 }

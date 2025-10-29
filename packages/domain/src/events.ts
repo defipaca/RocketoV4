@@ -19,6 +19,7 @@ export interface SubmissionApprovedEvent extends DomainEvent {
     userId: string;
     taskId: string;
     rewardPoints: number;
+    rewardCashCents?: number;
   };
 }
 

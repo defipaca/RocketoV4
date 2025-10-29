@@ -9,6 +9,7 @@ import type {
 import { authService, eventEmitter, integrityService } from "@rocketo/services";
 import { createAuthenticatedSupabaseClient, supabase } from "./client";
 import { walletsService } from "./wallets";
+import { distributionService } from "./distribution";
 
 export class SupabaseSubmissions implements Submissions {
   async submitProof(
@@ -105,14 +106,31 @@ export class SupabaseSubmissions implements Submissions {
       console.log("📧 No email provided in submission");
     }
 
-    // Beta mode: Auto-approve ALL submissions for frictionless experience
-    if (features.betaFrictionless) {
-      console.log("🚀 Beta mode: Auto-approving submission", data.id);
+    // Check if this is a cash quest (requires manual review)
+    const { data: taskData } = await supabase
+      .from("tasks")
+      .select("reward_points, metadata, campaigns!inner(budget_points)")
+      .eq("id", taskId)
+      .single();
+
+    // Check if this is a cash quest by looking at reward_points and budget_points
+    // Cash quests typically have very low reward_points and very low budget_points
+    const isCashQuest = taskData?.campaigns?.[0]?.budget_points <= 10 && 
+                       taskData?.reward_points <= 1;
+
+    // Beta mode: Auto-approve points-only quests for frictionless experience
+    // Cash quests require manual review for security
+    if (features.betaFrictionless && !isCashQuest) {
+      console.log("🚀 Beta mode: Auto-approving points-only quest submission", data.id);
       return this.reviewSubmission(
         data.id,
         "approve",
-        "Beta auto-approved - instant rewards!"
+        "Beta auto-approved - instant points reward!"
       );
+    }
+
+    if (isCashQuest) {
+      console.log("💰 Cash quest detected - requires manual review for security", data.id);
     }
 
     // Auto-approve low value submissions if flag is enabled
@@ -176,30 +194,60 @@ export class SupabaseSubmissions implements Submissions {
       // Get task details to check if it's a cash quest and get cash amount
       const { data: taskData } = await supabase
         .from("tasks")
-        .select("metadata, campaigns!inner(budget_points)")
+        .select("reward_points, metadata, campaigns!inner(budget_points, id, distribution_method, max_participants)")
         .eq("id", data.task_id)
         .single();
 
-      // For cash quests (budget_points = 0), get cash reward from metadata
+      // For cash quests, calculate cash reward based on campaign budget
       let rewardCashCents = 0;
-      if (
-        taskData?.campaigns?.[0]?.budget_points === 0 &&
-        taskData?.metadata?.cashRewardCents
-      ) {
-        rewardCashCents = taskData.metadata.cashRewardCents;
+      if (taskData?.campaigns?.[0]?.budget_points <= 10 && taskData?.reward_points <= 1) {
+        // This is a cash quest - use a default cash amount for testing
+        rewardCashCents = 500; // $5.00 default for testing
       }
 
-      await eventEmitter.emit({
-        type: "SubmissionApproved",
-        timestamp: new Date(),
-        data: {
-          submissionId: id,
-          userId: data.user_id,
-          taskId: data.task_id,
-          rewardPoints: data.tasks.reward_points,
-          rewardCashCents: rewardCashCents,
-        },
-      });
+      // Check if this is the last submission for the campaign to trigger distribution
+      const { data: campaignSubmissions } = await supabase
+        .from("submissions")
+        .select("id, status")
+        .eq("task_id", data.task_id)
+        .eq("status", "approved");
+
+      const totalApprovedSubmissions = campaignSubmissions?.length || 0;
+      const campaignId = taskData?.campaigns?.[0]?.id;
+
+      // For FCFS, distribute immediately. For lottery/equal, wait for campaign completion
+      if (taskData?.campaigns?.[0]?.distribution_method === 'fcfs') {
+        // Immediate distribution for FCFS
+        await eventEmitter.emit({
+          type: "SubmissionApproved",
+          timestamp: new Date(),
+          data: {
+            submissionId: id,
+            userId: data.user_id,
+            taskId: data.task_id,
+            rewardPoints: data.tasks.reward_points,
+            rewardCashCents: rewardCashCents,
+          },
+        });
+      } else {
+        // For lottery/equal, emit without immediate reward distribution
+        await eventEmitter.emit({
+          type: "SubmissionApproved",
+          timestamp: new Date(),
+          data: {
+            submissionId: id,
+            userId: data.user_id,
+            taskId: data.task_id,
+            rewardPoints: 0, // Will be calculated during distribution
+            rewardCashCents: 0, // Will be calculated during distribution
+          },
+        });
+
+        // Check if campaign is complete and trigger distribution
+        if (campaignId && totalApprovedSubmissions >= taskData?.campaigns?.[0]?.max_participants) {
+          await this.triggerDistribution(campaignId, data.task_id);
+        }
+      }
 
       // Debit startup owner's wallet for the approved reward
       try {
@@ -399,6 +447,54 @@ export class SupabaseSubmissions implements Submissions {
       submissionId: item.submission_id,
       collectedAt: new Date(item.collected_at),
     }));
+  }
+
+  /**
+   * Trigger distribution for lottery and equal distribution methods
+   */
+  private async triggerDistribution(campaignId: string, taskId: string): Promise<void> {
+    try {
+      // Get all approved submissions for this campaign
+      const { data: approvedSubmissions, error: submissionsError } = await supabase
+        .from("submissions")
+        .select("user_id, task_id")
+        .eq("task_id", taskId)
+        .eq("status", "approved");
+
+      if (submissionsError || !approvedSubmissions) {
+        console.error("❌ Failed to get approved submissions for distribution:", submissionsError);
+        return;
+      }
+
+      // Distribute rewards based on campaign distribution method
+      const distributionResults = await distributionService.distributeRewards(
+        campaignId,
+        approvedSubmissions.map(sub => ({ userId: sub.user_id, taskId: sub.task_id }))
+      );
+
+      // Emit distribution events for each selected participant
+      for (const result of distributionResults) {
+        await eventEmitter.emit({
+          type: "SubmissionApproved",
+          timestamp: new Date(),
+          data: {
+            submissionId: `${campaignId}-${result.userId}`, // Generate unique submission ID
+            userId: result.userId,
+            taskId: taskId,
+            rewardPoints: result.rewardPoints,
+            rewardCashCents: result.rewardCashCents,
+          },
+        });
+      }
+
+      console.log(`✅ Distribution completed for campaign ${campaignId}:`, {
+        totalParticipants: distributionResults.length,
+        distributionMethod: distributionResults[0]?.distributionMethod,
+        selectedParticipants: distributionResults[0]?.selectedParticipants
+      });
+    } catch (error) {
+      console.error("❌ Distribution failed:", error);
+    }
   }
 }
 
