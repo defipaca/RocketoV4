@@ -88,7 +88,7 @@ export class SupabaseCampaigns implements Campaigns {
       if (input.budgetPoints > 0) {
         const { walletsService } = await import("./wallets");
         await walletsService.debitPoints(
-          startupData.owner_user_id,
+          startupData.owner_user_id, // ✅ REVERTED: Back to original system - debit from owner's personal wallet
           input.budgetPoints,
           `Quest creation: ${input.title}`
         );
