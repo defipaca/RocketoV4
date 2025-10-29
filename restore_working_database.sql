@@ -24,6 +24,13 @@ BEGIN
         ALTER TABLE campaigns ADD COLUMN distribution_method TEXT DEFAULT 'fcfs';
         RAISE NOTICE 'Added distribution_method column to campaigns table';
     END IF;
+
+    -- Add budget_points column to campaigns table if it doesn't exist
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns 
+                   WHERE table_name = 'campaigns' AND column_name = 'budget_points') THEN
+        ALTER TABLE campaigns ADD COLUMN budget_points INTEGER DEFAULT 1000;
+        RAISE NOTICE 'Added budget_points column to campaigns table';
+    END IF;
 END $$;
 
 -- Step 2: Fix RLS policies to be permissive
@@ -83,19 +90,26 @@ CREATE POLICY "Allow all operations on wallets" ON wallets
 CREATE POLICY "Allow all operations on transactions" ON transactions
   FOR ALL USING (true) WITH CHECK (true);
 
--- Step 3: Test the exact queries that were failing
-SELECT 'Testing the exact queries that were failing...' as status;
+-- Step 3: Check what columns actually exist
+SELECT 'Checking what columns exist in campaigns table...' as status;
+SELECT column_name, data_type 
+FROM information_schema.columns 
+WHERE table_name = 'campaigns' 
+ORDER BY ordinal_position;
 
--- Test the first failing query
-SELECT 'Testing: reward_points, metadata, campaign_id, campaigns(budget_points)' as test_name;
-SELECT reward_points, metadata, campaign_id, campaigns(budget_points) 
+-- Step 4: Test with only existing columns
+SELECT 'Testing with only existing columns...' as status;
+
+-- Test basic tasks query
+SELECT 'Testing: reward_points, metadata, campaign_id' as test_name;
+SELECT reward_points, metadata, campaign_id 
 FROM tasks 
 LIMIT 1;
 
--- Test the second failing query  
-SELECT 'Testing: reward_points, metadata, campaign_id, campaigns(budget_points, id, distribution_method, max_participants)' as test_name;
-SELECT reward_points, metadata, campaign_id, campaigns(budget_points, id, distribution_method, max_participants)
-FROM tasks 
+-- Test basic campaigns query
+SELECT 'Testing: campaigns table basic query' as test_name;
+SELECT id, title, budget_points, distribution_method, max_participants
+FROM campaigns 
 LIMIT 1;
 
 -- Test submissions query
