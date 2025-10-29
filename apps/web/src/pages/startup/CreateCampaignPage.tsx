@@ -1702,7 +1702,7 @@ export function CreateCampaignPage() {
                             pattern="[0-9]*"
                           />
                           <div className="mt-1 text-xs text-gray-400">
-                            💡 Maximum number of people who can participate in the lottery
+                            💡 Number of winners to be randomly selected from all participants
                           </div>
                         </div>
                       </div>
