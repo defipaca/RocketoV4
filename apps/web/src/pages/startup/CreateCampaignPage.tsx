@@ -1754,7 +1754,7 @@ export function CreateCampaignPage() {
                             pattern="[0-9]*"
                           />
                           <div className="mt-1 text-xs text-gray-400">
-                            💡 Number of participants to split the budget among
+                            💡 Maximum number of people who can complete your quest
                           </div>
                         </div>
                       </div>
@@ -1873,12 +1873,12 @@ export function CreateCampaignPage() {
                             pattern="[0-9]*\.?[0-9]*"
                           />
                           <div className="mt-1 text-xs text-gray-400">
-                            💡 Each selected winner gets this amount (50% of participants will be selected)
+                            💡 Each selected winner gets this amount
                           </div>
                         </div>
                         <div>
                           <label className="block mb-2 text-sm font-medium text-gray-300">
-                            Max Participants
+                            Number of Winners
                           </label>
                           <Input
                             type="number"
@@ -1896,7 +1896,7 @@ export function CreateCampaignPage() {
                             pattern="[0-9]*"
                           />
                           <div className="mt-1 text-xs text-gray-400">
-                            💡 Maximum number of people who can participate in the lottery
+                            💡 Number of winners to be randomly selected
                           </div>
                         </div>
                       </div>
@@ -1924,7 +1924,7 @@ export function CreateCampaignPage() {
                             pattern="[0-9]*\.?[0-9]*"
                           />
                           <div className="mt-1 text-xs text-gray-400">
-                            💡 Total cash to be split equally among all participants
+                            💡 Each participant gets this amount when they complete your quest
                           </div>
                         </div>
                         <div>
@@ -1949,7 +1949,7 @@ export function CreateCampaignPage() {
                             pattern="[0-9]*"
                           />
                           <div className="mt-1 text-xs text-gray-400">
-                            💡 Number of participants to split the budget among
+                            💡 Maximum number of people who can complete your quest
                           </div>
                         </div>
                       </div>
@@ -1971,11 +1971,11 @@ export function CreateCampaignPage() {
                         {questData.distributionMethod === "lottery" && (
                           <>
                             <div>• Cash per winner: ${questData.cashAmount.toFixed(2)}</div>
-                            <div>• Max participants: {questData.maxParticipants}</div>
-                            <div>• Expected winners: {Math.floor(questData.maxParticipants * 0.5)}</div>
-                            <div>• Total budget: ${(questData.cashAmount * Math.floor(questData.maxParticipants * 0.5)).toFixed(2)}</div>
-                            <div>• Platform fee (6%): ${(questData.cashAmount * Math.floor(questData.maxParticipants * 0.5) * 0.06).toFixed(2)}</div>
-                            <div>• Total cost: ${(questData.cashAmount * Math.floor(questData.maxParticipants * 0.5) * 1.06).toFixed(2)}</div>
+                            <div>• Number of winners: {questData.maxParticipants}</div>
+                            <div>• Total budget: ${(questData.cashAmount * questData.maxParticipants).toFixed(2)}</div>
+                            <div>• Platform fee (6%): ${(questData.cashAmount * questData.maxParticipants * 0.06).toFixed(2)}</div>
+                            <div>• Total cost: ${(questData.cashAmount * questData.maxParticipants * 1.06).toFixed(2)}</div>
+                            <div className="text-yellow-300">• Unlimited participants can join the lottery</div>
                           </>
                         )}
                         {questData.distributionMethod === "equal" && (
@@ -2134,206 +2134,6 @@ export function CreateCampaignPage() {
                         ).toLocaleString()}{" "}
                         points total. Each person who completes your quest gets{" "}
                         {questData.rewardAmount} points. Once{" "}
-                        {questData.maxParticipants} people complete it, your
-                        quest is full.
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Cash Budget Display */}
-                {questData.rewardType === "cash" && (
-                  <div className="border rounded-lg p-4 mb-4 bg-yellow-900/20 border-yellow-500/30">
-                    <div className="text-sm text-yellow-200">
-                      <div className="mb-3">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-lg">💵</span>
-                          <span className="font-semibold">
-                            Cash Quest Budget Breakdown
-                          </span>
-                        </div>
-                        <div className="mb-2 text-xs text-gray-300">
-                          {questData.distributionMethod === "fcfs" && (
-                            <>Each participant earns <strong>${questData.cashAmount}</strong> when they complete your quest</>
-                          )}
-                          {questData.distributionMethod === "lottery" && (
-                            <>Each selected winner gets <strong>${questData.cashAmount}</strong> (50% of participants will be selected)</>
-                          )}
-                          {questData.distributionMethod === "equal" && (
-                            <>Each participant earns <strong>${questData.cashAmount}</strong> when they complete your quest</>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Budget Calculation */}
-                      <div className="space-y-2 mb-3">
-                        {questData.distributionMethod === "fcfs" && (
-                          <>
-                            <div className="flex items-center justify-between text-xs">
-                              <span>Reward per participant:</span>
-                              <span>${questData.cashAmount}</span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs">
-                              <span>Max participants:</span>
-                              <span>{questData.maxParticipants}</span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs border-t border-gray-600 pt-1">
-                              <span>Subtotal rewards:</span>
-                              <span>
-                                $
-                                {(
-                                  questData.cashAmount * questData.maxParticipants
-                                ).toFixed(2)}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs text-orange-300">
-                              <span>Platform fee (6%):</span>
-                              <span>
-                                $
-                                {(
-                                  questData.cashAmount *
-                                  questData.maxParticipants *
-                                  0.06
-                                ).toFixed(2)}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs font-semibold border-t border-gray-600 pt-1 text-yellow-300">
-                              <span>Total you pay:</span>
-                              <span>
-                                $
-                                {(
-                                  questData.cashAmount *
-                                  questData.maxParticipants *
-                                  1.06
-                                ).toFixed(2)}
-                              </span>
-                            </div>
-                          </>
-                        )}
-                        
-                        {questData.distributionMethod === "lottery" && (
-                          <>
-                            <div className="flex items-center justify-between text-xs">
-                              <span>Reward per winner:</span>
-                              <span>${questData.cashAmount}</span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs">
-                              <span>Max participants:</span>
-                              <span>{questData.maxParticipants}</span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs">
-                              <span>Expected winners:</span>
-                              <span>{Math.floor(questData.maxParticipants * 0.5)}</span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs border-t border-gray-600 pt-1">
-                              <span>Total budget:</span>
-                              <span>
-                                $
-                                {(
-                                  questData.cashAmount * Math.floor(questData.maxParticipants * 0.5)
-                                ).toFixed(2)}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs text-orange-300">
-                              <span>Platform fee (6%):</span>
-                              <span>
-                                $
-                                {(
-                                  questData.cashAmount * Math.floor(questData.maxParticipants * 0.5) * 0.06
-                                ).toFixed(2)}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs font-semibold border-t border-gray-600 pt-1 text-yellow-300">
-                              <span>Total you pay:</span>
-                              <span>
-                                $
-                                {(
-                                  questData.cashAmount * Math.floor(questData.maxParticipants * 0.5) * 1.06
-                                ).toFixed(2)}
-                              </span>
-                            </div>
-                          </>
-                        )}
-                        
-                        {questData.distributionMethod === "equal" && (
-                          <>
-                            <div className="flex items-center justify-between text-xs">
-                              <span>Reward per participant:</span>
-                              <span>${questData.cashAmount}</span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs">
-                              <span>Max participants:</span>
-                              <span>{questData.maxParticipants}</span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs border-t border-gray-600 pt-1">
-                              <span>Subtotal rewards:</span>
-                              <span>
-                                $
-                                {(
-                                  questData.cashAmount * questData.maxParticipants
-                                ).toFixed(2)}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs text-orange-300">
-                              <span>Platform fee (6%):</span>
-                              <span>
-                                $
-                                {(
-                                  questData.cashAmount *
-                                  questData.maxParticipants *
-                                  0.06
-                                ).toFixed(2)}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between text-xs font-semibold border-t border-gray-600 pt-1 text-yellow-300">
-                              <span>Total you pay:</span>
-                              <span>
-                                $
-                                {(
-                                  questData.cashAmount *
-                                  questData.maxParticipants *
-                                  1.06
-                                ).toFixed(2)}
-                              </span>
-                            </div>
-                          </>
-                        )}
-                      </div>
-
-                      <div className="w-full h-2 bg-gray-700 rounded-full">
-                        <div
-                          className="h-2 rounded-full transition-all duration-300 bg-yellow-500"
-                          style={{
-                            width: "100%",
-                          }}
-                        ></div>
-                      </div>
-
-                      <div className="flex items-center mt-2 text-xs text-yellow-300">
-                        💰{" "}
-                        <span className="ml-1">
-                          Participants receive: $
-                          {(
-                            questData.cashAmount * questData.maxParticipants
-                          ).toFixed(2)}{" "}
-                          | Platform fee: $
-                          {(
-                            questData.cashAmount *
-                            questData.maxParticipants *
-                            0.06
-                          ).toFixed(2)}
-                        </span>
-                      </div>
-
-                      <div className="p-2 mt-2 text-xs text-gray-400 border border-gray-600 rounded bg-gray-800/50">
-                        💡 <strong>How it works:</strong> You pay $
-                        {(
-                          questData.cashAmount *
-                          questData.maxParticipants *
-                          1.06
-                        ).toFixed(2)}{" "}
-                        total (including 6% platform fee). Each person who
-                        completes your quest gets ${questData.cashAmount}. Once{" "}
                         {questData.maxParticipants} people complete it, your
                         quest is full.
                       </div>
