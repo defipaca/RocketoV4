@@ -565,13 +565,14 @@ export function CreateCampaignPage() {
               ? questData.rewardAmount * Math.floor(questData.maxParticipants * 0.5)
               : questData.rewardAmount * questData.maxParticipants;
             
-            console.log("🔍 Budget calculation debug:", {
-              distributionMethod: questData.distributionMethod,
-              rewardAmount: questData.rewardAmount,
-              maxParticipants: questData.maxParticipants,
-              calculated,
-              formula: `${questData.rewardAmount} * ${questData.maxParticipants} = ${calculated}`
-            });
+        console.log("🔍 Budget calculation debug:", {
+          distributionMethod: questData.distributionMethod,
+          rewardAmount: questData.rewardAmount,
+          maxParticipants: questData.maxParticipants,
+          calculated,
+          formula: `${questData.rewardAmount} * ${questData.maxParticipants} = ${calculated}`,
+          questDataSnapshot: JSON.stringify(questData, null, 2)
+        });
             
             return calculated;
           })(),
@@ -1719,7 +1720,7 @@ export function CreateCampaignPage() {
                             value={questData.rewardAmount * questData.maxParticipants}
                             onChange={(e) => {
                               const totalBudget = parseInt(e.target.value) || 0;
-                              const pointsPerPerson = Math.floor(totalBudget / questData.maxParticipants);
+                              const pointsPerPerson = Math.floor(totalBudget / questData.maxParticipants) || 1;
                               updateQuestData("rewardAmount", pointsPerPerson);
                             }}
                             min="1"
@@ -1742,10 +1743,7 @@ export function CreateCampaignPage() {
                             onChange={(e) => {
                               const newMax = parseInt(e.target.value) || 1;
                               updateQuestData("maxParticipants", newMax);
-                              // Recalculate points per person
-                              const totalBudget = questData.rewardAmount * questData.maxParticipants;
-                              const pointsPerPerson = Math.floor(totalBudget / newMax);
-                              updateQuestData("rewardAmount", pointsPerPerson);
+                              // Don't recalculate points per person - keep the user's input
                             }}
                             min="1"
                             max="1000"
