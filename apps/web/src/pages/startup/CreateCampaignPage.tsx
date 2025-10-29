@@ -1520,30 +1520,26 @@ export function CreateCampaignPage() {
                         Rewards given instantly to first participants
                       </div>
                     </button>
-                    <button
-                      type="button"
-                      disabled
+                    <div
                       className="p-4 rounded-lg border text-left transition-all border-gray-600 bg-gray-800/50 text-gray-500 cursor-not-allowed opacity-50"
-                      onClick={(e) => e.preventDefault()}
+                      style={{ pointerEvents: 'none' }}
                     >
                       <div className="mb-2 text-xl">🎰</div>
                       <div className="font-medium">Lucky Draw</div>
                       <div className="mt-1 text-xs text-gray-400">
                         Temporarily disabled - coming soon
                       </div>
-                    </button>
-                    <button
-                      type="button"
-                      disabled
+                    </div>
+                    <div
                       className="p-4 rounded-lg border text-left transition-all border-gray-600 bg-gray-800/50 text-gray-500 cursor-not-allowed opacity-50"
-                      onClick={(e) => e.preventDefault()}
+                      style={{ pointerEvents: 'none' }}
                     >
                       <div className="mb-2 text-xl">⚖️</div>
                       <div className="font-medium">Equal Distribution</div>
                       <div className="mt-1 text-xs text-gray-400">
                         Temporarily disabled - coming soon
                       </div>
-                    </button>
+                    </div>
                   </div>
                 </div>
 
