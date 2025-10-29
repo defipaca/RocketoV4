@@ -492,33 +492,24 @@ export function CreateCampaignPage() {
         }
       }
 
-      // BETA LIMIT: Check total points used across all POINTS quests (500 points total limit)
+      // BETA LIMIT: Check if user already has 1 points quest (1 points quest limit)
       // Only apply this limit to points quests, not cash quests
       if (questData.rewardType === "points" || questData.rewardType === "both") {
-        const totalPointsUsed =
-          pointsQuests.reduce(
-            (sum, campaign) => sum + (campaign.budgetPoints || 0),
-            0
-          );
-        const newQuestPoints = questData.rewardAmount;
-        const totalPointsAfterNewQuest = totalPointsUsed + newQuestPoints;
+        const pointsQuestCount = pointsQuests.length;
 
-        console.log("📊 Points check:", {
-          totalPointsUsed,
-          newQuestPoints,
-          totalPointsAfterNewQuest,
-          limit: 500,
+        console.log("📊 Points quest check:", {
+          pointsQuestCount,
+          maxPointsQuests: 1,
+          isPointsQuest: true,
         });
 
-        if (totalPointsAfterNewQuest > 500) {
+        if (pointsQuestCount >= 1) {
           console.log(
-            "❌ Beta limit exceeded: Total points would be",
-            totalPointsAfterNewQuest,
-            "exceeding 500 point limit"
+            "❌ Beta limit exceeded: User already has 1 points quest"
           );
           showWarning(
-            "Beta Limit",
-            `Beta limit exceeded: You have already used ${totalPointsUsed} points. Adding ${newQuestPoints} more would exceed the 500 point limit. Please reduce the reward amount or try a cash quest instead.`
+            "Points Quest Limit Reached",
+            "You can only create 1 points quest during the beta period. You can create unlimited cash quests instead!"
           );
           setLoading(false);
           return;
@@ -1136,7 +1127,7 @@ export function CreateCampaignPage() {
                 </div>
                 <div className="text-xs text-gray-300">
                   <p>• 1 points quest + unlimited cash quests during beta</p>
-                  <p>• Maximum 500 points total for points quests</p>
+                  <p>• Maximum 500 points per quest</p>
                   <p>• Cash rewards include 6% platform fee</p>
                   <p>• These limits will be removed after the beta period</p>
                 </div>

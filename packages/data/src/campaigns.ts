@@ -35,11 +35,12 @@ export class SupabaseCampaigns implements Campaigns {
 
       console.log("✅ Startup verified:", startupCheck);
 
-      // BETA LIMIT: Check if user has already created a quest (1 quest limit)
+      // BETA LIMIT: Check if user has already created a POINTS quest (1 points quest limit)
+      // Cash quests are unlimited during beta
       const { data: existingCampaigns, error: campaignCountError } =
         await supabase
           .from("campaigns")
-          .select("id")
+          .select("id, budget_points")
           .eq("startup_id", input.startupId);
 
       if (campaignCountError) {
@@ -52,17 +53,24 @@ export class SupabaseCampaigns implements Campaigns {
         );
       }
 
-      const campaignCount = existingCampaigns?.length || 0;
-      if (campaignCount >= 1) {
-        console.error("❌ Beta limit reached: User already has 1 quest");
+      const pointsQuests = existingCampaigns?.filter(c => c.budget_points > 0) || [];
+      const pointsQuestCount = pointsQuests.length;
+      
+      // Check if this is a points quest (budgetPoints > 0)
+      const isPointsQuest = input.budgetPoints > 0;
+      
+      if (isPointsQuest && pointsQuestCount >= 1) {
+        console.error("❌ Beta limit reached: User already has 1 points quest");
         throw new Error(
-          "Beta limit reached: You can only create 1 quest during the beta period. Please wait for the full launch to create more quests."
+          "Beta limit reached: You can only create 1 points quest during the beta period. You can create unlimited cash quests instead."
         );
       }
 
       console.log("✅ Beta limit check passed:", {
-        campaignCount,
-        maxAllowed: 1,
+        pointsQuestCount,
+        maxPointsQuests: 1,
+        isPointsQuest,
+        isCashQuest: !isPointsQuest,
       });
 
       // Get startup owner to debit points
