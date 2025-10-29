@@ -62,15 +62,16 @@ FROM information_schema.columns
 WHERE table_name = 'tasks' 
 ORDER BY ordinal_position;
 
--- Test the problematic queries with only existing columns
-SELECT 'Testing tasks query with campaigns!inner...' as status;
-SELECT reward_points, campaigns!inner(budget_points) 
+-- Test the problematic queries with correct column structure
+SELECT 'Testing tasks query with campaign_id...' as status;
+SELECT reward_points, campaign_id 
 FROM tasks 
 LIMIT 1;
 
-SELECT 'Testing tasks query with campaigns!inner (full)...' as status;
-SELECT reward_points, campaigns!inner(budget_points, id, distribution_method, max_participants)
-FROM tasks 
+SELECT 'Testing join with campaigns table...' as status;
+SELECT t.reward_points, c.budget_points, c.id, c.distribution_method, c.max_participants
+FROM tasks t
+JOIN campaigns c ON t.campaign_id = c.id
 LIMIT 1;
 
 SELECT 'Testing submissions query...' as status;
