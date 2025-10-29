@@ -567,7 +567,11 @@ export function CreateCampaignPage() {
           title: questData.title,
           summary: enhancedDescription,
           detailsMd: `${enhancedDescription}\n\n**Reward:** ${questData.rewardAmount} points per person\n**Distribution:** ${questData.distributionMethod === "fcfs" ? "First Come First Serve" : questData.distributionMethod === "lottery" ? "Lucky Draw" : "Equal Distribution"}\n**Max Participants:** ${questData.maxParticipants}${questData.distributionMethod !== "fcfs" ? `\n**Duration:** ${questData.durationDays} days` : ""}`,
-          budgetPoints: questData.rewardAmount,
+          budgetPoints: questData.distributionMethod === "fcfs" 
+            ? questData.rewardAmount * questData.maxParticipants
+            : questData.distributionMethod === "lottery"
+            ? questData.rewardAmount * Math.floor(questData.maxParticipants * 0.5)
+            : questData.rewardAmount * questData.maxParticipants,
           distributionMethod: questData.distributionMethod,
           durationDays: questData.distributionMethod !== "fcfs" ? questData.durationDays : undefined,
           customRewardTitle: questData.customRewardTitle || undefined,
@@ -1512,32 +1516,24 @@ export function CreateCampaignPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => updateQuestData("distributionMethod", "lottery")}
-                      className={`p-4 rounded-lg border text-left transition-all ${
-                        questData.distributionMethod === "lottery"
-                          ? "border-purple-500 bg-purple-900/20 text-purple-300"
-                          : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
-                      }`}
+                      disabled
+                      className="p-4 rounded-lg border text-left transition-all border-gray-600 bg-gray-800/50 text-gray-500 cursor-not-allowed opacity-50"
                     >
                       <div className="mb-2 text-xl">🎰</div>
                       <div className="font-medium">Lucky Draw</div>
                       <div className="mt-1 text-xs text-gray-400">
-                        Random selection from all participants
+                        Temporarily disabled - coming soon
                       </div>
                     </button>
                     <button
                       type="button"
-                      onClick={() => updateQuestData("distributionMethod", "equal")}
-                      className={`p-4 rounded-lg border text-left transition-all ${
-                        questData.distributionMethod === "equal"
-                          ? "border-green-500 bg-green-900/20 text-green-300"
-                          : "border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500"
-                      }`}
+                      disabled
+                      className="p-4 rounded-lg border text-left transition-all border-gray-600 bg-gray-800/50 text-gray-500 cursor-not-allowed opacity-50"
                     >
                       <div className="mb-2 text-xl">⚖️</div>
                       <div className="font-medium">Equal Distribution</div>
                       <div className="mt-1 text-xs text-gray-400">
-                        Rewards split equally among all participants
+                        Temporarily disabled - coming soon
                       </div>
                     </button>
                   </div>
