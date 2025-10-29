@@ -222,11 +222,20 @@ export function CreateCampaignPage() {
 
   // Safety check: Ensure distribution method is always "fcfs" during beta
   useEffect(() => {
+    console.log("🔍 Current distribution method:", questData.distributionMethod);
     if (questData.distributionMethod !== "fcfs") {
       console.log("🔒 Forcing distribution method to 'fcfs' during beta");
       updateQuestData("distributionMethod", "fcfs");
     }
   }, [questData.distributionMethod]);
+
+  // Force distribution method to "fcfs" on every render during beta
+  useEffect(() => {
+    if (questData.distributionMethod !== "fcfs") {
+      console.log("🔒 AGGRESSIVE: Forcing distribution method to 'fcfs'");
+      setQuestData(prev => ({ ...prev, distributionMethod: "fcfs" }));
+    }
+  });
 
   // Check quest eligibility on component mount and when component becomes visible
   const checkEligibility = async () => {
@@ -1508,8 +1517,8 @@ export function CreateCampaignPage() {
                   <h3 className="mb-4 text-lg font-semibold text-white">
                     🎲 Distribution Method
                   </h3>
-                  <div className="mb-3 p-2 bg-blue-900/20 border border-blue-500/30 rounded text-sm text-blue-300">
-                    ℹ️ Only "First Come First Serve" is available during beta. Other methods coming soon!
+                  <div className="mb-3 p-3 bg-green-900/20 border border-green-500/30 rounded text-sm text-green-300">
+                    🔒 Distribution method is locked to "First Come First Serve" during beta. Other methods coming soon!
                   </div>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                     <button
