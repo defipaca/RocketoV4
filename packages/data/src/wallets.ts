@@ -6,10 +6,20 @@ export class SupabaseWallets implements Wallets {
   constructor() {
     // Subscribe to submission approved events
     eventEmitter.subscribe("SubmissionApproved", async (event) => {
+      console.log("🎯 SubmissionApproved event received in wallets service:", event);
       const { userId, rewardPoints, rewardCashCents } = event.data;
+
+      console.log("🎯 Event data extracted:", {
+        userId,
+        rewardPoints,
+        rewardCashCents,
+        submissionId: event.data.submissionId,
+        taskId: event.data.taskId,
+      });
 
       // Credit points if there are any
       if (rewardPoints && rewardPoints > 0) {
+        console.log("🎯 Crediting points:", rewardPoints, "to user:", userId);
         await this.creditPoints(
           userId,
           rewardPoints,
@@ -19,6 +29,8 @@ export class SupabaseWallets implements Wallets {
             taskId: event.data.taskId,
           }
         );
+      } else {
+        console.log("⚠️ No points to credit (rewardPoints:", rewardPoints, ")");
       }
 
       // Credit cash if there are any

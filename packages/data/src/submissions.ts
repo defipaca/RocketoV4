@@ -218,6 +218,14 @@ export class SupabaseSubmissions implements Submissions {
       // For FCFS, distribute immediately. For lottery/equal, wait for campaign completion
       if (taskData?.campaigns?.[0]?.distribution_method === 'fcfs') {
         // Immediate distribution for FCFS
+        console.log("🎯 Emitting SubmissionApproved event with data:", {
+          submissionId: id,
+          userId: data.user_id,
+          taskId: data.task_id,
+          rewardPoints: taskData.reward_points,
+          rewardCashCents: rewardCashCents,
+        });
+
         await eventEmitter.emit({
           type: "SubmissionApproved",
           timestamp: new Date(),
@@ -225,7 +233,7 @@ export class SupabaseSubmissions implements Submissions {
             submissionId: id,
             userId: data.user_id,
             taskId: data.task_id,
-            rewardPoints: data.tasks.reward_points,
+            rewardPoints: taskData.reward_points, // ✅ FIXED: was data.tasks.reward_points
             rewardCashCents: rewardCashCents,
           },
         });
