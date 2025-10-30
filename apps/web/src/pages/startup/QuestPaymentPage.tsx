@@ -52,12 +52,16 @@ export function QuestPaymentPage() {
 
     if (paymentSuccess === "true") {
       // Get session ID from sessionStorage if not in URL
-      const storedSessionId = sessionStorage.getItem('stripe_session_id') || sessionId;
+      const storedSessionId =
+        sessionStorage.getItem("stripe_session_id") || sessionId;
       if (storedSessionId) {
         handlePaymentSuccess(storedSessionId);
       } else {
         console.error("No session ID found");
-        showError("Payment Error", "Could not verify payment. Please contact support.");
+        showError(
+          "Payment Error",
+          "Could not verify payment. Please contact support."
+        );
       }
     } else if (paymentSuccess === "false") {
       handlePaymentFailure();
@@ -137,10 +141,25 @@ export function QuestPaymentPage() {
           startupId: questData.startupId,
           title: questData.title,
           summary: questData.enhancedDescription,
-          detailsMd: `${questData.enhancedDescription}\n\n**Reward:** $${questData.cashAmount} per person\n**Distribution:** ${questData.distributionMethod === "fcfs" ? "First Come First Serve" : questData.distributionMethod === "lottery" ? "Lucky Draw" : "Equal Distribution"}\n**Max Participants:** ${questData.maxParticipants}${questData.distributionMethod !== "fcfs" ? `\n**Duration:** ${questData.durationDays || 7} days` : ""}`,
+          detailsMd: `${questData.enhancedDescription}\n\n**Reward:** $${
+            questData.cashAmount
+          } per person\n**Distribution:** ${
+            questData.distributionMethod === "fcfs"
+              ? "First Come First Serve"
+              : questData.distributionMethod === "lottery"
+              ? "Lucky Draw"
+              : "Equal Distribution"
+          }\n**Max Participants:** ${questData.maxParticipants}${
+            questData.distributionMethod !== "fcfs"
+              ? `\n**Duration:** ${questData.durationDays || 7} days`
+              : ""
+          }`,
           budgetPoints: 0, // Cash quests have 0 budget points
           distributionMethod: questData.distributionMethod,
-          durationDays: questData.distributionMethod !== "fcfs" ? (questData.durationDays || 7) : undefined,
+          durationDays:
+            questData.distributionMethod !== "fcfs"
+              ? questData.durationDays || 7
+              : undefined,
           customRewardTitle: questData.customRewardTitle || undefined,
           customRewardDescription:
             questData.customRewardDescription || undefined,
@@ -239,7 +258,7 @@ export function QuestPaymentPage() {
       if (url && sessionId) {
         setStripeSessionId(sessionId);
         // Store session ID for verification after payment
-        sessionStorage.setItem('stripe_session_id', sessionId);
+        sessionStorage.setItem("stripe_session_id", sessionId);
         // Redirect to Stripe checkout
         window.location.href = url;
       } else {

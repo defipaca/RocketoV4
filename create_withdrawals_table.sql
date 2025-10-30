@@ -48,3 +48,4 @@ CREATE TRIGGER update_withdrawals_updated_at
 -- Grant permissions
 GRANT ALL ON withdrawals TO authenticated;
 GRANT ALL ON withdrawals TO anon;
+

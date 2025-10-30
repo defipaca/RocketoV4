@@ -6,7 +6,10 @@ export class SupabaseWallets implements Wallets {
   constructor() {
     // Subscribe to submission approved events
     eventEmitter.subscribe("SubmissionApproved", async (event) => {
-      console.log("🎯 SubmissionApproved event received in wallets service:", event);
+      console.log(
+        "🎯 SubmissionApproved event received in wallets service:",
+        event
+      );
       const { userId, rewardPoints, rewardCashCents } = event.data;
 
       console.log("🎯 Event data extracted:", {
