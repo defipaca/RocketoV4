@@ -245,34 +245,53 @@ export class SupabaseMetricsService implements MetricsService {
 
   async getLeaderboardTopUsers(limit: number = 50): Promise<Array<{ userId: string; displayName: string; username: string; points: number; lifetimePoints: number }>> {
     try {
-      const { data, error } = await supabase
+      // Step 1: Get top wallet holders (filter to real users and > 0 points)
+      const { data: wallets, error: walletsError } = await supabase
         .from("wallets")
-        .select(
-          `
-          user_id,
-          points,
-          lifetime_points,
-          user_profiles!inner(
-            display_name,
-            username
-          )
-        `
-        )
+        .select("user_id, points, lifetime_points")
+        .ilike("user_id", "user_%")
+        .gt("lifetime_points", 0)
         .order("lifetime_points", { ascending: false })
         .limit(limit);
 
-      if (error) {
-        console.warn("⚠️ Failed to fetch leaderboard:", error);
+      if (walletsError) {
+        console.warn("⚠️ Failed to fetch wallets for leaderboard:", walletsError);
         return [];
       }
 
-      return (data || []).map((row: any) => ({
-        userId: row.user_id,
-        displayName: row.user_profiles?.display_name || row.user_profiles?.username || row.user_id?.slice(-6) || "User",
-        username: row.user_profiles?.username || "",
-        points: row.points || 0,
-        lifetimePoints: row.lifetime_points || 0,
-      }));
+      if (!wallets || wallets.length === 0) {
+        return [];
+      }
+
+      const userIds = wallets.map((w) => w.user_id);
+
+      // Step 2: Fetch profiles for display names/usernames
+      const { data: profiles, error: profilesError } = await supabase
+        .from("user_profiles")
+        .select("user_id, display_name, username")
+        .in("user_id", userIds);
+
+      if (profilesError) {
+        console.warn("⚠️ Failed to fetch profiles for leaderboard:", profilesError);
+      }
+
+      const userIdToProfile: Record<string, { display_name?: string; username?: string }> = {};
+      (profiles || []).forEach((p: any) => {
+        userIdToProfile[p.user_id] = { display_name: p.display_name, username: p.username };
+      });
+
+      // Step 3: Merge and return
+      return wallets.map((row: any) => {
+        const prof = userIdToProfile[row.user_id] || {};
+        const displayName = prof.display_name || prof.username || row.user_id?.slice(-6) || "User";
+        return {
+          userId: row.user_id,
+          displayName,
+          username: prof.username || "",
+          points: row.points || 0,
+          lifetimePoints: row.lifetime_points || 0,
+        };
+      });
     } catch (e) {
       console.warn("⚠️ Leaderboard query failed:", e);
       return [];
