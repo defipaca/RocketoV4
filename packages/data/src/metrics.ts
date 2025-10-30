@@ -243,30 +243,45 @@ export class SupabaseMetricsService implements MetricsService {
     }
   }
 
-  async getLeaderboardTopUsers(limit: number = 50): Promise<Array<{ userId: string; displayName: string; username: string; points: number; lifetimePoints: number }>> {
+  async getLeaderboardTopUsers(limit: number = 50): Promise<Array<{ userId: string; displayName: string; username: string; totalPoints: number }>> {
     try {
-      // Step 1: Get top wallet holders (broad query; filter client-side to avoid REST filter edge-cases)
-      const { data: wallets, error: walletsError } = await supabase
-        .from("wallets")
-        .select("user_id, points, lifetime_points")
-        .order("lifetime_points", { ascending: false })
-        .limit(limit * 2); // fetch extra, we'll filter client-side
+      // Step 1: Fetch recent credit transactions; filter client-side to quest/referrals
+      const { data: txs, error: txError } = await supabase
+        .from("transactions")
+        .select("user_id, points, description")
+        .eq("type", "credit")
+        .order("created_at", { ascending: false })
+        .limit(5000);
 
-      if (walletsError) {
-        console.warn("⚠️ Failed to fetch wallets for leaderboard:", walletsError);
+      if (txError) {
+        console.warn("⚠️ Failed to fetch transactions for leaderboard:", txError);
         return [];
       }
 
-      if (!wallets || wallets.length === 0) {
+      if (!txs || txs.length === 0) {
         return [];
       }
 
-      // Filter to likely user IDs and positive scores client-side
-      const filtered = wallets.filter((w: any) =>
-        typeof w.user_id === 'string' && w.user_id.startsWith('user_') && (w.lifetime_points || 0) > 0
-      ).slice(0, limit);
+      const isEligibleCredit = (desc: any) => {
+        if (typeof desc !== 'string') return false;
+        const d = desc.toLowerCase();
+        return d.includes('task completion') || d.includes('referral bonus') || d.includes('welcome bonus');
+      };
 
-      const userIds = filtered.map((w: any) => w.user_id);
+      const totals: Record<string, number> = {};
+      for (const t of txs) {
+        if (typeof t.user_id !== 'string' || !t.user_id.startsWith('user_')) continue;
+        if (!isEligibleCredit(t.description)) continue;
+        const pts = Number(t.points) || 0;
+        if (pts <= 0) continue;
+        totals[t.user_id] = (totals[t.user_id] || 0) + pts;
+      }
+
+      const ranked = Object.entries(totals)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, limit);
+
+      const userIds = ranked.map(([id]) => id);
 
       // Step 2: Fetch profiles for display names/usernames
       const { data: profiles, error: profilesError } = await supabase
@@ -284,16 +299,10 @@ export class SupabaseMetricsService implements MetricsService {
       });
 
       // Step 3: Merge and return
-      return filtered.map((row: any) => {
-        const prof = userIdToProfile[row.user_id] || {};
-        const displayName = prof.display_name || prof.username || row.user_id?.slice(-6) || "User";
-        return {
-          userId: row.user_id,
-          displayName,
-          username: prof.username || "",
-          points: row.points || 0,
-          lifetimePoints: row.lifetime_points || 0,
-        };
+      return ranked.map(([id, score]) => {
+        const prof = userIdToProfile[id] || {};
+        const displayName = prof.display_name || prof.username || id.slice(-6) || "User";
+        return { userId: id, displayName, username: prof.username || "", totalPoints: score };
       });
     } catch (e) {
       console.warn("⚠️ Leaderboard query failed:", e);

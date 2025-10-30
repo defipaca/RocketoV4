@@ -40,6 +40,15 @@ export function WalletPageClean() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [leaderboard, setLeaderboard] = useState<Array<{ userId: string; displayName: string; username: string; points: number; lifetimePoints: number }>>([]);
+  const maskName = (raw: string): string => {
+    if (!raw) return "User";
+    const s = raw.trim();
+    if (s.length <= 4) return "****";
+    const head = Math.min(5, Math.floor(s.length / 2));
+    const tail = Math.min(3, Math.max(0, s.length - head - 4));
+    const maskedCore = "*".repeat(Math.max(4, s.length - head - tail));
+    return s.slice(0, head) + maskedCore + s.slice(s.length - tail);
+  };
   const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -509,13 +518,12 @@ export function WalletPageClean() {
                               {(row.displayName || row.username || row.userId).charAt(0).toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <div className="text-white text-sm truncate max-w-[220px]">{row.displayName || row.username || row.userId}</div>
-                              <div className="text-xs text-gray-400 truncate max-w-[220px]">{row.username || row.userId}</div>
+                              <div className="text-white text-sm truncate max-w-[220px]">{maskName(row.displayName || row.username || row.userId)}</div>
+                              <div className="text-xs text-gray-400 truncate max-w-[220px]">{maskName(row.username || row.userId)}</div>
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="text-emerald-400 font-bold text-sm">{row.lifetimePoints.toLocaleString()} pts</div>
-                            <div className="text-xs text-gray-500">current: {row.points.toLocaleString()}</div>
+                            <div className="text-emerald-400 font-bold text-sm">{(row as any).totalPoints?.toLocaleString?.() || 0} pts</div>
                           </div>
                         </div>
                       ))}
