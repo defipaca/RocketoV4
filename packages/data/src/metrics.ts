@@ -245,14 +245,12 @@ export class SupabaseMetricsService implements MetricsService {
 
   async getLeaderboardTopUsers(limit: number = 50): Promise<Array<{ userId: string; displayName: string; username: string; points: number; lifetimePoints: number }>> {
     try {
-      // Step 1: Get top wallet holders (filter to real users and > 0 points)
+      // Step 1: Get top wallet holders (broad query; filter client-side to avoid REST filter edge-cases)
       const { data: wallets, error: walletsError } = await supabase
         .from("wallets")
         .select("user_id, points, lifetime_points")
-        .ilike("user_id", "user_%")
-        .gt("lifetime_points", 0)
         .order("lifetime_points", { ascending: false })
-        .limit(limit);
+        .limit(limit * 2); // fetch extra, we'll filter client-side
 
       if (walletsError) {
         console.warn("⚠️ Failed to fetch wallets for leaderboard:", walletsError);
@@ -263,7 +261,12 @@ export class SupabaseMetricsService implements MetricsService {
         return [];
       }
 
-      const userIds = wallets.map((w) => w.user_id);
+      // Filter to likely user IDs and positive scores client-side
+      const filtered = wallets.filter((w: any) =>
+        typeof w.user_id === 'string' && w.user_id.startsWith('user_') && (w.lifetime_points || 0) > 0
+      ).slice(0, limit);
+
+      const userIds = filtered.map((w: any) => w.user_id);
 
       // Step 2: Fetch profiles for display names/usernames
       const { data: profiles, error: profilesError } = await supabase
@@ -281,7 +284,7 @@ export class SupabaseMetricsService implements MetricsService {
       });
 
       // Step 3: Merge and return
-      return wallets.map((row: any) => {
+      return filtered.map((row: any) => {
         const prof = userIdToProfile[row.user_id] || {};
         const displayName = prof.display_name || prof.username || row.user_id?.slice(-6) || "User";
         return {
