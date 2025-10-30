@@ -33,11 +33,12 @@
 - [ ] **VERIFY**: Look for transaction in database with description "Quest creation: Test Quest 1"
 
 ### 2. Beta Limits - Second Points Quest
-**Expected**: Should show warning, quest creation should fail
+**Expected**: Should show error message, quest creation should fail
 
 - [ ] Try to create another points quest
-- [ ] **VERIFY**: Warning message appears: "You can only create 1 points quest during the beta period"
+- [ ] **VERIFY**: Error message appears: "Beta limit reached: You can only create 1 points quest during the beta period. You can create unlimited cash quests instead."
 - [ ] **VERIFY**: Quest creation is blocked
+- [ ] **NOTE**: This is the "1 free quest" limit - you get ONE free points quest, then must use cash
 
 ### 3. Cash Quest Creation
 **Expected**: Should work without any limits
