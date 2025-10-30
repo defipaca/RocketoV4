@@ -198,11 +198,12 @@ export class SupabaseSubmissions implements Submissions {
         .eq("id", data.task_id)
         .single();
 
-      // For cash quests, calculate cash reward based on campaign budget
+      // For cash quests, get cash reward from task metadata
       let rewardCashCents = 0;
       if (taskData?.campaigns?.[0]?.budget_points <= 10 && taskData?.reward_points <= 1) {
-        // This is a cash quest - use a default cash amount for testing
-        rewardCashCents = 500; // $5.00 default for testing
+        // This is a cash quest - get cash amount from metadata
+        rewardCashCents = taskData.metadata?.cashRewardCents || 0;
+        console.log("💰 Cash quest detected, cash reward cents:", rewardCashCents);
       }
 
       // Check if this is the last submission for the campaign to trigger distribution
