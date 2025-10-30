@@ -54,29 +54,7 @@ export class SupabaseCampaigns implements Campaigns {
 
         console.log("✅ Beta limit check passed:", { campaignCount, maxAllowed: 1 });
         
-        // Get startup owner to debit points
-        const { data: startupData, error: startupDataError } = await supabase
-          .from("startup_profiles")
-          .select("owner_user_id")
-          .eq("id", input.startupId)
-          .single();
-          
-        if (startupDataError || !startupData) {
-          throw new Error("Startup profile not found");
-        }
-        
-        // Debit points from startup owner for quest creation
-        const { walletsService } = await import("./wallets");
-        await walletsService.debitPoints(
-          startupData.owner_user_id,
-          input.budgetPoints,
-          `Quest creation: ${input.title}`
-        );
-        
-        console.log("✅ Points debited from startup owner:", { 
-          ownerId: startupData.owner_user_id, 
-          points: input.budgetPoints 
-        });
+        // Do not debit points at campaign creation; budget is reserved at task creation.
         
         const { data, error } = await supabase
       .from("campaigns")
@@ -140,20 +118,17 @@ export class SupabaseCampaigns implements Campaigns {
       throw new Error("Campaign not found");
     }
 
-    const ownerUserId = campaign.startup_profiles[0].owner_user_id;
+    const startupId = campaign.startup_id as string;
     const totalTaskCost = input.rewardPoints * input.maxCompletions;
 
-    // Check wallet balance
-    const { data: wallet } = await supabase
-      .from("wallets")
-      .select("points")
-      .eq("user_id", ownerUserId)
-      .single();
-
-    const currentBalance = wallet?.points || 0;
-    
-    if (currentBalance < totalTaskCost) {
-      throw new Error(`Insufficient points. You have ${currentBalance} points but need ${totalTaskCost} points for this task (${input.rewardPoints} points × ${input.maxCompletions} completions).`);
+    // Reserve full task budget from the startup wallet up-front
+    if (totalTaskCost > 0) {
+      const { walletsService } = await import("./wallets");
+      await walletsService.debitPoints(
+        startupId,
+        totalTaskCost,
+        `Task budget reserved: ${input.title} (${input.rewardPoints} x ${input.maxCompletions})`
+      );
     }
 
     const { data, error } = await supabase

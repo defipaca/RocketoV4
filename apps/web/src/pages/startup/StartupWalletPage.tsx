@@ -1,4 +1,4 @@
-import { walletsService } from "@rocketo/data";
+import { walletsService, profilesService } from "@rocketo/data";
 import type { Transaction, Wallet } from "@rocketo/domain";
 import { ArrowLeft, Clock, DollarSign, Gift, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -39,12 +39,18 @@ export function StartupWalletPage() {
       setLoading(true);
       setError(null);
 
-      console.log("🔍 Loading wallet for startup user:", user.id);
+      console.log("🔍 Resolving startup profile for owner:", user.id);
+      const startup = await profilesService.getStartupByOwner(user.id);
+      if (!startup) {
+        throw new Error("No startup profile found for this account");
+      }
 
-      // Load wallet data
+      console.log("✅ Using startup wallet id:", startup.id);
+
+      // Load startup (project) wallet only
       const [walletData, transactionData] = await Promise.all([
-        walletsService.getWallet(user.id),
-        walletsService.getTransactions(user.id),
+        walletsService.getWallet(startup.id),
+        walletsService.getTransactions(startup.id),
       ]);
 
       setWallet(walletData);
