@@ -2,6 +2,7 @@ import {
   isSupabaseConfigured,
   rewardsService,
   walletsService,
+  metricsService,
 } from "@rocketo/data";
 import type { Reward, Transaction, UserProfile, Wallet } from "@rocketo/domain";
 import {
@@ -38,6 +39,7 @@ export function WalletPageClean() {
   const [userProfile] = useState<UserProfile | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [rewards, setRewards] = useState<Reward[]>([]);
+  const [leaderboard, setLeaderboard] = useState<Array<{ userId: string; displayName: string; username: string; points: number; lifetimePoints: number }>>([]);
   const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -86,8 +88,12 @@ export function WalletPageClean() {
     // Load rewards
     try {
       if (isSupabaseConfigured()) {
-        const rewardsData = await rewardsService.listRewards();
+        const [rewardsData, topUsers] = await Promise.all([
+          rewardsService.listRewards().catch(() => []),
+          metricsService.getLeaderboardTopUsers(50).catch(() => []),
+        ]);
         setRewards(rewardsData);
+        setLeaderboard(topUsers);
       }
     } catch (error) {
       console.warn("Failed to load rewards:", error);
@@ -484,14 +490,37 @@ export function WalletPageClean() {
                   </div>
                 )}
 
-                {/* Placeholder list until global leaderboard API is available */}
-                <div className="rounded-lg border border-gray-700/50 bg-gray-800/60 p-4">
-                  <div className="text-gray-300 text-sm mb-3">
-                    Global leaderboard will appear here. We’re ranking by quest points earned during beta.
+                {/* Live Leaderboard */}
+                <div className="rounded-lg border border-gray-700/50 bg-gray-800/60 p-0 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-gray-700/50 text-gray-300 text-sm">
+                    Top Players (Lifetime Quest Points)
                   </div>
-                  <div className="text-xs text-gray-500">
-                    Tip: Finish quests early, invite friends, and check back often.
-                  </div>
+                  {leaderboard.length === 0 ? (
+                    <div className="p-4 text-gray-400 text-sm">
+                      No leaderboard data yet. Complete quests to climb the ranks.
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-gray-800/80">
+                      {leaderboard.map((row, idx) => (
+                        <div key={row.userId} className="flex items-center justify-between px-4 py-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-6 text-gray-500 font-semibold">{idx + 1}</div>
+                            <div className="w-8 h-8 rounded-md bg-gradient-to-r from-emerald-600/40 to-cyan-600/40 flex items-center justify-center text-white text-xs font-bold">
+                              {(row.displayName || row.username || row.userId).charAt(0).toUpperCase()}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-white text-sm truncate max-w-[220px]">{row.displayName || row.username || row.userId}</div>
+                              <div className="text-xs text-gray-400 truncate max-w-[220px]">{row.username || row.userId}</div>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-emerald-400 font-bold text-sm">{row.lifetimePoints.toLocaleString()} pts</div>
+                            <div className="text-xs text-gray-500">current: {row.points.toLocaleString()}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

@@ -242,6 +242,42 @@ export class SupabaseMetricsService implements MetricsService {
       };
     }
   }
+
+  async getLeaderboardTopUsers(limit: number = 50): Promise<Array<{ userId: string; displayName: string; username: string; points: number; lifetimePoints: number }>> {
+    try {
+      const { data, error } = await supabase
+        .from("wallets")
+        .select(
+          `
+          user_id,
+          points,
+          lifetime_points,
+          user_profiles!inner(
+            display_name,
+            username
+          )
+        `
+        )
+        .order("lifetime_points", { ascending: false })
+        .limit(limit);
+
+      if (error) {
+        console.warn("⚠️ Failed to fetch leaderboard:", error);
+        return [];
+      }
+
+      return (data || []).map((row: any) => ({
+        userId: row.user_id,
+        displayName: row.user_profiles?.display_name || row.user_profiles?.username || row.user_id?.slice(-6) || "User",
+        username: row.user_profiles?.username || "",
+        points: row.points || 0,
+        lifetimePoints: row.lifetime_points || 0,
+      }));
+    } catch (e) {
+      console.warn("⚠️ Leaderboard query failed:", e);
+      return [];
+    }
+  }
 }
 
 export const metricsService = new SupabaseMetricsService();
