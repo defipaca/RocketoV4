@@ -50,8 +50,15 @@ export function QuestPaymentPage() {
     const sessionId = searchParams.get("session_id");
     const paymentSuccess = searchParams.get("payment_success");
 
-    if (sessionId && paymentSuccess === "true") {
-      handlePaymentSuccess(sessionId);
+    if (paymentSuccess === "true") {
+      // Get session ID from sessionStorage if not in URL
+      const storedSessionId = sessionStorage.getItem('stripe_session_id') || sessionId;
+      if (storedSessionId) {
+        handlePaymentSuccess(storedSessionId);
+      } else {
+        console.error("No session ID found");
+        showError("Payment Error", "Could not verify payment. Please contact support.");
+      }
     } else if (paymentSuccess === "false") {
       handlePaymentFailure();
     } else {
@@ -173,6 +180,7 @@ export function QuestPaymentPage() {
 
         // Clear the session storage
         sessionStorage.removeItem("pendingCashQuest");
+        sessionStorage.removeItem("stripe_session_id");
 
         setPaymentStatus("success");
         showSuccess(
@@ -228,8 +236,10 @@ export function QuestPaymentPage() {
 
       const { sessionId, url } = await response.json();
 
-      if (url) {
+      if (url && sessionId) {
         setStripeSessionId(sessionId);
+        // Store session ID for verification after payment
+        sessionStorage.setItem('stripe_session_id', sessionId);
         // Redirect to Stripe checkout
         window.location.href = url;
       } else {
