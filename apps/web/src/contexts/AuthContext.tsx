@@ -50,6 +50,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
 	const [user, setUser] = useState<User | null>(null);
 	const [loading, setLoading] = useState(true);
 
+  // Capture referral code from URL early and persist, so auth redirects don't drop it
+  useEffect(() => {
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const referralCode = urlParams.get('ref');
+      if (referralCode) {
+        localStorage.setItem('pending_referral_code', referralCode);
+        // Best-effort click tracking from any route
+        referralsService.trackReferralClick(referralCode).catch(() => {});
+      }
+    } catch {}
+  }, []);
+
 	// Function to update user role
 	const updateUserRole = (newRole: string) => {
 		if (user) {
@@ -208,12 +221,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 							// Process referral if user came through referral link
 							try {
-								const urlParams = new URLSearchParams(window.location.search);
-								const referralCode = urlParams.get('ref');
+                            const urlParams = new URLSearchParams(window.location.search);
+                            let referralCode = urlParams.get('ref') || localStorage.getItem('pending_referral_code') || undefined;
 								if (referralCode) {
 									await referralsService.processReferralSignup(
 										authUser.id,
-										referralCode
+                                referralCode
 									);
 
 									// Remove referral code from URL to clean up
@@ -222,6 +235,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 										window.location.pathname +
 										(urlParams.toString() ? '?' + urlParams.toString() : '');
 									window.history.replaceState({}, '', newUrl);
+                              // Clear persisted code after successful processing
+                              localStorage.removeItem('pending_referral_code');
 								}
 							} catch (referralError) {
 								console.warn('⚠️ Failed to process referral:', referralError);

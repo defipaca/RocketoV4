@@ -459,7 +459,7 @@ export function WalletPageClean() {
           <div className={user ? "lg:col-span-2" : "lg:col-span-3"}>
             {/* Beta Leaderboard */}
             <Card className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 mb-6">
-              <CardContent className="p-6">
+                <CardContent className="p-6">
                 <div className="flex items-center gap-4 mb-4">
                   <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-xl flex items-center justify-center">
                     <Award className="h-6 w-6 text-white" />
@@ -481,7 +481,7 @@ export function WalletPageClean() {
                       <div className="text-2xl font-bold text-emerald-400">
                         {wallet?.points?.toLocaleString?.() || 0}
                       </div>
-                    </div>
+                            </div>
                     <div className="p-4 rounded-lg border border-gray-700/50 bg-gray-800/60">
                       <div className="text-gray-300 text-sm mb-1">Total Earned</div>
                       <div className="text-2xl font-bold text-cyan-400">
@@ -507,7 +507,7 @@ export function WalletPageClean() {
                   {leaderboard.length === 0 ? (
                     <div className="p-4 text-gray-400 text-sm">
                       No leaderboard data yet. Complete quests to climb the ranks.
-                    </div>
+                          </div>
                   ) : (
                     <div className="divide-y divide-gray-800/80">
                       {leaderboard.map((row, idx) => (
@@ -524,11 +524,11 @@ export function WalletPageClean() {
                           </div>
                           <div className="text-right">
                             <div className="text-emerald-400 font-bold text-sm">{(row as any).totalPoints?.toLocaleString?.() || 0} pts</div>
-                          </div>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      </div>
+                    ))}
+                  </div>
+                )}
                 </div>
               </CardContent>
             </Card>
