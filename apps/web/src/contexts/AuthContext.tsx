@@ -142,25 +142,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 					selectedRole = 'startup_verified';
 				}
 
-				// For beta: Auto-assign admin role to first user or specific email
+				// Strict: Only allow admin for a single explicit email
 				const userEmail =
 					clerkUser.primaryEmailAddress?.emailAddress?.toLowerCase();
 
-				const isAdmin =
-					userEmail === 'admin@rocketo.com' ||
-					userEmail === 'rocketoco@gmail.com' || // Your admin email
-					userEmail === 'rocketogrowth@gmail.com' || // Growth admin email
-					userEmail?.includes('rocketoco') || // Any email with "rocketoco"
-					clerkUser.id === 'user_2abc123' || // Replace with your admin user ID
-					userEmail?.includes('admin') || // Any email with "admin"
-					selectedRole === 'admin';
+				const isAdmin = userEmail === 'rocketogrowth@gmail.com';
 
-				// Manual admin override for testing (check URL parameter)
-				const urlParams = new URLSearchParams(window.location.search);
-				const forceAdmin = urlParams.get('admin') === 'true';
-
-				// For beta: Auto-verify all startup roles
-				let finalRole = isAdmin || forceAdmin ? 'admin' : selectedRole;
+				// Final role assignment (no URL/admin substring overrides)
+				let finalRole = isAdmin ? 'admin' : selectedRole;
 
 				// Beta auto-verification: Convert startup_unverified to startup_verified
 				if (finalRole === 'startup_unverified') {
