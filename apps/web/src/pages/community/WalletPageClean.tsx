@@ -442,280 +442,57 @@ export function WalletPageClean() {
 
           {/* Main Content */}
           <div className={user ? "lg:col-span-2" : "lg:col-span-3"}>
-            {/* Points to Cash Conversion */}
-            {user && (
-              <Card className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 hover:border-blue-500/50 mb-6">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
-                      <DollarSign className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-bold text-white">
-                        Points to Cash
-                      </h3>
-                      <p className="text-blue-300 text-sm">
-                        Convert your points to real money
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid md:grid-cols-2 gap-4 relative">
-                    {/* Coming Soon Overlay */}
-                    <div className="absolute inset-0 bg-gray-900/30 backdrop-blur-sm rounded-lg flex items-center justify-center z-10">
-                      <div className="text-center">
-                        <Zap className="h-12 w-12 text-emerald-400 mx-auto mb-2" />
-                        <div className="text-xl font-bold text-white mb-1">
-                          Coming Soon
-                        </div>
-                        <div className="text-sm text-gray-300">
-                          Points to cash conversion
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Direct Cashout */}
-                    <div className="p-4 bg-gray-800/60 rounded-lg border border-gray-600/30">
-                      <div className="flex items-center gap-2 mb-3">
-                        <Zap className="h-5 w-5 text-yellow-400" />
-                        <h4 className="font-bold text-white">Direct Cashout</h4>
-                      </div>
-                      <p className="text-sm text-gray-200 mb-3">
-                        Instant bank transfer
-                      </p>
-                      <div className="text-sm text-gray-300">
-                        <div className="font-semibold text-yellow-400 mb-1">
-                          Convert points to cash
-                        </div>
-                        <div className="text-xs">Instant, guaranteed rate</div>
-                      </div>
-                    </div>
-
-                    {/* P2P Marketplace */}
-                    <div className="p-4 bg-gray-800/60 rounded-lg border border-gray-600/30">
-                      <div className="flex items-center gap-2 mb-3">
-                        <TrendingUp className="h-5 w-5 text-green-400" />
-                        <h4 className="font-bold text-white">
-                          P2P Marketplace
-                        </h4>
-                      </div>
-                      <p className="text-sm text-gray-200 mb-3">
-                        Sell to other users at market rates
-                      </p>
-                      <div className="text-sm text-gray-300">
-                        <div className="font-semibold text-green-400 mb-1">
-                          Higher conversion rates
-                        </div>
-                        <div className="text-xs">Community-driven pricing</div>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Rewards Store */}
-            <Card className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 hover:border-gray-600/60">
-              <CardHeader>
-                <div className="flex items-center gap-3">
+            {/* Beta Leaderboard */}
+            <Card className="bg-gray-800/40 backdrop-blur-sm border border-gray-700/50 mb-6">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4 mb-4">
                   <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-xl flex items-center justify-center">
-                    <Gift className="h-6 w-6 text-white" />
+                    <Award className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-white">
-                      Rewards Store
-                    </h3>
+                    <h3 className="text-xl font-bold text-white">Beta Leaderboard</h3>
                     <p className="text-emerald-300 text-sm">
-                      Redeem your points for amazing rewards!
+                      Top players this beta season will win real rewards. Keep completing quests,
+                      referring friends, and sharing feedback to help us launch strong.
                     </p>
                   </div>
                 </div>
-              </CardHeader>
-              <CardContent>
-                {rewards.length === 0 && !error ? (
-                  <div>
-                    {/* Sample Rewards - Coming Soon */}
-                    <div className="mb-8 relative">
-                      <div className="mb-4">
-                        <h4 className="text-lg font-semibold text-white">
-                          Sample Rewards
-                        </h4>
-                      </div>
-                      <p className="text-gray-300 text-sm mb-6">
-                        Here's a preview of the amazing rewards you'll be able
-                        to redeem with your points:
-                      </p>
 
-                      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 relative">
-                        {/* Coming Soon Overlay */}
-                        <div className="absolute inset-0 bg-gray-900/30 backdrop-blur-sm rounded-xl flex items-center justify-center z-10">
-                          <div className="text-center">
-                            <Gift className="h-12 w-12 text-emerald-400 mx-auto mb-2" />
-                            <div className="text-xl font-bold text-white mb-1">
-                              Coming Soon
-                            </div>
-                            <div className="text-sm text-gray-300">
-                              Rewards store launching soon
-                            </div>
-                          </div>
-                        </div>
-
-                        {getSampleRewards().map((reward) => (
-                          <div
-                            key={reward.id}
-                            className="border border-gray-700/50 rounded-xl p-4 bg-gray-800/60"
-                          >
-                            <div className="flex items-center gap-3 mb-3">
-                              <div className="w-10 h-10 bg-gradient-to-r from-amber-400 to-orange-500 rounded-lg flex items-center justify-center">
-                                {reward.title.includes("Amazon") && (
-                                  <ShoppingBag className="h-5 w-5 text-white" />
-                                )}
-                                {reward.title.includes("Starbucks") && (
-                                  <Coffee className="h-5 w-5 text-white" />
-                                )}
-                                {reward.title.includes("Netflix") && (
-                                  <CreditCard className="h-5 w-5 text-white" />
-                                )}
-                                {reward.title.includes("Spotify") && (
-                                  <Music className="h-5 w-5 text-white" />
-                                )}
-                                {reward.title.includes("Uber") && (
-                                  <Plane className="h-5 w-5 text-white" />
-                                )}
-                                {reward.title.includes("Steam") && (
-                                  <Gamepad2 className="h-5 w-5 text-white" />
-                                )}
-                              </div>
-                              <div className="flex-1">
-                                <h5 className="font-semibold text-white text-sm">
-                                  {reward.title}
-                                </h5>
-                                <p className="text-xs text-gray-300">
-                                  {reward.description}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold text-emerald-400 text-sm">
-                                {reward.pointsCost.toLocaleString()} pts
-                              </span>
-                            </div>
-                          </div>
-                        ))}
+                {/* Your stats */}
+                {user && (
+                  <div className="grid sm:grid-cols-3 gap-4 mb-6">
+                    <div className="p-4 rounded-lg border border-gray-700/50 bg-gray-800/60">
+                      <div className="text-gray-300 text-sm mb-1">Your Points</div>
+                      <div className="text-2xl font-bold text-emerald-400">
+                        {wallet?.points?.toLocaleString?.() || 0}
                       </div>
                     </div>
-
-                    {/* Coming Soon Message */}
-                    <div className="text-center py-8 bg-gradient-to-r from-emerald-900/20 to-cyan-900/20 rounded-xl border border-emerald-500/30">
-                      <Gift className="h-12 w-12 text-emerald-400 mx-auto mb-4" />
-                      <h4 className="text-xl font-bold text-white mb-2">
-                        Rewards Store Coming Soon!
-                      </h4>
-                      <p className="text-gray-300 mb-4">
-                        We're preparing an amazing selection of rewards for you
-                        to redeem with your points.
-                      </p>
-                      <div className="text-sm text-gray-400">
-                        <p>• Gift cards for popular stores</p>
-                        <p>• Subscription services</p>
-                        <p>• Exclusive discounts</p>
-                        <p>• And much more!</p>
+                    <div className="p-4 rounded-lg border border-gray-700/50 bg-gray-800/60">
+                      <div className="text-gray-300 text-sm mb-1">Total Earned</div>
+                      <div className="text-2xl font-bold text-cyan-400">
+                        {wallet?.lifetimePoints?.toLocaleString?.() || 0}
                       </div>
                     </div>
-                  </div>
-                ) : (
-                  <div className="grid md:grid-cols-2 gap-6">
-                    {rewards.map((reward) => (
-                      <div
-                        key={reward.id}
-                        className="border border-gray-700 rounded-lg p-4 hover:shadow-md transition-all duration-200 bg-gray-800"
-                      >
-                        <div className="flex items-start gap-4">
-                          <div className="w-12 h-12 bg-gradient-to-r from-amber-400 to-orange-500 rounded-lg flex items-center justify-center">
-                            {reward.imageUrl ? (
-                              <img
-                                src={reward.imageUrl}
-                                alt={reward.title}
-                                className="w-8 h-8 rounded"
-                              />
-                            ) : (
-                              <Gift className="h-6 w-6 text-white" />
-                            )}
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-white">
-                              {reward.title}
-                            </h4>
-                            <p className="text-sm text-gray-300 mb-2">
-                              {reward.description}
-                            </p>
-                            <div className="flex items-center justify-between">
-                              <span className="font-semibold text-blue-400">
-                                {reward.pointsCost.toLocaleString()} pts
-                              </span>
-                              {user ? (
-                                <button
-                                  onClick={() => setSelectedReward(reward)}
-                                  disabled={
-                                    !wallet || wallet.points < reward.pointsCost
-                                  }
-                                  className="px-4 py-2 text-sm font-semibold text-white transition-all duration-200 rounded-lg border disabled:opacity-50 disabled:cursor-not-allowed"
-                                  style={{
-                                    backgroundColor: "rgba(0, 255, 136, 0.1)",
-                                    borderColor: "rgba(0, 255, 136, 0.3)",
-                                    color: "#83EFAA",
-                                  }}
-                                  onMouseEnter={(e) => {
-                                    if (!e.currentTarget.disabled) {
-                                      e.currentTarget.style.backgroundColor =
-                                        "rgba(0, 255, 136, 0.2)";
-                                      e.currentTarget.style.borderColor =
-                                        "rgba(0, 255, 136, 0.5)";
-                                    }
-                                  }}
-                                  onMouseLeave={(e) => {
-                                    if (!e.currentTarget.disabled) {
-                                      e.currentTarget.style.backgroundColor =
-                                        "rgba(0, 255, 136, 0.1)";
-                                      e.currentTarget.style.borderColor =
-                                        "rgba(0, 255, 136, 0.3)";
-                                    }
-                                  }}
-                                >
-                                  Redeem
-                                </button>
-                              ) : (
-                                <button
-                                  onClick={() => navigate("/auth/signup")}
-                                  className="px-4 py-2 text-sm font-semibold text-white transition-all duration-200 rounded-lg border"
-                                  style={{
-                                    backgroundColor: "rgba(0, 255, 136, 0.1)",
-                                    borderColor: "rgba(0, 255, 136, 0.3)",
-                                    color: "#83EFAA",
-                                  }}
-                                  onMouseEnter={(e) => {
-                                    e.currentTarget.style.backgroundColor =
-                                      "rgba(0, 255, 136, 0.2)";
-                                    e.currentTarget.style.borderColor =
-                                      "rgba(0, 255, 136, 0.5)";
-                                  }}
-                                  onMouseLeave={(e) => {
-                                    e.currentTarget.style.backgroundColor =
-                                      "rgba(0, 255, 136, 0.1)";
-                                    e.currentTarget.style.borderColor =
-                                      "rgba(0, 255, 136, 0.3)";
-                                  }}
-                                >
-                                  Join to Redeem
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
+                    <div className="p-4 rounded-lg border border-gray-700/50 bg-gray-800/60">
+                      <div className="text-gray-300 text-sm mb-1">Recent Activity</div>
+                      <div className="text-sm text-gray-300">
+                        {transactions.slice(0, 1).map((t) => (
+                          <span key={t.id}>{t.description}</span>
+                        )) || "Complete a quest to get started"}
                       </div>
-                    ))}
+                    </div>
                   </div>
                 )}
+
+                {/* Placeholder list until global leaderboard API is available */}
+                <div className="rounded-lg border border-gray-700/50 bg-gray-800/60 p-4">
+                  <div className="text-gray-300 text-sm mb-3">
+                    Global leaderboard will appear here. We’re ranking by quest points earned during beta.
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    Tip: Finish quests early, invite friends, and check back often.
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </div>
